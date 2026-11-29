@@ -60,7 +60,7 @@ namespace Workflows.Analyzers
         private static readonly DiagnosticDescriptor WF004 = new DiagnosticDescriptor(
             DiagnosticIdWF004,
             "No Unserializable Locals",
-            "Local variable '{0}' of type '{1}' is unserializable (IDisposable, Stream, or SqlConnection cannot be declared as local variables).",
+            "Local variable '{0}' of type '{1}' is unserializable (IDisposable, Stream, or SqlConnection cannot be declared as local variables)",
             "Workflow.Serialization",
             DiagnosticSeverity.Error,
             isEnabledByDefault: true);
@@ -68,7 +68,7 @@ namespace Workflows.Analyzers
         private static readonly DiagnosticDescriptor WF005 = new DiagnosticDescriptor(
             DiagnosticIdWF005,
             "Unserializable State Object",
-            "Passing object '{0}' of type '{1}' to '.WithState()' is disallowed because it is unserializable (delegates, IDisposable, or streams cannot be serialized).",
+            "Passing object '{0}' of type '{1}' to '.WithState()' is disallowed because it is unserializable (delegates, IDisposable, or streams cannot be serialized)",
             "Workflow.Safety",
             DiagnosticSeverity.Error,
             isEnabledByDefault: true);
@@ -140,7 +140,7 @@ namespace Workflows.Analyzers
         private static readonly DiagnosticDescriptor WF206 = new DiagnosticDescriptor(
             DiagnosticIdWF206,
             "Sub-Workflow Must Be Private",
-            "Sub-workflow method '{0}' must be private to prevent usage outside of its parent workflow container.",
+            "Sub-workflow method '{0}' must be private to prevent usage outside of its parent workflow container",
             "Workflow.Structure",
             DiagnosticSeverity.Error,
             isEnabledByDefault: true);
@@ -148,7 +148,7 @@ namespace Workflows.Analyzers
         private static readonly DiagnosticDescriptor WF207 = new DiagnosticDescriptor(
             DiagnosticIdWF207,
             "Sub-Workflow Attribute in Invalid Class",
-            "Sub-workflow method '{0}' is decorated with [SubWorkflow] but the containing class does not inherit from WorkflowContainer.",
+            "Sub-workflow method '{0}' is decorated with [SubWorkflow] but the containing class does not inherit from WorkflowContainer",
             "Workflow.Structure",
             DiagnosticSeverity.Error,
             isEnabledByDefault: true);
@@ -156,7 +156,7 @@ namespace Workflows.Analyzers
         private static readonly DiagnosticDescriptor WF208 = new DiagnosticDescriptor(
             DiagnosticIdWF208,
             "Sub-Workflow Missing Attribute",
-            "Sub-workflow method '{0}' must be decorated with [SubWorkflow] attribute.",
+            "Sub-workflow method '{0}' must be decorated with [SubWorkflow] attribute",
             "Workflow.Structure",
             DiagnosticSeverity.Error,
             isEnabledByDefault: true);
@@ -204,7 +204,7 @@ namespace Workflows.Analyzers
         private static readonly DiagnosticDescriptor WF210 = new DiagnosticDescriptor(
             DiagnosticIdWF210,
             "Missing Run Method",
-            "Workflow container class '{0}' must implement a public/protected 'Run' method returning IAsyncEnumerable<WaitInfrastructureDto>.",
+            "Workflow container class '{0}' must implement a public/protected 'Run' method returning IAsyncEnumerable<WaitInfrastructureDto>",
             "Workflow.Structure",
             DiagnosticSeverity.Error,
             isEnabledByDefault: true);

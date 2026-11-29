@@ -65,7 +65,7 @@ For a detailed look into each layer, explore the project documentation:
 
 ## 📦 Project Structure
 
-The repository contains 26 modular projects organized into clear functional layers:
+The repository contains 28 modular projects organized into clear functional layers:
 
 | Layer / Directory | Project Name | Description |
 | :--- | :--- | :--- |
@@ -94,7 +94,6 @@ The repository contains 26 modular projects organized into clear functional laye
 | | [`Samples/WorkflowSample`](Samples/WorkflowSample/WorkflowSample.csproj) | CLI sandbox with example workflow definitions. |
 | | [`Tests/Workflows.Runner.Tests`](Tests/Workflows.Runner.Tests/Workflows.Runner.Tests.csproj) | Main unit and integration test suite. |
 | | [`Workflows.Runner.TestShell`](Workflows.Runner.TestShell/Workflows.Runner.TestShell.csproj) | Test shell helper harness for runner verification. |
-| | [`Tests/TestSomething`](Tests/TestSomething/TestSomething.csproj) | Experimental scratch test host. |
 
 ---
 

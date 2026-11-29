@@ -324,7 +324,7 @@ namespace Workflows.Definition
             HandlerKey = commandName;
         }
 
-        internal CommandWait<TCommand, TResult> WithState<TState>(TState state)
+        internal new CommandWait<TCommand, TResult> WithState<TState>(TState state)
         {
             SetState(state);
             return this;

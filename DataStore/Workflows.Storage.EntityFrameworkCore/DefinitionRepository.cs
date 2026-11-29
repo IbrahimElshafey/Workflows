@@ -217,7 +217,10 @@ namespace Workflows.Storage.EntityFrameworkCore
                                     catch (DbUpdateConcurrencyException)
                                     {
                                         saveRetries++;
-                                        _dbContext.Entry(instance).State = EntityState.Detached;
+                                        if (instance != null)
+                                        {
+                                            _dbContext.Entry(instance).State = EntityState.Detached;
+                                        }
                                         await Task.Delay(100);
                                         instance = await _dbContext.WorkflowInstances.FindAsync(instanceId);
                                         if (instance != null)

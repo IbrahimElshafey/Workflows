@@ -28,6 +28,6 @@ namespace Workflows.Definition
         {
         }
 
-        internal IReadOnlyList<Wait> ChildWaits { get; }
+        internal new IReadOnlyList<Wait> ChildWaits { get; }
     }
 }

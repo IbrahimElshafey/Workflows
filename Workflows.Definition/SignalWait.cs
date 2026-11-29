@@ -175,7 +175,7 @@ namespace Workflows.Definition
 
         string ISignalWait.SignalIdentifier => SignalIdentifier;
 
-        internal SignalWait<SignalData> WithState<TState>(TState state)
+        internal new SignalWait<SignalData> WithState<TState>(TState state)
         {
             SetState(state);
             return this;
