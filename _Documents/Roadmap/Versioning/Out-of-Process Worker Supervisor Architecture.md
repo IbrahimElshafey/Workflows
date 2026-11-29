@@ -75,7 +75,7 @@ archive (the drain worker does this automatically for the directory the worker w
 launched from):
 
 ```powershell
-dotnet publish Workflows.Runner/Workflows.Runner.csproj -c Release -r win-x64 --self-contained -o publish/1.4.0
+dotnet publish Runtime/Workflows.Runner/Workflows.Runner.csproj -c Release -r win-x64 --self-contained -o publish/1.4.0
 ```
 
 ```csharp

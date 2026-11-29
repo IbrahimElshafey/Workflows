@@ -16,8 +16,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\Workflows.Runner.TestShell\Workflows.Runner.TestShell.csproj" />
-    <ProjectReference Include="..\..\Workflows.Orchestrator\Workflows.Orchestrator.csproj" />
+    <ProjectReference Include="..\..\Tests\Workflows.Runner.TestShell\Workflows.Runner.TestShell.csproj" />
+    <ProjectReference Include="..\..\Runtime\Workflows.Orchestrator\Workflows.Orchestrator.csproj" />
     <ProjectReference Include="..\..\Hosting\Workflows.Hosting.InProcess\Workflows.Hosting.InProcess.csproj" />
     <ProjectReference Include="..\..\DataStore\Workflows.Storage.EntityFrameworkCore\Workflows.Storage.EntityFrameworkCore.csproj" />
     <ProjectReference Include="..\..\DataStore\Workflows.Storage.Postgres\Workflows.Storage.Postgres.csproj" />

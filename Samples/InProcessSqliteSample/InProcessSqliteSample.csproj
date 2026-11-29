@@ -8,14 +8,14 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\..\Workflows.Analyzers\Workflows.Analyzers.csproj"
+		<ProjectReference Include="..\..\Definition\Workflows.Analyzers\Workflows.Analyzers.csproj"
 						OutputItemType="Analyzer"
 						ReferenceOutputAssembly="false" />
-		<ProjectReference Include="..\..\Workflows.Definition\Workflows.Definition.csproj" />
+		<ProjectReference Include="..\..\Definition\Workflows.Definition\Workflows.Definition.csproj" />
 		<ProjectReference Include="..\..\Hosting\Workflows.Hosting.InProcess\Workflows.Hosting.InProcess.csproj" />
 		<ProjectReference Include="..\..\DataStore\Workflows.Storage.Sqlite\Workflows.Storage.Sqlite.csproj" />
-		<ProjectReference Include="..\..\Workflows.Abstraction\Workflows.Abstraction.csproj" />
-		<ProjectReference Include="..\..\Workflows.Common.Abstraction\Workflows.Common.Abstraction.csproj" />
+		<ProjectReference Include="..\..\Core\Workflows.Abstraction\Workflows.Abstraction.csproj" />
+		<ProjectReference Include="..\..\Core\Workflows.Common.Abstraction\Workflows.Common.Abstraction.csproj" />
 	</ItemGroup>
 
 </Project>

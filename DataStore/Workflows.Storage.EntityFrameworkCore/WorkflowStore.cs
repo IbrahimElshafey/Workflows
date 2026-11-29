@@ -810,7 +810,6 @@ namespace Workflows.Storage.EntityFrameworkCore
             if (time != null)
             {
                 time.Status = (int)status;
-                _dbContext.TimeWaits.Update(time);
                 return;
             }
 
@@ -888,7 +887,6 @@ namespace Workflows.Storage.EntityFrameworkCore
                     existing.Status = timeRecord.Status;
                     existing.UniqueMatchId = timeRecord.UniqueMatchId;
                     existing.ExecutionTime = timeRecord.ExecutionTime;
-                    _dbContext.TimeWaits.Update(existing);
                 }
                 else
                 {
@@ -1587,24 +1585,36 @@ namespace Workflows.Storage.EntityFrameworkCore
             return dllCounts;
         }
 
-        public async Task<List<TimeWaitDto>> ClaimDueTimersAsync(int batchSize, string nodeId, CancellationToken ct = default)
+        public async Task<List<TimeWaitDto>> ClaimDueTimersAsync(int batchSize, string nodeId, CancellationToken ct = default,
+            TimerDispatchMode mode = TimerDispatchMode.Direct)
         {
             var now = DateTime.UtcNow;
-            var dueEntities = await _dbContext.TimeWaits
-                .Where(w => w.Status == (int)WaitStatus.Waiting && w.ExecutionTime <= now)
+            var availableTimers = GetWaitingTimers(mode)
+                .Where(w => w.ExecutionTime <= now &&
+                            (w.DispatchLeaseExpiresAt == null || w.DispatchLeaseExpiresAt <= now));
+            var dueEntities = await availableTimers.AsNoTracking()
                 .OrderBy(w => w.ExecutionTime)
+                .ThenBy(w => w.Id)
                 .Take(batchSize)
                 .ToListAsync(ct);
-
-            if (dueEntities.Count == 0)
-                return new List<TimeWaitDto>();
 
             var claimedDtos = new List<TimeWaitDto>();
 
             foreach (var entity in dueEntities)
             {
-                entity.Status = (int)WaitStatus.Matched;
-                _dbContext.TimeWaits.Update(entity);
+                // Keep the wait visible to signal matching while the scheduler owns the lease.
+                var leaseExpiresAt = DateTime.UtcNow.AddMinutes(5);
+                var candidate = availableTimers
+                    .Where(w => w.Id == entity.Id && w.UniqueMatchId == entity.UniqueMatchId &&
+                                w.ExecutionTime == entity.ExecutionTime);
+                var updated = mode == TimerDispatchMode.Request
+                    ? await candidate.ExecuteUpdateAsync(setters => setters
+                        .SetProperty(w => w.DispatchRequestedAt, (DateTime?)now)
+                        .SetProperty(w => w.DispatchLeaseExpiresAt, (DateTime?)null), ct)
+                    : await candidate.ExecuteUpdateAsync(setters => setters
+                        .SetProperty(w => w.DispatchLeaseExpiresAt, (DateTime?)leaseExpiresAt), ct);
+                if (updated == 0)
+                    continue;
 
                 claimedDtos.Add(new TimeWaitDto
                 {
@@ -1614,26 +1624,36 @@ namespace Workflows.Storage.EntityFrameworkCore
                 });
             }
 
-            await _dbContext.SaveChangesAsync(ct);
             return claimedDtos;
+        }
+
+        public Task<DateTime?> GetNextTimerDispatchTimeAsync(CancellationToken ct = default,
+            TimerDispatchMode mode = TimerDispatchMode.Direct)
+        {
+            return GetWaitingTimers(mode).MinAsync(w => w.DispatchLeaseExpiresAt > w.ExecutionTime
+                ? w.DispatchLeaseExpiresAt
+                : (DateTime?)w.ExecutionTime, ct);
+        }
+
+        private IQueryable<TimeWaitEntity> GetWaitingTimers(TimerDispatchMode mode)
+        {
+            var waiting = _dbContext.TimeWaits.Where(w => w.Status == (int)WaitStatus.Waiting);
+            return mode switch
+            {
+                TimerDispatchMode.Request => waiting.Where(w => w.DispatchRequestedAt == null),
+                TimerDispatchMode.ConsumeRequests => waiting.Where(w => w.DispatchRequestedAt != null),
+                _ => waiting
+            };
         }
 
         public async Task RecoverStaleTimersAsync(TimeSpan staleThreshold, CancellationToken ct = default)
         {
             var cutoff = DateTime.UtcNow.Subtract(staleThreshold);
-            var staleTimers = await _dbContext.TimeWaits
-                .Where(w => w.Status == (int)WaitStatus.Matched && w.ExecutionTime <= cutoff)
-                .ToListAsync(ct);
-
-            if (staleTimers.Count > 0)
-            {
-                foreach (var timer in staleTimers)
-                {
-                    timer.Status = (int)WaitStatus.Waiting;
-                    _dbContext.TimeWaits.Update(timer);
-                }
-                await _dbContext.SaveChangesAsync(ct);
-            }
+            // The previous scheduler stored claims as Matched and recorded no claim time.
+            await _dbContext.TimeWaits
+                .Where(w => w.Status == (int)WaitStatus.Matched && w.DispatchLeaseExpiresAt == null &&
+                            w.ExecutionTime <= cutoff)
+                .ExecuteUpdateAsync(setters => setters.SetProperty(w => w.Status, (int)WaitStatus.Waiting), ct);
         }
 
         #endregion

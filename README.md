@@ -69,31 +69,36 @@ The repository contains 28 modular projects organized into clear functional laye
 
 | Layer / Directory | Project Name | Description |
 | :--- | :--- | :--- |
-| **Core Primitives** | [`Workflows.Primitives`](Workflows.Primitives/Workflows.Primitives.csproj) | Fundamental state and wait DTO data structures. |
-| | [`Workflows.Abstraction`](Workflows.Abstraction/Workflows.Abstraction.csproj) | Core interfaces for orchestrators, runners, and storage repositories. |
-| | [`Workflows.Communication.Abstraction`](Workflows.Communication.Abstraction/Workflows.Communication.Abstraction.csproj) | Decoupled message transport and subscriber contracts. |
-| | [`Workflows.Definition`](Workflows.Definition/Workflows.Definition.csproj) | Authoring DSL (`WorkflowContainer`, `WaitSignal`, `WaitDelay`, `WaitGroup`). |
-| | [`Workflows.Common.Abstraction`](Workflows.Common.Abstraction/Workflows.Common.Abstraction.csproj) | Shared serialization and expression transformation interfaces. |
-| | [`Workflows.Common`](Workflows.Common/Workflows.Shared.csproj) | Expression serialization (Nuqleon Bonsai), `System.Text.Json` helpers, DI utilities. |
-| **Runtime & Host** | [`Workflows.Runner`](Workflows.Runner/Workflows.Runner.csproj) | Stateless state machine advancer and dynamic matcher compiler. |
-| | [`Workflows.Orchestrator`](Workflows.Orchestrator/Workflows.Orchestrator.csproj) | Persistence coordinator, timer scheduler, and signal router. |
-| | [`Workflows.Hosting.InProcess`](Hosting/Workflows.Hosting.InProcess/Workflows.Hosting.InProcess.csproj) | Mono-process bootstrapper combining Orchestrator, SQLite, and Runner. |
-| **Client Transports** | [`Workflows.Client`](Workflows.Client/Workflows.Client/Workflows.Client.csproj) | Client SDK for posting signals and executing deferred commands. |
-| | [`Workflows.Client.gRPC`](Workflows.Client/Workflows.Client.gRPC/Workflows.Client.gRPC.csproj) | High-performance gRPC streaming transport for distributed nodes. |
-| | [`Workflows.Client.WebApi`](Workflows.Client/Workflows.Client.WebApi/Workflows.Client.WebApi.csproj) | HTTP WebAPI endpoints and transport client. |
-| **Storage Adapters** | [`Workflows.Storage.EntityFrameworkCore`](DataStore/Workflows.Storage.EntityFrameworkCore/Workflows.Storage.EntityFrameworkCore.csproj) | Primary EF Core DbContext (`WorkflowsDbContext`) and TPH entity mappings. |
+| **Core** (`Core/`) | [`Workflows.Primitives`](Core/Workflows.Primitives/Workflows.Primitives.csproj) | Fundamental state and wait DTO data structures. |
+| | [`Workflows.Abstraction`](Core/Workflows.Abstraction/Workflows.Abstraction.csproj) | Core interfaces for orchestrators, runners, and storage repositories. |
+| | [`Workflows.Communication.Abstraction`](Core/Workflows.Communication.Abstraction/Workflows.Communication.Abstraction.csproj) | Decoupled message transport and subscriber contracts. |
+| | [`Workflows.Common.Abstraction`](Core/Workflows.Common.Abstraction/Workflows.Common.Abstraction.csproj) | Shared serialization and expression transformation interfaces. |
+| | [`Workflows.Common`](Core/Workflows.Common/Workflows.Shared.csproj) | Expression serialization (Nuqleon Bonsai), `System.Text.Json` helpers, DI utilities. |
+| **Definition** (`Definition/`) | [`Workflows.Definition`](Definition/Workflows.Definition/Workflows.Definition.csproj) | Authoring DSL (`WorkflowContainer`, `WaitSignal`, `WaitDelay`, `WaitGroup`). |
+| | [`Workflows.Analyzers`](Definition/Workflows.Analyzers/Workflows.Analyzers.csproj) | Roslyn static code analyzer preventing closure captures and engine rule violations. |
+| **Runtime** (`Runtime/`) | [`Workflows.Runner`](Runtime/Workflows.Runner/Workflows.Runner.csproj) | Stateless state machine advancer and dynamic matcher compiler. |
+| | [`Workflows.Orchestrator`](Runtime/Workflows.Orchestrator/Workflows.Orchestrator.csproj) | Persistence coordinator, timer scheduler, and signal router. |
+| **Hosting** (`Hosting/`) | [`Workflows.Hosting.InProcess`](Hosting/Workflows.Hosting.InProcess/Workflows.Hosting.InProcess.csproj) | Mono-process bootstrapper combining Orchestrator, SQLite, and Runner. |
+| **Client Transports** (`Client/`) | [`Workflows.Client`](Client/Workflows.Client/Workflows.Client.csproj) | Client SDK for posting signals and executing deferred commands. |
+| | [`Workflows.Client.gRPC`](Client/Workflows.Client.gRPC/Workflows.Client.gRPC.csproj) | High-performance gRPC streaming transport for distributed nodes. |
+| | [`Workflows.Client.WebApi`](Client/Workflows.Client.WebApi/Workflows.Client.WebApi.csproj) | HTTP WebAPI endpoints and transport client. |
+| **Storage Adapters** (`DataStore/`) | [`Workflows.Storage.EntityFrameworkCore`](DataStore/Workflows.Storage.EntityFrameworkCore/Workflows.Storage.EntityFrameworkCore.csproj) | Primary EF Core DbContext (`WorkflowsDbContext`) and TPH entity mappings. |
 | | [`Workflows.Storage.Sqlite`](DataStore/Workflows.Storage.Sqlite/Workflows.Storage.Sqlite.csproj) | SQLite database provider adapter. |
 | | [`Workflows.Storage.Postgres`](DataStore/Workflows.Storage.Postgres/Workflows.Storage.Postgres.csproj) | PostgreSQL provider adapter with native JSONB optimization. |
 | | [`Workflows.Storage.SqlServer`](DataStore/Workflows.Storage.SqlServer/Workflows.Storage.SqlServer.csproj) | Microsoft SQL Server provider adapter. |
-| **Admin & Tools** | [`Workflows.Admin.UI`](Workflows.Admin.UI/Workflows.Admin.UI.csproj) | Embedded ASP.NET Core MVC administration dashboard & visual DAG topology viewer. |
-| | [`Workflows.Tools.CLI`](Workflows.Tools.CLI/Workflows.Tools.CLI.csproj) | `dotnet-wf` CLI tool for schema export, drift verification, and migration generation. |
-| | [`Workflows.Analyzers`](Workflows.Analyzers/Workflows.Analyzers.csproj) | Roslyn static code analyzer preventing closure captures and engine rule violations. |
-| **Samples & Testing**| [`Samples/InProcessSqliteSample`](Samples/InProcessSqliteSample/InProcessSqliteSample.csproj) | Interactive CLI checkout dashboard running on SQLite. |
+| **Admin & Tools** (`Administration/`, `Tools/`) | [`Workflows.Admin.UI`](Administration/Workflows.Admin.UI/Workflows.Admin.UI.csproj) | Embedded ASP.NET Core MVC administration dashboard & visual DAG topology viewer. |
+| | [`Workflows.Tools.CLI`](Tools/Workflows.Tools.CLI/Workflows.Tools.CLI.csproj) | `dotnet-wf` CLI tool for schema export, drift verification, and migration generation. |
+| **Samples & Testing** (`Samples/`, `Tests/`) | [`Samples/InProcessSqliteSample`](Samples/InProcessSqliteSample/InProcessSqliteSample.csproj) | Interactive CLI checkout dashboard running on SQLite. |
 | | [`Samples/Workflows.Admin.UI.Sample`](Samples/Workflows.Admin.UI.Sample/Workflows.Admin.UI.Sample.csproj) | Complete ASP.NET Core host embedding the Admin Web UI dashboard. |
 | | [`Samples/OutOfProcessWorkerSample`](Samples/OutOfProcessWorkerSample/OutOfProcessWorkerSample.csproj) | Out-of-process worker process supervisor & `dotnet-wf` CLI demonstration. |
 | | [`Samples/WorkflowSample`](Samples/WorkflowSample/WorkflowSample.csproj) | CLI sandbox with example workflow definitions. |
 | | [`Tests/Workflows.Runner.Tests`](Tests/Workflows.Runner.Tests/Workflows.Runner.Tests.csproj) | Main unit and integration test suite. |
-| | [`Workflows.Runner.TestShell`](Workflows.Runner.TestShell/Workflows.Runner.TestShell.csproj) | Test shell helper harness for runner verification. |
+| | [`Tests/Workflows.Storage.Tests`](Tests/Workflows.Storage.Tests/Workflows.Storage.Tests.csproj) | Storage provider conformance test suite. |
+| | [`Tests/Workflows.OutOfProcess.Tests`](Tests/Workflows.OutOfProcess.Tests/Workflows.OutOfProcess.Tests.csproj) | Out-of-process worker supervision test suite. |
+| | [`Workflows.Runner.TestShell`](Tests/Workflows.Runner.TestShell/Workflows.Runner.TestShell.csproj) | Test shell helper harness for runner verification. |
+| **Benchmarks** (`Benchmarks/`) | [`Workflows.Benchmarks`](Benchmarks/Workflows.Benchmarks/Workflows.Benchmarks.csproj) | BenchmarkDotNet performance suites for the runner and storage layers. |
+
+> **Layering rule:** projects under `Core/`, `Definition/`, and `Runtime/` never reference a concrete storage provider — they depend only on the repository contracts in `Workflows.Abstraction`. `Hosting/Workflows.Hosting.InProcess` is the composition root and the only engine-cluster project that binds a provider (SQLite), which is why it lives in its own folder rather than under `Runtime/`.
 
 ---
 
@@ -209,6 +214,6 @@ Demonstrates spawning isolated out-of-process worker sub-processes managed over 
 - 📘 [Project Dependency Graph](_Documents/ProjectDependencies.md)
 - 📘 [Wiki Documentation](Workflows.wiki/Home.md)
 - 📘 [HowTo & Migration Guides](_Documents/HowTo/index.md)
-- 📘 [Admin Web UI Overview](Workflows.Admin.UI/README.md)
-- 📘 [CLI Tool Suite Reference](Workflows.Tools.CLI/README.md)
-- 📘 [Roslyn Analyzers Guide](Workflows.Analyzers/README.md)
+- 📘 [Admin Web UI Overview](Administration/Workflows.Admin.UI/README.md)
+- 📘 [CLI Tool Suite Reference](Tools/Workflows.Tools.CLI/README.md)
+- 📘 [Roslyn Analyzers Guide](Definition/Workflows.Analyzers/README.md)

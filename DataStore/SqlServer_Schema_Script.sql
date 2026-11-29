@@ -210,6 +210,8 @@ CREATE TABLE [TimeWaits] (
     [CancelTokens] nvarchar(max) NULL,
     [Created] datetime2 NOT NULL,
     [ExecutionTime] datetime2 NOT NULL,
+    [DispatchLeaseExpiresAt] datetime2 NULL,
+    [DispatchRequestedAt] datetime2 NULL,
     [UniqueMatchId] nvarchar(450) NOT NULL,
     CONSTRAINT [PK_TimeWaits] PRIMARY KEY ([Id]),
     CONSTRAINT [FK_TimeWaits_WorkflowInstances_WorkflowInstanceId] FOREIGN KEY ([WorkflowInstanceId]) REFERENCES [WorkflowInstances] ([Id]) ON DELETE CASCADE

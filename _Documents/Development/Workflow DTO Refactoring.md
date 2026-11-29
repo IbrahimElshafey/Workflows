@@ -163,33 +163,33 @@ var cancelledTokens = state.CancellationHistory.GetCancelledTokens();
 
 ### Files Modified
 
-1. **Workflows.Abstraction\DTOs\WorkflowExecutionRequest.cs**
+1. **Core\Workflows.Abstraction\DTOs\WorkflowExecutionRequest.cs**
    - Added clear documentation for Signal and CommandResult
    - Clarified mutually exclusive relationship
 
-2. **Workflows.Abstraction\DTOs\WorkflowStateDto.cs**
+2. **Core\Workflows.Abstraction\DTOs\WorkflowStateDto.cs**
    - Replaced `HashSet<string> CancelledTokens`
    - Added `List<CancellationHistoryEntry> CancellationHistory`
 
-3. **Workflows.Abstraction\DTOs\CancellationHistoryEntry.cs** (NEW)
+3. **Core\Workflows.Abstraction\DTOs\CancellationHistoryEntry.cs** (NEW)
    - Complete cancellation event structure
    - Token, timestamp, and reason
 
-4. **Workflows.Abstraction\DTOs\CancellationHistoryExtensions.cs** (NEW)
+4. **Core\Workflows.Abstraction\DTOs\CancellationHistoryExtensions.cs** (NEW)
    - Helper extension methods
    - Backward-compatible API
 
-5. **Workflows.Runner\WorkflowRunner.cs**
+5. **Runtime\Workflows.Runner\WorkflowRunner.cs**
    - Updated to read from `CancellationHistory` on restore
    - Appends new cancellations to history (de-duplicated)
    - Uses extension methods for token queries
 
-6. **Workflows.Runner\Pipeline\WorkflowStateService.cs**
+6. **Runtime\Workflows.Runner\Pipeline\WorkflowStateService.cs**
    - Updated context creation to use `CancellationHistory`
    - Updates history on result mapping
    - De-duplicates tokens automatically
 
-7. **Workflows.Runner\Pipeline\CancelHandler.cs**
+7. **Runtime\Workflows.Runner\Pipeline\CancelHandler.cs**
    - Updated to use `CancellationHistory.GetCancelledTokens()`
    - Uses extension methods for queries
 

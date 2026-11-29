@@ -24,6 +24,7 @@ using Workflows.Storage.EntityFrameworkCore;
 using Workflows.Shared;
 using Workflows.Runner;
 using Workflows.Orchestrator;
+using Workflows.Timers;
 
 namespace InProcessSqliteSample
 {

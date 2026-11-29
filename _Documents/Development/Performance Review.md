@@ -65,7 +65,7 @@ This reduces the DB queries from **O(N) to 0** for this matching phase, executin
 ### 2. N+1 DB Queries in `Orchestrator.ProcessSignalAsync` Instance Loading
 
 #### Code Location
-[Orchestrator.cs:L236-L250](../../Workflows.Orchestrator/Orchestrator.cs#L236-L250)
+[Orchestrator.cs:L236-L250](../../Runtime/Workflows.Orchestrator/Orchestrator.cs#L236-L250)
 
 #### The Problem
 When routing incoming signals, `ProcessSignalAsync` retrieves a list of candidate `instanceIds` and loads their states one-by-one in a loop:
@@ -146,7 +146,7 @@ Check the cache first in `GetTemplate`, and populate/invalidate it in `SaveTempl
 ### 5. Redundant Expression Compilation in `Mapper.cs`
 
 #### Code Location
-[Mapper.cs:L331-L340](../../Workflows.Runner/Mapper.cs#L331-L340) & [Mapper.cs:L546-L555](../../Workflows.Runner/Mapper.cs#L546-L555)
+[Mapper.cs:L331-L340](../../Runtime/Workflows.Runner/Mapper.cs#L331-L340) & [Mapper.cs:L546-L555](../../Runtime/Workflows.Runner/Mapper.cs#L546-L555)
 
 #### The Problem
 When mapping command and signal waits, `Mapper.cs` compiles the `instanceExactMatchExpr` every single time to evaluate the exact match part, even though this delegate could be reused:
@@ -168,7 +168,7 @@ Since compiled delegates are already cached inside `SignalCompletionChecker.Sign
 ### 6. Reflection and `Activator.CreateInstance` in Sub-workflows
 
 #### Code Location
-[WorkflowRunLoop.cs:L149-L167](../../Workflows.Runner/WorkflowRunLoop.cs#L149-L167) & [WorkflowStateService.cs:L116-L135](../../Workflows.Runner/Pipeline/WorkflowStateService.cs#L116-L135)
+[WorkflowRunLoop.cs:L149-L167](../../Runtime/Workflows.Runner/WorkflowRunLoop.cs#L149-L167) & [WorkflowStateService.cs:L116-L135](../../Runtime/Workflows.Runner/Pipeline/WorkflowStateService.cs#L116-L135)
 
 #### The Problem
 When invoking a sub-workflow:

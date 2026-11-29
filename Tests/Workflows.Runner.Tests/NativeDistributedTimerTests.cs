@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
@@ -14,6 +15,7 @@ using Workflows.Abstraction.Persistence;
 using Workflows.Orchestrator;
 using Workflows.Runner.Tests.Infrastructure;
 using Workflows.Storage.EntityFrameworkCore;
+using Workflows.Timers;
 using Xunit;
 
 namespace Workflows.Runner.Tests
@@ -21,15 +23,16 @@ namespace Workflows.Runner.Tests
     public class NativeDistributedTimerTests : IDisposable
     {
         private readonly SqliteConnection _connection;
+        private readonly string _connectionString = $"Data Source=Timers_{Guid.NewGuid():N};Mode=Memory;Cache=Shared";
         private readonly DbContextOptions<WorkflowsDbContext> _options;
 
         public NativeDistributedTimerTests()
         {
-            _connection = new SqliteConnection("DataSource=:memory:");
+            _connection = new SqliteConnection(_connectionString);
             _connection.Open();
 
             _options = new DbContextOptionsBuilder<WorkflowsDbContext>()
-                .UseSqlite(_connection)
+                .UseSqlite(_connectionString)
                 .Options;
 
             using var context = new WorkflowsDbContext(_options);
@@ -67,7 +70,7 @@ namespace Workflows.Runner.Tests
                 Id = timer1Id,
                 WorkflowInstanceId = instanceId,
                 UniqueMatchId = "Timer_1",
-                ExecutionTime = DateTime.UtcNow.AddSeconds(-10), // Due
+                ExecutionTime = DateTime.UtcNow.AddMinutes(-10),
                 Status = (int)WaitStatus.Waiting
             });
 
@@ -82,6 +85,9 @@ namespace Workflows.Runner.Tests
 
             await context.SaveChangesAsync();
 
+            var dueTimer = await context.TimeWaits.AsNoTracking().SingleAsync(w => w.Id == timer1Id);
+            (await store.GetNextTimerDispatchTimeAsync()).Should().Be(dueTimer.ExecutionTime);
+
             // Act - Node A claims due timers
             var claimedNodeA = await store.ClaimDueTimersAsync(10, "Node_A");
 
@@ -89,11 +95,23 @@ namespace Workflows.Runner.Tests
             claimedNodeA.Should().HaveCount(1);
             claimedNodeA[0].Id.Should().Be(timer1Id);
 
+            await store.RecoverStaleTimersAsync(TimeSpan.FromMinutes(5));
+
             // Act - Node B attempts to claim due timers concurrently
             var claimedNodeB = await store.ClaimDueTimersAsync(10, "Node_B");
 
             // Assert - Node B receives 0 timers because Node A already claimed timer1
             claimedNodeB.Should().BeEmpty();
+
+            var timer = await context.TimeWaits.AsNoTracking().SingleAsync(w => w.Id == timer1Id);
+            timer.Status.Should().Be((int)WaitStatus.Waiting);
+            timer.DispatchLeaseExpiresAt.Should().BeAfter(DateTime.UtcNow);
+            (await store.GetNextTimerDispatchTimeAsync()).Should().Be(timer.DispatchLeaseExpiresAt);
+
+            // Simulate expiry without waiting for the lease duration.
+            await context.TimeWaits.Where(w => w.Id == timer1Id).ExecuteUpdateAsync(setters =>
+                setters.SetProperty(w => w.DispatchLeaseExpiresAt, (DateTime?)DateTime.UtcNow.AddSeconds(-1)));
+            (await store.ClaimDueTimersAsync(10, "Node_B")).Should().ContainSingle(w => w.Id == timer1Id);
         }
 
         [Fact]
@@ -130,7 +148,7 @@ namespace Workflows.Runner.Tests
             await store.RecoverStaleTimersAsync(TimeSpan.FromMinutes(5));
 
             // Assert
-            var recoveredTimer = await context.TimeWaits.FindAsync(timerId);
+            var recoveredTimer = await context.TimeWaits.AsNoTracking().SingleAsync(w => w.Id == timerId);
             recoveredTimer.Should().NotBeNull();
             recoveredTimer!.Status.Should().Be((int)WaitStatus.Waiting);
         }
@@ -154,13 +172,13 @@ namespace Workflows.Runner.Tests
             var expectedTimerIds = new HashSet<string>();
             for (int i = 0; i < totalTimers; i++)
             {
-                var id = Guid.NewGuid().ToString();
-                expectedTimerIds.Add(id);
+                var signalId = Guid.NewGuid().ToString();
+                expectedTimerIds.Add(signalId);
                 setupContext.TimeWaits.Add(new TimeWaitEntity
                 {
-                    Id = id,
+                    Id = $"2/{i}/{instanceId}",
                     WorkflowInstanceId = instanceId,
-                    UniqueMatchId = $"Signal_{i}",
+                    UniqueMatchId = signalId,
                     ExecutionTime = DateTime.UtcNow.AddMilliseconds(-50), // All due immediately
                     Status = (int)WaitStatus.Waiting
                 });
@@ -181,17 +199,19 @@ namespace Workflows.Runner.Tests
 
             // Service providers for Node A and Node B
             var servicesA = new ServiceCollection();
-            servicesA.AddDbContext<WorkflowsDbContext>(o => o.UseSqlite(_connection));
+            servicesA.AddDbContext<WorkflowsDbContext>(o => o.UseSqlite(_connectionString));
             servicesA.AddSingleton<IObjectSerializer, TestObjectSerializer>();
             servicesA.AddScoped<IWorkflowStore, WorkflowStore>();
             servicesA.AddSingleton<IOrchestrator>(mockOrchestrator);
+            servicesA.AddSingleton<ITimerSignalDispatcher>(mockOrchestrator);
             var spA = servicesA.BuildServiceProvider();
 
             var servicesB = new ServiceCollection();
-            servicesB.AddDbContext<WorkflowsDbContext>(o => o.UseSqlite(_connection));
+            servicesB.AddDbContext<WorkflowsDbContext>(o => o.UseSqlite(_connectionString));
             servicesB.AddSingleton<IObjectSerializer, TestObjectSerializer>();
             servicesB.AddScoped<IWorkflowStore, WorkflowStore>();
             servicesB.AddSingleton<IOrchestrator>(mockOrchestrator);
+            servicesB.AddSingleton<ITimerSignalDispatcher>(mockOrchestrator);
             var spB = servicesB.BuildServiceProvider();
 
             var schedulerA = new Scheduler(spA);
@@ -210,12 +230,11 @@ namespace Workflows.Runner.Tests
             // Assert
             lock (lockObj)
             {
-                processedSignals.Should().HaveCount(totalTimers);
-                processedSignals.Should().OnlyHaveUniqueItems();
+                processedSignals.Should().BeEquivalentTo(expectedTimerIds);
             }
         }
 
-        private class TestMockOrchestrator : IOrchestrator
+        private class TestMockOrchestrator : IOrchestrator, ITimerSignalDispatcher
         {
             private readonly Func<SignalDto, Task> _handler;
 
@@ -225,6 +244,7 @@ namespace Workflows.Runner.Tests
             }
 
             public Task ProcessSignalAsync(SignalDto signalDto) => _handler(signalDto);
+            public Task DispatchAsync(SignalDto signal) => _handler(signal);
             public Task ProcessCommandResultAsync(CommandResultDto commandResultDto) => Task.CompletedTask;
             public Task<Guid> StartWorkflowAsync(string workflowName, int version, object input) => Task.FromResult(Guid.NewGuid());
             public Task CancelWorkflowAsync(Guid instanceId, string token, string reason = "") => Task.CompletedTask;

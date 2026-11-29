@@ -1,6 +1,6 @@
 # Orchestrator-Side Distributed Timer Scheduling
 
-This document describes how `TimeWait` timers are scheduled and fired by the Workflows engine. The shipped implementation is a **native, database-backed clustered timer engine** ([Scheduler.cs](../../Workflows.Orchestrator/Scheduler.cs)); it deliberately has **no Quartz.NET or Hangfire dependency**.
+This document describes how `TimeWait` timers are scheduled and fired by the Workflows engine. The shipped implementation is a **native, database-backed clustered timer engine** ([Scheduler.cs](../../Runtime/Workflows.Orchestrator/Scheduler.cs)); it deliberately has **no Quartz.NET or Hangfire dependency**.
 
 ---
 

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
@@ -22,6 +23,7 @@ using Workflows.Definition;
 using Workflows.Definition.Registration;
 using Workflows.Hosting.InProcess;
 using Workflows.Orchestrator;
+using Workflows.Timers;
 using Workflows.Storage.EntityFrameworkCore;
 using Workflows.Primitives;
 using Workflows.Runner;
@@ -29,6 +31,7 @@ using Workflows.Runner.Tests.TestData;
 using Workflows.Runner.Tests.TestWorkflows;
 using Workflows.Runner.Tests.Infrastructure;
 using Workflows.Shared;
+using Workflows.Shared.Serialization;
 
 namespace Workflows.Runner.Tests
 {
@@ -57,7 +60,8 @@ namespace Workflows.Runner.Tests
             }
         }
 
-        private ServiceProvider CreateServiceProvider(string dbName, out SqliteConnection connection)
+        private ServiceProvider CreateServiceProvider(string dbName, out SqliteConnection connection,
+            bool runScheduler = true, bool startTimerWorker = true)
         {
             var services = new ServiceCollection();
 
@@ -72,7 +76,7 @@ namespace Workflows.Runner.Tests
             connection = new SqliteConnection(connectionString);
             connection.Open();
 
-            services.AddWorkflowsInProcessHost(connectionString);
+            services.AddWorkflowsInProcessHost(connectionString, runScheduler);
 
             var provider = services.BuildServiceProvider();
 
@@ -93,6 +97,9 @@ namespace Workflows.Runner.Tests
             // Start background hosted services
             foreach (var service in provider.GetServices<IHostedService>())
             {
+                if (!startTimerWorker && service is Scheduler)
+                    continue;
+
                 service.StartAsync(default).GetAwaiter().GetResult();
                 _startedServices.Add(service);
             }
@@ -256,11 +263,13 @@ namespace Workflows.Runner.Tests
             connection.Close();
         }
 
-        [Fact]
-        public async Task Scheduler_ShouldFireBackgroundTimer_AndResumeWorkflow()
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public async Task Scheduler_ShouldFireBackgroundTimer_AndResumeWorkflow(bool runScheduler)
         {
             var dbName = $"OrchestratorIntegration_{Guid.NewGuid():N}";
-            using var provider = CreateServiceProvider(dbName, out var connection);
+            using var provider = CreateServiceProvider(dbName, out var connection, runScheduler, startTimerWorker: false);
             await SyncDefinitions(provider);
 
             using var mainScope = provider.CreateScope();
@@ -270,14 +279,42 @@ namespace Workflows.Runner.Tests
 
             ShortDelayWorkflow.Completed = false;
 
-            // Start the background scheduler service
-            await scheduler.StartAsync(default);
+            if (runScheduler)
+                await scheduler.StartAsync(default);
 
             try
             {
                 // Start the ShortDelayWorkflow
                 var instanceId = await orchestrator.StartWorkflowAsync("ShortDelayWorkflow", 1, null);
                 instanceId.Should().NotBeEmpty();
+
+                if (!runScheduler)
+                {
+                    // The trigger uses its own container with database access only.
+                    var triggerServices = new ServiceCollection();
+                    triggerServices.AddWorkflowsSqlite(connection.ConnectionString);
+                    triggerServices.AddSingleton<IObjectSerializer, JsonObjectSerializer>();
+                    using var triggerProvider = triggerServices.BuildServiceProvider();
+                    using var trigger = new Scheduler(triggerProvider, mode: TimerDispatchMode.Request);
+                    await trigger.StartAsync(default);
+                    try
+                    {
+                        using var scope = triggerProvider.CreateScope();
+                        var db = scope.ServiceProvider.GetRequiredService<WorkflowsDbContext>();
+                        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+                        while (!await db.TimeWaits.AnyAsync(w => w.WorkflowInstanceId == instanceId &&
+                                   w.DispatchRequestedAt != null, timeout.Token))
+                            await Task.Delay(25, timeout.Token);
+                    }
+                    finally
+                    {
+                        await trigger.StopAsync(default);
+                    }
+
+                    ShortDelayWorkflow.Completed.Should().BeFalse();
+                    // A consumer can resume the workflow after the trigger has stopped.
+                    await scheduler.StartAsync(default);
+                }
 
                 // Wait for the scheduler loop to process the 50ms timer wait and persist to DB
                 int attempts = 0;

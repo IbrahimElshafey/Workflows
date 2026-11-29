@@ -20,11 +20,11 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\Workflows.Abstraction\Workflows.Abstraction.csproj" />
-    <ProjectReference Include="..\..\Workflows.Definition\Workflows.Definition.csproj" />
-    <ProjectReference Include="..\..\Workflows.Runner\Workflows.Runner.csproj" />
+    <ProjectReference Include="..\..\Core\Workflows.Abstraction\Workflows.Abstraction.csproj" />
+    <ProjectReference Include="..\..\Definition\Workflows.Definition\Workflows.Definition.csproj" />
+    <ProjectReference Include="..\..\Runtime\Workflows.Runner\Workflows.Runner.csproj" />
     <ProjectReference Include="..\..\Hosting\Workflows.Hosting.InProcess\Workflows.Hosting.InProcess.csproj" />
-    <ProjectReference Include="..\..\Workflows.Tools.CLI\Workflows.Tools.CLI.csproj" />
+    <ProjectReference Include="..\..\Tools\Workflows.Tools.CLI\Workflows.Tools.CLI.csproj" />
   </ItemGroup>
 
 </Project>

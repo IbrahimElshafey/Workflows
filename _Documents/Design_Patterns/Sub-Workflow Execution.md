@@ -14,7 +14,7 @@ The runner now fully supports sub-workflow context switching, recursive nesting,
 
 ### Key Components
 
-1. **SubWorkflowWait** (`Workflows.Definition/SubWorkflowWait.cs`)
+1. **SubWorkflowWait** (`Definition/Workflows.Definition/SubWorkflowWait.cs`)
    - Represents a wait point that triggers child workflow execution.
    - Contains `Runner` property: the child's `IAsyncEnumerable<Wait>` enumerator.
    - Contains `FirstWait` property: the first wait yielded by the child.

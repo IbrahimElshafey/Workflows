@@ -9,10 +9,10 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\Hosting\Workflows.Hosting.InProcess\Workflows.Hosting.InProcess.csproj" />
-    <ProjectReference Include="..\..\Workflows.Tools.CLI\Workflows.Tools.CLI.csproj" />
-    <ProjectReference Include="..\..\Workflows.Runner\Workflows.Runner.csproj" />
-    <ProjectReference Include="..\..\Workflows.Abstraction\Workflows.Abstraction.csproj" />
-    <ProjectReference Include="..\..\Workflows.Common.Abstraction\Workflows.Common.Abstraction.csproj" />
+    <ProjectReference Include="..\..\Tools\Workflows.Tools.CLI\Workflows.Tools.CLI.csproj" />
+    <ProjectReference Include="..\..\Runtime\Workflows.Runner\Workflows.Runner.csproj" />
+    <ProjectReference Include="..\..\Core\Workflows.Abstraction\Workflows.Abstraction.csproj" />
+    <ProjectReference Include="..\..\Core\Workflows.Common.Abstraction\Workflows.Common.Abstraction.csproj" />
   </ItemGroup>
 
 </Project>

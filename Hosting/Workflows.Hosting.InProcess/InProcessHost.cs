@@ -11,6 +11,7 @@ using Workflows.Communication.Abstraction;
 using Workflows.Storage.EntityFrameworkCore;
 using Workflows.Orchestrator;
 using Workflows.Runner;
+using Workflows.Timers;
 
 namespace Workflows.Hosting.InProcess
 {
@@ -19,6 +20,13 @@ namespace Workflows.Hosting.InProcess
         public static IServiceCollection AddWorkflowsInProcessHost(this IServiceCollection services, string connectionString)
         {
             return services.AddWorkflowsInProcessHost(connectionString, static (s, cs) => s.AddWorkflowsSqlite(cs));
+        }
+
+        public static IServiceCollection AddWorkflowsInProcessHost(
+            this IServiceCollection services, string connectionString, bool runScheduler)
+        {
+            return services.AddWorkflowsInProcessHost(
+                connectionString, static (s, cs) => s.AddWorkflowsSqlite(cs), runScheduler);
         }
 
         /// <summary>
@@ -30,6 +38,15 @@ namespace Workflows.Hosting.InProcess
             string connectionString,
             Action<IServiceCollection, string> registerStore)
         {
+            return services.AddWorkflowsInProcessHost(connectionString, registerStore, runScheduler: true);
+        }
+
+        public static IServiceCollection AddWorkflowsInProcessHost(
+            this IServiceCollection services,
+            string connectionString,
+            Action<IServiceCollection, string> registerStore,
+            bool runScheduler)
+        {
             if (services == null) throw new ArgumentNullException(nameof(services));
             if (string.IsNullOrEmpty(connectionString)) throw new ArgumentNullException(nameof(connectionString));
             if (registerStore == null) throw new ArgumentNullException(nameof(registerStore));
@@ -37,10 +54,14 @@ namespace Workflows.Hosting.InProcess
             // 1. EF Core Database Context & Persistence Store Registrations
             registerStore(services, connectionString);
 
-            // 3. Orchestrator & Background Scheduler
-            services.AddSingleton<Scheduler>();
-            services.AddSingleton<IExternalScheduler>(sp => sp.GetRequiredService<Scheduler>());
+            // Dispatch directly or consume requests created by the standalone timer service.
+            if (runScheduler)
+                services.TryAddSingleton<TimerScheduleWakeup>();
+
+            var timerMode = runScheduler ? TimerDispatchMode.Direct : TimerDispatchMode.ConsumeRequests;
+            services.AddSingleton(sp => ActivatorUtilities.CreateInstance<Scheduler>(sp, timerMode));
             services.AddSingleton<IHostedService>(sp => sp.GetRequiredService<Scheduler>());
+            services.AddScoped<ITimerSignalDispatcher, OrchestratorTimerSignalDispatcher>();
 
             services.AddSingleton<IWorkflowInstanceCache, WorkflowInstanceCache>();
             services.AddSingleton<BackgroundWorkerChannel>();

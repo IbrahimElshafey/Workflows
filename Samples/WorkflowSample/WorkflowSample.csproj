@@ -8,12 +8,12 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\..\Workflows.Analyzers\Workflows.Analyzers.csproj"
+		<ProjectReference Include="..\..\Definition\Workflows.Analyzers\Workflows.Analyzers.csproj"
 						OutputItemType="Analyzer"
 						ReferenceOutputAssembly="false" />
-		<ProjectReference Include="..\..\Workflows.Definition\Workflows.Definition.csproj" />
-		<ProjectReference Include="..\..\Workflows.Runner\Workflows.Runner.csproj" />
-		<ProjectReference Include="..\..\Workflows.Abstraction\Workflows.Abstraction.csproj" />
+		<ProjectReference Include="..\..\Definition\Workflows.Definition\Workflows.Definition.csproj" />
+		<ProjectReference Include="..\..\Runtime\Workflows.Runner\Workflows.Runner.csproj" />
+		<ProjectReference Include="..\..\Core\Workflows.Abstraction\Workflows.Abstraction.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>

@@ -10,6 +10,10 @@ namespace Workflows.Storage.EntityFrameworkCore
         /// </summary>
         public DateTime ExecutionTime { get; set; }
 
+        public DateTime? DispatchLeaseExpiresAt { get; set; }
+
+        public DateTime? DispatchRequestedAt { get; set; }
+
         /// <summary>
         /// Unique match identifier used as the signal path when the timer fires.
         /// </summary>

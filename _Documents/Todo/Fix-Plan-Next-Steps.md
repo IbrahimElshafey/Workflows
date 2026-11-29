@@ -35,8 +35,8 @@ Companion to [Fix-Plan-Claude.md](Fix-Plan-Claude.md). This file records what wa
 
 ### Phase 5 — recursion guidance
 
-- `Workflows.Analyzers/Rules/SubWorkflowRules.cs`: `WF400` warning when a method passes itself to `WaitSubWorkflow`.
-- `Workflows.Abstraction/Runner/WorkflowRunnerOptions.cs`: `MaxSubWorkflowDepth` (default `100`, `0` or negative disables). Registered with `TryAddSingleton` in `Workflows.Runner/DI.cs`.
+- `Definition/Workflows.Analyzers/Rules/SubWorkflowRules.cs`: `WF400` warning when a method passes itself to `WaitSubWorkflow`.
+- `Core/Workflows.Abstraction/Runner/WorkflowRunnerOptions.cs`: `MaxSubWorkflowDepth` (default `100`, `0` or negative disables). Registered with `TryAddSingleton` in `Runtime/Workflows.Runner/DI.cs`.
 - `WorkflowRunLoop.ResumeSubWorkflowAsync` increments/decrements the depth and throws `InvalidOperationException` naming `MaxSubWorkflowDepth` when exceeded.
 - `Samples/WorkflowSample/ReviewAndReviseWorkflow.cs`: flat-loop review/revise sample.
 - `_Documents/Design_Patterns/Sub-Workflow Execution.md`: "Recursion Guidance" section.

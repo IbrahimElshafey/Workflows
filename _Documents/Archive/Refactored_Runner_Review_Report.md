@@ -124,7 +124,7 @@ All 11 critical and moderate issues have been implemented:
   - Custom expression evaluation using `GroupMatchFilter`
   - Downward pruning after MatchFirst/MatchAny completion
 - **Impact**: GroupWait scenarios won't work at all
-- **File**: `Workflows.Runner\Pipeline\Matchers\GroupWaitMatcher.cs`
+- **File**: `Runtime\Workflows.Runner\Pipeline\Matchers\GroupWaitMatcher.cs`
 - **TODO Line**: 13
 
 ```csharp
@@ -154,7 +154,7 @@ public override Task<bool> MatchAsync(WorkflowExecutionContext context)
   - Validation that `ChildWaitsRuntime` contains only `IPassiveWait` references
   - Recursive mapping of child waits to DTOs with proper parent-child relationships
 - **Impact**: Cannot handle complex group structures
-- **File**: `Workflows.Runner\Pipeline\Processors\GroupWaitProcessor.cs`
+- **File**: `Runtime\Workflows.Runner\Pipeline\Processors\GroupWaitProcessor.cs`
 - **TODO Lines**: 30-31
 
 ```csharp
@@ -184,7 +184,7 @@ public override Task<bool> ProcessAsync(Wait yieldedWait, WorkflowExecutionConte
   - Getting parent workflow stream from workflow registry/invoker cache
   - Proper parent state advancement
 - **Impact**: **Sub-workflows cannot complete and resume parent** - workflow will hang or terminate early
-- **File**: `Workflows.Runner\Pipeline\RefactoredWorkflowRunner.cs`
+- **File**: `Runtime\Workflows.Runner\Pipeline\RefactoredWorkflowRunner.cs`
 - **TODO Line**: 121
 
 ```csharp
@@ -222,7 +222,7 @@ private async Task HandleSubWorkflowCompletionAsync(
   - Handler cascading for complex child waits (line 78)
   - Proper continuation logic when child completes immediately
 - **Impact**: Sub-workflows work for simple cases but not complex nested scenarios
-- **File**: `Workflows.Runner\Pipeline\Processors\SubWorkflowProcessor.cs`
+- **File**: `Runtime\Workflows.Runner\Pipeline\Processors\SubWorkflowProcessor.cs`
 - **TODO Line**: 78
 
 ```csharp
@@ -252,7 +252,7 @@ return false;
   - Composite parent dependency check (GroupWait) - line 72
   - Full match expression compilation logic (line 97)
 - **Impact**: Signals inside GroupWait might not evaluate correctly
-- **File**: `Workflows.Runner\Pipeline\Matchers\SignalWaitMatcher.cs`
+- **File**: `Runtime\Workflows.Runner\Pipeline\Matchers\SignalWaitMatcher.cs`
 
 ```csharp
 // TODO: Check composite parent dependencies (GroupWait) if needed
@@ -270,7 +270,7 @@ return false;
   - MatchExpression transformation using `MatchExpressionTransformer`
   - Exact-match template index updates for performance
 - **Impact**: Performance degradation, but functional
-- **File**: `Workflows.Runner\Pipeline\Processors\SignalWaitProcessor.cs`
+- **File**: `Runtime\Workflows.Runner\Pipeline\Processors\SignalWaitProcessor.cs`
 - **TODO Lines**: 29-30
 
 ```csharp
@@ -283,7 +283,7 @@ return false;
 #### 1.7 `DeferredCommandMatcher.cs`
 - **Missing**: Failure scenario handling (line 40)
 - **Impact**: Commands that fail externally won't trigger `OnFailureAction`
-- **File**: `Workflows.Runner\Pipeline\Matchers\DeferredCommandMatcher.cs`
+- **File**: `Runtime\Workflows.Runner\Pipeline\Matchers\DeferredCommandMatcher.cs`
 
 ```csharp
 var result = context.CommandResult;
@@ -304,7 +304,7 @@ var result = context.CommandResult;
   - Command serialization to out-of-process messaging
   - Dispatch payload bundling
 - **Impact**: Deferred commands can't be dispatched to external handlers
-- **File**: `Workflows.Runner\Pipeline\Processors\DeferredCommandProcessor.cs`
+- **File**: `Runtime\Workflows.Runner\Pipeline\Processors\DeferredCommandProcessor.cs`
 - **TODO Lines**: 29-30
 
 ```csharp
@@ -317,7 +317,7 @@ var result = context.CommandResult;
 #### 1.9 `TimeWaitProcessor.cs`
 - **Missing**: Absolute datetime calculation and scheduling registration
 - **Impact**: Time-based waits won't schedule correctly
-- **File**: `Workflows.Runner\Pipeline\Processors\TimeWaitProcessor.cs`
+- **File**: `Runtime\Workflows.Runner\Pipeline\Processors\TimeWaitProcessor.cs`
 - **TODO Line**: 29
 
 ```csharp
@@ -329,7 +329,7 @@ var result = context.CommandResult;
 #### 1.10 `ProcessorFactory.cs`
 - **Missing**: Proper execution mode detection for commands (line 62)
 - **Impact**: May route commands to wrong processor
-- **File**: `Workflows.Runner\Pipeline\Processors\ProcessorFactory.cs`
+- **File**: `Runtime\Workflows.Runner\Pipeline\Processors\ProcessorFactory.cs`
 - **TODO Line**: 62
 
 ```csharp
@@ -351,7 +351,7 @@ return _immediateCommandProcessor;
   - Cancel callback invocation during main loop
   - Fast-forward logic after cancellation
 - **Impact**: Cancellation won't actually cancel pending waits or invoke callbacks
-- **File**: `Workflows.Runner\Pipeline\Processors\CancelProcessor.cs`
+- **File**: `Runtime\Workflows.Runner\Pipeline\Processors\CancelProcessor.cs`
 
 ```csharp
 public async Task ProcessCancellationsWithCallbacksAsync(WorkflowExecutionContext context)
@@ -636,7 +636,7 @@ Once Phase 1 is complete, the refactored runner will be **superior to the old ru
 ### Critical Files Needing Work
 
 ```
-Workflows.Runner\Pipeline\
+Runtime\Workflows.Runner\Pipeline\
 ├── RefactoredWorkflowRunner.cs          [TODO line 121]
 ├── Matchers\
 │   ├── GroupWaitMatcher.cs              [TODO line 13]
@@ -655,7 +655,7 @@ Workflows.Runner\Pipeline\
 ### Reference Implementations (Old Runner)
 
 ```
-Workflows.Runner\WorkflowRunner.cs
+Runtime\Workflows.Runner\WorkflowRunner.cs
 ├── Lines 118-340: Sub-workflow handling and parent resumption
 ├── Lines 250-260: Cancellation checking after each advance
 ├── Lines 650-720: Sub-workflow execution with state management

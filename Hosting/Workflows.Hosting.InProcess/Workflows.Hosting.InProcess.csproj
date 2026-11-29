@@ -7,8 +7,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\Workflows.Orchestrator\Workflows.Orchestrator.csproj" />
-    <ProjectReference Include="..\..\Workflows.Runner\Workflows.Runner.csproj" />
+    <ProjectReference Include="..\..\Runtime\Workflows.Orchestrator\Workflows.Orchestrator.csproj" />
+    <ProjectReference Include="..\..\Runtime\Workflows.Runner\Workflows.Runner.csproj" />
     <ProjectReference Include="..\..\DataStore\Workflows.Storage.Sqlite\Workflows.Storage.Sqlite.csproj" />
   </ItemGroup>
 
