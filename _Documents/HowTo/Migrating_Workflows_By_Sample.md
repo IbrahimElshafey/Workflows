@@ -14,6 +14,8 @@ When a workflow definition changes, you have two options for handling existing, 
 
 ## 2. Step-by-Step Migration Guide by Sample
 
+Projects that compile migration classes or generated state wrappers need a reference to `Workflows.Migration`. Projects that reference `Workflows.Runner` already receive it transitively. The migration types still use the `Workflows.Definition` namespace.
+
 We will use the **`OrderWorkflow`** transition from **Version 1** to **Version 2** as our sample.
 
 ### Scenario Details:

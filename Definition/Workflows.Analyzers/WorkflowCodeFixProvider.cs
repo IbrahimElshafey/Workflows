@@ -828,6 +828,7 @@ namespace Workflows.Analyzers
             string archiveDir = System.IO.Path.GetDirectoryName(archivePath) + System.IO.Path.DirectorySeparatorChar.ToString();
             var defProj = solution.Projects.FirstOrDefault(p => p.Name == "Workflows.Definition");
             var absProj = solution.Projects.FirstOrDefault(p => p.Name == "Workflows.Abstraction");
+            var migrationProj = solution.Projects.FirstOrDefault(p => p.Name == "Workflows.Migration");
             
             string defProjRelative = defProj?.FilePath != null 
                 ? GetRelativePath(archiveDir, defProj.FilePath) 
@@ -835,6 +836,9 @@ namespace Workflows.Analyzers
             string absProjRelative = absProj?.FilePath != null 
                 ? GetRelativePath(archiveDir, absProj.FilePath) 
                 : "../../../Core/Workflows.Abstraction/Workflows.Abstraction.csproj";
+            string migrationProjRelative = migrationProj?.FilePath != null
+                ? GetRelativePath(archiveDir, migrationProj.FilePath)
+                : "../../../Migration/Workflows.Migration/Workflows.Migration.csproj";
 
             string csprojPath = System.IO.Path.Combine(
                 System.IO.Path.GetDirectoryName(archivePath)!, $"{workflowName}_V{prevVersion}.csproj");
@@ -847,6 +851,7 @@ namespace Workflows.Analyzers
   <ItemGroup>
     <ProjectReference Include=""{defProjRelative}"" />
     <ProjectReference Include=""{absProjRelative}"" />
+    <ProjectReference Include=""{migrationProjRelative}"" />
   </ItemGroup>
 </Project>";
 

@@ -21,6 +21,7 @@
     <ProjectReference Include="..\..\Core\Workflows.Common.Abstraction\Workflows.Common.Abstraction.csproj" />
     <ProjectReference Include="..\..\Core\Workflows.Communication.Abstraction\Workflows.Communication.Abstraction.csproj" />
     <ProjectReference Include="..\..\Definition\Workflows.Definition\Workflows.Definition.csproj" />
+    <ProjectReference Include="..\..\Migration\Workflows.Migration\Workflows.Migration.csproj" />
   </ItemGroup>
 
 </Project>

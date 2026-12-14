@@ -707,7 +707,9 @@ namespace TestWorkflows
             documents.Any(d => d.Name == "MyWorkflow_V1.cs").Should().BeTrue();
             documents.Any(d => d.Name == "MyWorkflowV1_Layout.cs").Should().BeTrue();
             additionalDocs.Any(d => d.Name == "MyWorkflow_V1_Schema.json").Should().BeTrue();
-            additionalDocs.Any(d => d.Name == "MyWorkflow_V1.csproj").Should().BeTrue();
+            var archivedProject = additionalDocs.Single(d => d.Name == "MyWorkflow_V1.csproj");
+            var archivedProjectText = await archivedProject.GetTextAsync();
+            archivedProjectText.ToString().Should().Contain("Workflows.Migration/Workflows.Migration.csproj");
             additionalDocs.Any(d => d.Name == "MyWorkflow_Schema.json").Should().BeTrue();
 
             // Verify namespace is rewritten in archived source
