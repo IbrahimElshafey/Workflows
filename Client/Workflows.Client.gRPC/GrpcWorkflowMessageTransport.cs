@@ -1,13 +1,12 @@
+using Grpc.Net.Client;
 using System;
 using System.Collections.Concurrent;
-using System.Threading.Tasks;
-using Grpc.Net.Client;
 using Workflows.Abstraction.DTOs;
 using Workflows.Abstraction.Helpers;
-using Workflows.Communication.Abstraction;
 using Workflows.Client.Grpc;
+using Workflows.Communication.Abstraction;
 
-namespace Workflows.Client.gRPC
+namespace Workflows.SignalSender.gRPC
 {
     /// <summary>
     /// Implements <see cref="IMessageTransport"/> over gRPC.
@@ -104,7 +103,7 @@ namespace Workflows.Client.gRPC
             {
                 var client = new WorkflowOrchestrator.WorkflowOrchestratorClient(channel);
                 var inputPayload = startReq.Input != null ? _serializer.Serialize(startReq.Input) : null;
-                
+
                 var request = new Workflows.Client.Grpc.StartWorkflowRequest
                 {
                     WorkflowName = startReq.WorkflowName,

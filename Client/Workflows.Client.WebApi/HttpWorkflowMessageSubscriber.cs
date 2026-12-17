@@ -1,9 +1,8 @@
 using System;
 using System.Collections.Concurrent;
-using System.Threading.Tasks;
 using Workflows.Communication.Abstraction;
 
-namespace Workflows.Client.WebApi
+namespace Workflows.SignalSender.HTTP
 {
     /// <summary>
     /// Implements <see cref="IMessageSubscriber"/> for receiving HTTP-based message notifications.

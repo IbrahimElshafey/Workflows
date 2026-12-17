@@ -11,7 +11,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Workflows.Client\Workflows.Client.csproj" />
+    <ProjectReference Include="..\Workflows.SignalSender\Workflows.SignalSender.csproj" />
   </ItemGroup>
 
   <ItemGroup>

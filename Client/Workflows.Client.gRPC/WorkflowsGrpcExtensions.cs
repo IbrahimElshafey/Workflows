@@ -1,12 +1,12 @@
-using System;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using System;
 using Workflows.Communication.Abstraction;
 
 
-namespace Workflows.Client.gRPC
+namespace Workflows.SignalSender.gRPC
 {
     public static class WorkflowsGrpcExtensions
     {
@@ -22,7 +22,7 @@ namespace Workflows.Client.gRPC
 
             services.AddSingleton<GrpcWorkflowMessageSubscriber>();
             services.AddSingleton<IMessageSubscriber>(sp => sp.GetRequiredService<GrpcWorkflowMessageSubscriber>());
-            
+
             // Register as concrete types so DefaultTransportFactory can resolve them directly.
             services.AddTransient<GrpcWorkflowMessageTransport>();
 

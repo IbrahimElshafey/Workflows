@@ -12,6 +12,7 @@ using Workflows.Storage.EntityFrameworkCore;
 using Workflows.Orchestrator;
 using Workflows.Runner;
 using Workflows.Timers;
+using Workflows.SignalSender;
 
 namespace Workflows.Hosting.InProcess
 {
@@ -95,6 +96,7 @@ namespace Workflows.Hosting.InProcess
             services.AddScoped<Workflows.Orchestrator.ISignalPreFilter, Workflows.Orchestrator.SignalPreFilter>();
             services.AddScoped<Workflows.Orchestrator.Orchestrator>();
             services.AddScoped<IOrchestrator, InboxOrchestrator>();
+            services.AddWorkflowSignalSender();
             services.AddScoped<WorkflowVersionRouter>();
 
             // 4. In-Process Message Transport & Routing Setup

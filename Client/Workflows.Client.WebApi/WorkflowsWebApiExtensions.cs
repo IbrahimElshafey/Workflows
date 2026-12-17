@@ -1,17 +1,16 @@
-using System;
-using System.IO;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using System;
 using Workflows.Abstraction.DTOs;
 using Workflows.Abstraction.Helpers;
 using Workflows.Abstraction.Orchestrator;
 using Workflows.Communication.Abstraction;
 
 
-namespace Workflows.Client.WebApi
+namespace Workflows.SignalSender.HTTP
 {
     public static class WorkflowsWebApiExtensions
     {
@@ -28,9 +27,9 @@ namespace Workflows.Client.WebApi
             services.AddHttpClient<HttpWorkflowMessageTransport>();
             services.AddSingleton<HttpWorkflowMessageSubscriber>();
             services.AddSingleton<IMessageSubscriber>(sp => sp.GetRequiredService<HttpWorkflowMessageSubscriber>());
-            
+
             // Register as concrete types so DefaultTransportFactory can resolve them directly.
-            services.AddTransient<HttpWorkflowMessageTransport>(sp => 
+            services.AddTransient<HttpWorkflowMessageTransport>(sp =>
                 ActivatorUtilities.CreateInstance<HttpWorkflowMessageTransport>(sp));
 
             return services;
@@ -79,23 +78,23 @@ namespace Workflows.Client.WebApi
 
                 var startReq = serializer.Deserialize<StartWorkflowRequest>(body);
                 var workflowId = await orchestrator.StartWorkflowAsync(
-                    startReq.WorkflowName, 
+                    startReq.WorkflowName,
                     1, // Default version
                     startReq.Input
                 ).ConfigureAwait(false);
 
                 // Build AsyncResult matching what orchestrator / runner returns
                 var asyncResult = new AsyncResult(
-                    workflowId, 
-                    new object(), 
-                    "Accepted", 
-                    "Workflow started successfully via Web API", 
+                    workflowId,
+                    new object(),
+                    "Accepted",
+                    "Workflow started successfully via Web API",
                     DateTime.UtcNow
                 );
 
                 var responsePayload = serializer.Serialize(asyncResult);
                 return Results.Text(
-                    responsePayload as string ?? responsePayload?.ToString() ?? string.Empty, 
+                    responsePayload as string ?? responsePayload?.ToString() ?? string.Empty,
                     "application/json"
                 );
             });

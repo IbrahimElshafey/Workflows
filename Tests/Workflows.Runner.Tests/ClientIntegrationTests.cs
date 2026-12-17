@@ -19,18 +19,18 @@ using Workflows.Abstraction.Helpers;
 using Workflows.Abstraction.Orchestrator;
 using Workflows.Abstraction.Persistence;
 using Workflows.Abstraction.Runner;
-using Workflows.Client;
-using Workflows.Client.WebApi;
-using Workflows.Client.gRPC;
 using Workflows.Communication.Abstraction;
 using Workflows.Definition;
+using Workflows.Hosting.CommandExecution;
 using Workflows.Hosting.InProcess;
 using Workflows.Runner.Tests.Infrastructure;
 using Workflows.Shared;
+using Workflows.SignalSender;
 using Workflows.Primitives;
 using Microsoft.Data.Sqlite;
 using Workflows.Storage.EntityFrameworkCore;
-
+using Workflows.SignalSender.HTTP;
+using Workflows.SignalSender.gRPC;
 
 namespace Workflows.Runner.Tests
 {
@@ -100,6 +100,7 @@ namespace Workflows.Runner.Tests
             // --- 2. SET UP TESTSERVERS ---
             TestServer? serverHost = null;
             TestServer? clientHost = null;
+            var receivedSignals = new List<SignalDto>();
 
             // Define the server TestServer
             var serverBuilder = new WebHostBuilder()
@@ -113,6 +114,10 @@ namespace Workflows.Runner.Tests
                     
                     // Add orchestrator services in memory
                     services.AddWorkflowsInProcessHost(connectionString);
+                    services.AddScoped<Workflows.Orchestrator.ISignalPreFilter>(sp =>
+                        new RecordingSignalFilter(
+                            ActivatorUtilities.CreateInstance<Workflows.Orchestrator.SignalPreFilter>(sp),
+                            receivedSignals));
                     services.AddWorkflowsHttpTransport();
 
                     // Register custom transport that sends dispatch requests to the client host
@@ -144,7 +149,8 @@ namespace Workflows.Runner.Tests
                     app.UseEndpoints(endpoints => endpoints.MapWorkflowOrchestratorEndpoints());
                 });
 
-            serverHost = new TestServer(serverBuilder);
+            using var server = new TestServer(serverBuilder);
+            serverHost = server;
 
 
 
@@ -154,7 +160,8 @@ namespace Workflows.Runner.Tests
                 {
                     services.AddRouting();
                     services.AddWorkflowsShared();
-                    services.AddWorkflowsClient()
+                    services.AddWorkflowIpcSignalSender();
+                    services.AddWorkflowsCommandExecution()
                         .AddCommandExecutor<TestCommand, TestResult, TestExecutor>("test-handler");
                     services.AddWorkflowsHttpTransport();
 
@@ -179,7 +186,8 @@ namespace Workflows.Runner.Tests
                     app.UseEndpoints(endpoints => endpoints.MapWorkflowClientEndpoints());
                 });
 
-            clientHost = new TestServer(clientBuilder);
+            using var client = new TestServer(clientBuilder);
+            clientHost = client;
 
             // --- 2. REGISTER WORKFLOW ---
             using (var scope = serverHost.Services.CreateScope())
@@ -257,8 +265,16 @@ namespace Workflows.Runner.Tests
             var signalWait = (SignalWaitDto)state.Waits.First(w => w.WaitType == WaitType.SignalWait && w.Status == WaitStatus.Waiting);
             signalWait.SignalIdentifier.Should().Be("Finished");
 
-            clientHost.Dispose();
-            serverHost.Dispose();
+            using (var scope = clientHost.Services.CreateScope())
+            {
+                var sender = scope.ServiceProvider.GetRequiredService<IWorkflowSignalSender>();
+                await sender.SendSignalAsync("Finished", "hello-echo");
+            }
+
+            var received = Assert.Single(receivedSignals);
+            Assert.Equal("Finished", received.SignalIdentifier);
+            Assert.Equal("hello-echo", Assert.IsType<string>(received.Data));
+
         }
 
         [Fact]
@@ -272,6 +288,7 @@ namespace Workflows.Runner.Tests
             // --- 2. SET UP TESTSERVERS ---
             TestServer? serverHost = null;
             TestServer? clientHost = null;
+            var receivedSignals = new List<SignalDto>();
 
             // Define the server TestServer
             var serverBuilder = new WebHostBuilder()
@@ -286,6 +303,10 @@ namespace Workflows.Runner.Tests
                     
                     // Add orchestrator services in memory
                     services.AddWorkflowsInProcessHost(connectionString);
+                    services.AddScoped<Workflows.Orchestrator.ISignalPreFilter>(sp =>
+                        new RecordingSignalFilter(
+                            ActivatorUtilities.CreateInstance<Workflows.Orchestrator.SignalPreFilter>(sp),
+                            receivedSignals));
                     services.AddWorkflowsGrpcTransport();
 
                     // Register custom gRPC service
@@ -322,7 +343,8 @@ namespace Workflows.Runner.Tests
                     app.UseEndpoints(endpoints => endpoints.MapWorkflowGrpcServices());
                 });
 
-            serverHost = new TestServer(serverBuilder);
+            using var server = new TestServer(serverBuilder);
+            serverHost = server;
 
 
 
@@ -333,7 +355,8 @@ namespace Workflows.Runner.Tests
                     services.AddRouting();
                     services.AddGrpc();
                     services.AddWorkflowsShared();
-                    services.AddWorkflowsClient()
+                    services.AddWorkflowIpcSignalSender();
+                    services.AddWorkflowsCommandExecution()
                         .AddCommandExecutor<TestCommand, TestResult, TestExecutor>("test-handler");
                     services.AddWorkflowsGrpcTransport();
 
@@ -362,7 +385,8 @@ namespace Workflows.Runner.Tests
                     app.UseEndpoints(endpoints => endpoints.MapWorkflowGrpcServices());
                 });
 
-            clientHost = new TestServer(clientBuilder);
+            using var client = new TestServer(clientBuilder);
+            clientHost = client;
 
             // --- 2. REGISTER WORKFLOW ---
             using (var scope = serverHost.Services.CreateScope())
@@ -423,8 +447,30 @@ namespace Workflows.Runner.Tests
             var signalWait = (SignalWaitDto)state.Waits.First(w => w.WaitType == WaitType.SignalWait && w.Status == WaitStatus.Waiting);
             signalWait.SignalIdentifier.Should().Be("Finished");
 
-            clientHost.Dispose();
-            serverHost.Dispose();
+            using (var scope = clientHost.Services.CreateScope())
+            {
+                var sender = scope.ServiceProvider.GetRequiredService<IWorkflowSignalSender>();
+                await sender.SendSignalAsync("Finished", "hello-echo");
+            }
+
+            var received = Assert.Single(receivedSignals);
+            Assert.Equal("Finished", received.SignalIdentifier);
+            Assert.Equal("hello-echo", Assert.IsType<string>(received.Data));
+
+        }
+
+        private sealed class RecordingSignalFilter(
+            Workflows.Orchestrator.ISignalPreFilter inner,
+            List<SignalDto> receivedSignals) : Workflows.Orchestrator.ISignalPreFilter
+        {
+            public bool IsMatch(SignalWaitDto signalWait, SignalDto signalDto, WorkflowStateDto state)
+            {
+                var matched = inner.IsMatch(signalWait, signalDto, state);
+                if (matched)
+                    receivedSignals.Add(signalDto);
+
+                return matched;
+            }
         }
 
         /// <summary>

@@ -8,7 +8,7 @@ using Workflows.Abstraction.DTOs;
 using Workflows.Abstraction.Helpers;
 using Workflows.Communication.Abstraction;
 
-namespace Workflows.Client.Internal
+namespace Workflows.Hosting.CommandExecution.Internal
 {
     /// <summary>
     /// Hosted background service that drives the full deferred-command execution loop:

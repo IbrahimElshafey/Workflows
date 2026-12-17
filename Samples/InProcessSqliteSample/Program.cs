@@ -25,6 +25,7 @@ using Workflows.Shared;
 using Workflows.Runner;
 using Workflows.Orchestrator;
 using Workflows.Timers;
+using Workflows.SignalSender;
 
 namespace InProcessSqliteSample
 {
@@ -402,14 +403,10 @@ namespace InProcessSqliteSample
             }
 
             using var scope = _serviceProvider.CreateScope();
-            var orchestrator = scope.ServiceProvider.GetRequiredService<IOrchestrator>();
+            var signalSender = scope.ServiceProvider.GetRequiredService<IWorkflowSignalSender>();
 
             Console.WriteLine($"Pushing signal '{signalName}'...");
-            await orchestrator.ProcessSignalAsync(new SignalDto
-            {
-                SignalIdentifier = signalName,
-                Data = payload
-            });
+            await signalSender.SendSignalAsync(signalName, payload);
 
             Console.ForegroundColor = ConsoleColor.Green;
             Console.WriteLine("Signal pushed successfully.");

@@ -79,7 +79,7 @@ The repository contains 28 modular projects organized into clear functional laye
 | **Runtime** (`Runtime/`) | [`Workflows.Runner`](Runtime/Workflows.Runner/Workflows.Runner.csproj) | Stateless state machine advancer and dynamic matcher compiler. |
 | | [`Workflows.Orchestrator`](Runtime/Workflows.Orchestrator/Workflows.Orchestrator.csproj) | Persistence coordinator, timer scheduler, and signal router. |
 | **Hosting** (`Hosting/`) | [`Workflows.Hosting.InProcess`](Hosting/Workflows.Hosting.InProcess/Workflows.Hosting.InProcess.csproj) | Mono-process bootstrapper combining Orchestrator, SQLite, and Runner. |
-| **Client Transports** (`Client/`) | [`Workflows.Client`](Client/Workflows.Client/Workflows.Client.csproj) | Client SDK for posting signals and executing deferred commands. |
+| **Client Transports** (`Client/`) | [`Workflows.SignalSender`](Client/Workflows.SignalSender/Workflows.SignalSender.csproj) | Signal client for in-process and IPC dispatch. |
 | | [`Workflows.Client.gRPC`](Client/Workflows.Client.gRPC/Workflows.Client.gRPC.csproj) | High-performance gRPC streaming transport for distributed nodes. |
 | | [`Workflows.Client.WebApi`](Client/Workflows.Client.WebApi/Workflows.Client.WebApi.csproj) | HTTP WebAPI endpoints and transport client. |
 | **Storage Adapters** (`DataStore/`) | [`Workflows.Storage.EntityFrameworkCore`](DataStore/Workflows.Storage.EntityFrameworkCore/Workflows.Storage.EntityFrameworkCore.csproj) | Primary EF Core DbContext (`WorkflowsDbContext`) and TPH entity mappings. |

@@ -1,19 +1,19 @@
 using Microsoft.Extensions.DependencyInjection;
-using Workflows.Client.Internal;
+using Workflows.Hosting.CommandExecution.Internal;
 
-namespace Workflows.Client
+namespace Workflows.Hosting.CommandExecution
 {
     /// <summary>
-    /// Fluent builder returned by <see cref="WorkflowsClientServiceCollectionExtensions.AddWorkflowsClient"/>.
+    /// Fluent builder returned by <see cref="CommandExecutionServiceCollectionExtensions.AddWorkflowsCommandExecution"/>.
     /// Use <see cref="AddCommandExecutor{TCommand,TResult,TExecutor}"/> to register
     /// each deferred command handler.
     /// </summary>
-    public sealed class WorkflowsClientBuilder
+    public sealed class CommandExecutionBuilder
     {
         internal IServiceCollection Services { get; }
         internal CommandExecutorRegistry Registry { get; }
 
-        internal WorkflowsClientBuilder(IServiceCollection services, CommandExecutorRegistry registry)
+        internal CommandExecutionBuilder(IServiceCollection services, CommandExecutorRegistry registry)
         {
             Services = services;
             Registry = registry;
@@ -33,7 +33,7 @@ namespace Workflows.Client
         /// Must match the handler key supplied during workflow command registration
         /// (e.g., <c>"EmailService.Send"</c>).
         /// </param>
-        public WorkflowsClientBuilder AddCommandExecutor<TCommand, TResult, TExecutor>(string handlerKey)
+        public CommandExecutionBuilder AddCommandExecutor<TCommand, TResult, TExecutor>(string handlerKey)
             where TExecutor : class, ICommandExecutor<TCommand, TResult>
         {
             // Register the concrete executor so DI can resolve it inside scopes.

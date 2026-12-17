@@ -2,7 +2,7 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace Workflows.Client.Internal
+namespace Workflows.Hosting.CommandExecution.Internal
 {
     /// <summary>
     /// Captures all metadata needed to locate and invoke a registered

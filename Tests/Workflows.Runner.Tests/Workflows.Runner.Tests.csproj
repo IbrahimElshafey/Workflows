@@ -37,13 +37,14 @@
     <ProjectReference Include="..\..\Core\Workflows.Abstraction\Workflows.Abstraction.csproj" />
     <ProjectReference Include="..\..\Hosting\Workflows.Hosting.InProcess\Workflows.Hosting.InProcess.csproj" />
     <ProjectReference Include="..\Workflows.Runner.TestShell\Workflows.Runner.TestShell.csproj" />
-    <ProjectReference Include="..\..\Client\Workflows.Client\Workflows.Client.csproj" />
-    <ProjectReference Include="..\..\Client\Workflows.Client.WebApi\Workflows.Client.WebApi.csproj" />
-    <ProjectReference Include="..\..\Client\Workflows.Client.gRPC\Workflows.Client.gRPC.csproj" />
+    <ProjectReference Include="..\..\Client\Workflows.SignalSender\Workflows.SignalSender.csproj" />
+    <ProjectReference Include="..\..\Client\Workflows.Client.WebApi\Workflows.SignalSender.HTTP.csproj" />
+    <ProjectReference Include="..\..\Client\Workflows.Client.gRPC\Workflows.SignalSender.gRPC.csproj" />
     <ProjectReference Include="..\..\DataStore\Workflows.Storage.EntityFrameworkCore\Workflows.Storage.EntityFrameworkCore.csproj" />
     <ProjectReference Include="..\..\DataStore\Workflows.Storage.Sqlite\Workflows.Storage.Sqlite.csproj" />
     <ProjectReference Include="..\..\Tools\Workflows.Tools.CLI\Workflows.Tools.CLI.csproj" />
     <ProjectReference Include="..\..\Administration\Workflows.Admin.UI\Workflows.Admin.UI.csproj" />
+    <ProjectReference Include="..\..\Hosting\Workflows.Hosting.CommandExecution\Workflows.Hosting.CommandExecution.csproj" />
   </ItemGroup>
 
 </Project>

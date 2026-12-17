@@ -1,7 +1,7 @@
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace Workflows.Client
+namespace Workflows.Hosting.CommandExecution
 {
     /// <summary>
     /// Defines a strongly-typed executor for a deferred workflow command.
@@ -18,7 +18,7 @@ namespace Workflows.Client
     {
         /// <summary>
         /// Executes the deferred command and returns its result.
-        /// The <see cref="CommandExecutorWorker"/> automatically posts the result back
+        /// The <see cref="Internal.CommandExecutorWorker"/> automatically posts the result back
         /// to the Orchestrator via <c>IMessageDispatcher</c> after this method returns.
         /// </summary>
         /// <param name="command">The deserialized command payload.</param>

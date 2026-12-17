@@ -1,11 +1,9 @@
 using System;
-using System.Net.Http;
 using System.Text;
-using System.Threading.Tasks;
 using Workflows.Abstraction.Helpers;
 using Workflows.Communication.Abstraction;
 
-namespace Workflows.Client.WebApi
+namespace Workflows.SignalSender.HTTP
 {
     /// <summary>
     /// Implements <see cref="IMessageTransport"/> over HTTP.

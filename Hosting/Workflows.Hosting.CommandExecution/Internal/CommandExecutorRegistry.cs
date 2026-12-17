@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Workflows.Client.Internal
+namespace Workflows.Hosting.CommandExecution.Internal
 {
     /// <summary>
     /// Singleton registry that maps handler keys to their

@@ -18,7 +18,7 @@ namespace Workflows.Abstraction.DTOs
 
         /// <summary>
         /// Key used to route the notification to the correct
-        /// <c>ICommandExecutor&lt;TCommand, TResult&gt;</c> on the client side.
+        /// <c>ICommandExecutor&lt;TCommand, TResult&gt;</c> on the command worker.
         /// Matches the key supplied during workflow command registration.
         /// </summary>
         public string HandlerKey { get; set; }

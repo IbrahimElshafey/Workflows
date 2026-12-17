@@ -1,9 +1,8 @@
 using System;
 using System.Collections.Concurrent;
-using System.Threading.Tasks;
 using Workflows.Communication.Abstraction;
 
-namespace Workflows.Client.gRPC
+namespace Workflows.SignalSender.gRPC
 {
     /// <summary>
     /// Implements <see cref="IMessageSubscriber"/> for receiving gRPC-based message notifications.

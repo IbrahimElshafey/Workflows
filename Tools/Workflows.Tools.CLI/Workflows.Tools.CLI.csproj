@@ -11,7 +11,6 @@
   <ItemGroup>
     <ProjectReference Include="..\..\Definition\Workflows.Analyzers\Workflows.Analyzers.csproj" />
     <ProjectReference Include="..\..\Definition\Workflows.Definition\Workflows.Definition.csproj" />
-    <ProjectReference Include="..\..\Core\Workflows.Common\Workflows.Shared.csproj" />
   </ItemGroup>
 
   <ItemGroup>

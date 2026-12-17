@@ -1,12 +1,11 @@
-using System;
-using System.Threading.Tasks;
 using Grpc.Core;
+using System;
 using Workflows.Abstraction.DTOs;
 using Workflows.Abstraction.Helpers;
 using Workflows.Abstraction.Orchestrator;
 using Workflows.Client.Grpc;
 
-namespace Workflows.Client.gRPC
+namespace Workflows.SignalSender.gRPC
 {
     /// <summary>
     /// Server-side gRPC service that exposes endpoints for incoming workflow triggers
@@ -31,7 +30,7 @@ namespace Workflows.Client.gRPC
                 {
                     Id = Guid.Parse(request.Id),
                     SignalIdentifier = request.SignalIdentifier,
-                    Data = string.IsNullOrEmpty(request.JsonData) ? null! : request.JsonData, // Pass raw JSON string; Orchestrator will deserialize
+                    Data = string.IsNullOrEmpty(request.JsonData) ? null! : _serializer.Deserialize<object>(request.JsonData),
                     ClientSentTime = DateTime.Parse(request.ClientSentTime, null, System.Globalization.DateTimeStyles.RoundtripKind),
                     OrchestratorReceiveTime = DateTime.UtcNow
                 };
