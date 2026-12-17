@@ -12,7 +12,6 @@ using Workflows.Abstraction.DTOs.Registration;
 using Workflows.Abstraction.Orchestrator;
 using Workflows.Abstraction.Persistence;
 using Workflows.Abstraction.Runner;
-using Workflows.Definition.Registration;
 using Workflows.Hosting.InProcess;
 using Workflows.Runner;
 using Workflows.Shared;

@@ -12,6 +12,7 @@ using Workflows.Abstraction.DTOs.Waits;
 using Workflows.Abstraction.Enums;
 using Workflows.Abstraction.Helpers;
 using Workflows.Abstraction.Persistence;
+using Workflows.Authoring.Registration;
 using Workflows.Definition;
 using Workflows.Communication.Abstraction;
 using Workflows.Abstraction.Orchestrator;
@@ -302,7 +303,7 @@ namespace Workflows.Runner.Migration
 
                 // Resolve target container instance type
                 object? containerInstance = null;
-                if (global::Workflows.Definition.Registration.WorkflowDefinitionRegistry.Workflows.TryGetValue(attr.WorkflowName, out var tuple))
+                if (WorkflowDefinitionRegistry.Workflows.TryGetValue(attr.WorkflowName, out var tuple))
                 {
                     try
                     {

@@ -10,6 +10,7 @@
   </PropertyGroup>
   <ItemGroup>
     <None Include="$(MSBuildThisFileDirectory)AI-Prompts\Prompt1.md" />
+    <None Include="$(MSBuildThisFileDirectory)Project-Evaluation.md" />
     <None Include="$(MSBuildThisFileDirectory)Architecture\Distributed Lock Registry.md" />
     <None Include="$(MSBuildThisFileDirectory)Architecture\Granular State Hydration and Wait Tree Lazy-Loading.md" />
     <None Include="$(MSBuildThisFileDirectory)Architecture\Idempotent Signal Processing.md" />

@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using Workflows.Definition;
+using Workflows.Authoring;
 
 namespace Workflows.Tools.CLI
 {

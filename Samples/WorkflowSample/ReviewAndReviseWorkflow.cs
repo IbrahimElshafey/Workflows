@@ -1,4 +1,4 @@
-using Workflows.Definition;
+using Workflows.Authoring;
 
 namespace WorkflowSample
 {

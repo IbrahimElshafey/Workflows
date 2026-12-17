@@ -1,4 +1,4 @@
-using Workflows.Definition;
+using Workflows.Authoring;
 using Workflows.Runner.Tests.TestData;
 
 namespace Workflows.Runner.Tests.TestWorkflows

@@ -2,9 +2,9 @@ using System;
 using System.Collections.Concurrent;
 using System.Linq.Expressions;
 using System.Reflection;
+using Workflows.Authoring;
 using FastExpressionCompiler;
 using Microsoft.Extensions.DependencyInjection;
-using Workflows.Definition;
 
 namespace Workflows.Runner.Pipeline
 {

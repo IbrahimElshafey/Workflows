@@ -4,7 +4,7 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 using Workflows.Primitives;
 
-namespace Workflows.Definition
+namespace Workflows.Authoring
 {
     /// <summary>
     /// Represents a massive fan-out wait whose child wait metadata is persisted

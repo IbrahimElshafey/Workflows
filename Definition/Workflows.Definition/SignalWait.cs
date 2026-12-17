@@ -3,10 +3,10 @@ using System.Linq.Expressions;
 using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using Workflows.Abstraction.DTOs.Waits;
-using Workflows.Definition.Helpers;
+using Workflows.Authoring.Helpers;
 using Workflows.Primitives;
 
-namespace Workflows.Definition
+namespace Workflows.Authoring
 {
     public readonly struct SignalBuilder<TSignal>
     {

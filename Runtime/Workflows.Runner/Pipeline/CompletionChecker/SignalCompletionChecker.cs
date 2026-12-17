@@ -9,7 +9,7 @@ using Workflows.Abstraction.Enums;
 using Workflows.Abstraction.Helpers;
 using Workflows.Abstraction.Persistence;
 using Workflows.Abstraction.Runner;
-using Workflows.Definition;
+using Workflows.Authoring;
 using Workflows.Runner.Cache;
 using Workflows.Runner.ExpressionTransformers;
 using IExpressionSerializer = Workflows.Abstraction.Helpers.IExpressionSerializer;

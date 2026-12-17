@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using Workflows.Abstraction.DTOs.Waits;
-using Workflows.Definition;
+using Workflows.Authoring;
 using Workflows.Primitives;
 
 namespace Workflows.Runner.Tests.TestWorkflows

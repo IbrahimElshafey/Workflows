@@ -4,7 +4,6 @@ using System.Linq;
 using System.Threading.Tasks;
 using Workflows.Abstraction.DTOs;
 using Workflows.Abstraction.DTOs.Waits;
-using Workflows.Definition;
 
 namespace Workflows.Runner.Pipeline.Serializers
 {

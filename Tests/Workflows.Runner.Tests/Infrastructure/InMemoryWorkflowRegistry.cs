@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using Workflows.Abstraction.Runner;
+using Workflows.Authoring;
 
 namespace Workflows.Runner.Tests.Infrastructure
 {
@@ -58,7 +59,7 @@ namespace Workflows.Runner.Tests.Infrastructure
 
         private static int GetVersionFromTuple((Type WorkflowContainer, Type WorkflowStateMachine, Type StateType, string StartMethod) tuple)
         {
-            var attr = tuple.WorkflowContainer.GetCustomAttribute<Workflows.Definition.WorkflowAttribute>();
+            var attr = tuple.WorkflowContainer.GetCustomAttribute<WorkflowAttribute>();
             return attr?.Version ?? 1;
         }
     }

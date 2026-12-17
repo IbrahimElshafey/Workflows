@@ -1,5 +1,5 @@
 using System;
-using Workflows.Definition;
+using Workflows.Authoring;
 
 namespace Workflows.Runner.Pipeline
 {

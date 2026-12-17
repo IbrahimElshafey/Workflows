@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using Workflows.Abstraction.DTOs;
 using Workflows.Abstraction.DTOs.Waits;
-using Workflows.Definition;
+using Workflows.Authoring;
 using Workflows.Runner.Pipeline.Serializers;
 
 namespace Workflows.Runner.Pipeline

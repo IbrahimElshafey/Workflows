@@ -1,8 +1,8 @@
 using Microsoft.Extensions.DependencyInjection;
 using System;
-using Workflows.Definition.Registration;
+using Workflows.Authoring.Registration;
 
-namespace Workflows.Definition
+namespace Workflows.Authoring
 {
     public static class DI
     {

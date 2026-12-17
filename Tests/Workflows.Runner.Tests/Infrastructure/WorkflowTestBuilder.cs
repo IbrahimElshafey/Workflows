@@ -1,7 +1,7 @@
 using Workflows.Abstraction.DTOs;
 using Workflows.Abstraction.Enums;
 using Workflows.Abstraction.Runner;
-using Workflows.Definition;
+using Workflows.Authoring;
 using Workflows.Primitives;
 using Microsoft.Extensions.DependencyInjection;
 using Workflows.Abstraction.Helpers;

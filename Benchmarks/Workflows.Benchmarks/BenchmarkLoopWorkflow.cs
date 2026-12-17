@@ -1,4 +1,3 @@
-using Workflows.Definition;
 
 namespace Workflows.Benchmarks
 {

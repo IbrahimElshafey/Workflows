@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using Workflows.Primitives;
 
-namespace Workflows.Definition
+namespace Workflows.Authoring
 {
     public abstract partial class WorkflowContainer
     {

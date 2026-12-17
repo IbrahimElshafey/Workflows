@@ -2,7 +2,7 @@ using FluentAssertions;
 using Workflows.Abstraction.DTOs;
 using Workflows.Abstraction.DTOs.Waits;
 using Workflows.Abstraction.Enums;
-using Workflows.Definition;
+using Workflows.Authoring;
 using Workflows.Runner.Tests.Infrastructure;
 using Workflows.Runner.Tests.TestData;
 using Workflows.Runner.Tests.TestWorkflows;

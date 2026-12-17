@@ -1,6 +1,6 @@
 using System;
 
-namespace Workflows.Definition
+namespace Workflows.Authoring
 {
     /// <summary>
     /// Declarative metadata for a workflow container.

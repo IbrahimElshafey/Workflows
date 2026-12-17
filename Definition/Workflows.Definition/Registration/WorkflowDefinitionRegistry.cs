@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 
-namespace Workflows.Definition.Registration
+namespace Workflows.Authoring.Registration
 {
     public static class WorkflowDefinitionRegistry
     {

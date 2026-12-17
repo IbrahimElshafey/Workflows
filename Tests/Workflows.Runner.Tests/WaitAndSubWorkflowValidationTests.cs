@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
+using Workflows.Authoring;
 using FluentAssertions;
 using Newtonsoft.Json.Schema.Generation;
-using Workflows.Definition;
 using Workflows.Primitives;
 using Workflows.Runner;
 using Xunit;

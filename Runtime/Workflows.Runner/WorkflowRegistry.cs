@@ -9,8 +9,8 @@ using System.Threading.Tasks;
 using Workflows.Abstraction.DTOs.Registration;
 using Workflows.Abstraction.DTOs.Waits;
 using Workflows.Abstraction.Runner;
-using Workflows.Definition;
-using Workflows.Definition.Registration;
+using Workflows.Authoring;
+using Workflows.Authoring.Registration;
 using Workflows.Primitives;
 
 namespace Workflows.Runner
@@ -225,7 +225,7 @@ namespace Workflows.Runner
             // 5. Store by (name, version) composite key — SxS version routing
             var tuple = (workflowType, stateMachineType, stateType, startMethodName);
             _workflows[(name, version)] = tuple;
-            global::Workflows.Definition.Registration.WorkflowDefinitionRegistry.AddOrUpdate(name, version, tuple);
+            Workflows.Authoring.Registration.WorkflowDefinitionRegistry.AddOrUpdate(name, version, tuple);
 
             // Validate sub-workflows (visibility and attribute)
             ValidateWorkflowSubWorkflows(workflowType, startMethodName);
@@ -283,7 +283,7 @@ namespace Workflows.Runner
                 if (runMethod != null)
                     {
                         // Ensure the Wait -> DTO converter is configured for validation-time invocation
-                        WaitDtoConversion.Converter = wait =>
+                        Workflows.Authoring.WaitDtoConversion.Converter = wait =>
                         {
                             // During validation we don't have a full Mapper, so create a minimal DTO copy
                             // for wait name uniqueness checks. Real execution uses the runner's Mapper.

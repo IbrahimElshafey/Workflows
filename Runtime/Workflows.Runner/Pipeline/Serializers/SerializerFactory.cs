@@ -1,7 +1,6 @@
 using System;
 using Workflows.Abstraction.DTOs.Waits;
 using Workflows.Abstraction.Runner;
-using Workflows.Definition;
 using Workflows.Runner.ExpressionTransformers;
 
 namespace Workflows.Runner.Pipeline.Serializers

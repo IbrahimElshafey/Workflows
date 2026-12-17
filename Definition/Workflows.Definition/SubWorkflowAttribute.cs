@@ -1,6 +1,6 @@
 using System;
 
-namespace Workflows.Definition
+namespace Workflows.Authoring
 {
     /// <summary>
     /// Declarative metadata marking a method inside a WorkflowContainer as a sub-workflow.

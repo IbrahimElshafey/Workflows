@@ -1,4 +1,5 @@
 using System;
+using Workflows.Authoring;
 
 namespace Workflows.Definition
 {

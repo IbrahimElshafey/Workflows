@@ -1,6 +1,6 @@
 using System;
+using Workflows.Authoring;
 using FluentAssertions;
-using Workflows.Definition;
 using Xunit;
 
 namespace Workflows.Runner.Tests

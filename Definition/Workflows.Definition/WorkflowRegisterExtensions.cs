@@ -1,9 +1,9 @@
 using System;
 using System.Linq;
 using System.Reflection;
-using Workflows.Definition.Registration;
+using Workflows.Authoring.Registration;
 
-namespace Workflows.Definition
+namespace Workflows.Authoring
 {
     public static class WorkflowRegisterExtensions
     {
@@ -31,7 +31,7 @@ namespace Workflows.Definition
 
                 var method = typeof(IWorkflowBuilder)
                     .GetMethods()
-                    .First(m => m.Name == nameof(IWorkflowBuilder.RegisterWorkflow) && m.GetGenericArguments().Length == 1 && m.GetParameters().Length == 0)
+                    .First(m => m.Name == nameof(Registration.IWorkflowBuilder.RegisterWorkflow) && m.GetGenericArguments().Length == 1 && m.GetParameters().Length == 0)
                     .MakeGenericMethod(type);
 
                 method.Invoke(register, null);
@@ -68,7 +68,7 @@ namespace Workflows.Definition
                 // Use reflection to call the generic RegisterWorkflow<T>(string name, int version) method
                 var method = typeof(IWorkflowBuilder)
                     .GetMethods()
-                    .First(m => m.Name == nameof(IWorkflowBuilder.RegisterWorkflow) && m.GetGenericArguments().Length == 1 && m.GetParameters().Length == 2)
+                    .First(m => m.Name == nameof(Registration.IWorkflowBuilder.RegisterWorkflow) && m.GetGenericArguments().Length == 1 && m.GetParameters().Length == 2)
                     .MakeGenericMethod(type);
 
                 method.Invoke(register, new object[] { name, v });

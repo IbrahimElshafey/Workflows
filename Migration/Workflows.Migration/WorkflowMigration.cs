@@ -3,6 +3,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Workflows.Abstraction.DTOs.Waits;
 using Workflows.Abstraction.Orchestrator;
+using Workflows.Authoring;
 
 namespace Workflows.Definition
 {

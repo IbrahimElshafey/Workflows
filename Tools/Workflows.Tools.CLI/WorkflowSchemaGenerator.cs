@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using Workflows.Authoring;
 using Newtonsoft.Json;
-using Workflows.Definition;
 
 namespace Workflows.Tools.CLI
 {

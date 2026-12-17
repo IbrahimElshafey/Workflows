@@ -1,6 +1,6 @@
 ﻿using System.Linq.Expressions;
 
-namespace Workflows.Definition
+namespace Workflows.Authoring
 {
     public interface ISignalWait
     {

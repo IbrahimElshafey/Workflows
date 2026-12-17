@@ -1,8 +1,8 @@
 using FluentAssertions;
 using Workflows.Abstraction.DTOs;
+using Workflows.Authoring;
 using Workflows.Runner.Tests.Infrastructure;
 using Workflows.Runner.Tests.TestWorkflows;
-using Workflows.Definition;
 using Xunit;
 
 namespace Workflows.Runner.Tests

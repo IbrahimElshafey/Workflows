@@ -1,5 +1,5 @@
+using Workflows.Authoring;
 using WorkflowSample.DataObject;
-using Workflows.Definition;
 
 namespace WorkflowSample
 {

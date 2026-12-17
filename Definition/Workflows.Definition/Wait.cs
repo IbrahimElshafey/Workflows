@@ -3,9 +3,10 @@ using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using Workflows.Abstraction.DTOs.Waits;
+using Workflows.Authoring.Helpers;
 using Workflows.Primitives;
 
-namespace Workflows.Definition
+namespace Workflows.Authoring
 {
     /// <summary>
     /// Base class for all wait types in the workflow engine.
@@ -96,7 +97,7 @@ namespace Workflows.Definition
         internal void SetState(object state)
         {
             if (state == null) return;
-            Helpers.StateGuard.EnsurePersistable(state);
+            StateGuard.EnsurePersistable(state);
             foreach (var kvp in WorkflowContainer.WaitsStates)
             {
                 if (Equals(kvp.Value, state))

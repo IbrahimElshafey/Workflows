@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using Workflows.Primitives;
 
-namespace Workflows.Definition
+namespace Workflows.Authoring
 {
     public class SubWorkflowWait : Wait
     {

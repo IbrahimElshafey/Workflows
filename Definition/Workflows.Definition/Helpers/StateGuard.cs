@@ -1,7 +1,7 @@
 using System;
 using System.Runtime.CompilerServices;
 
-namespace Workflows.Definition.Helpers
+namespace Workflows.Authoring.Helpers
 {
     /// <summary>
     /// Rejects wait-state values that cannot survive a persist/resume round-trip.

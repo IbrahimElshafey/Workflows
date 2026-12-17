@@ -18,6 +18,6 @@
 	<ItemGroup>
 	  <ProjectReference Include="..\Workflows.Abstraction\Workflows.Abstraction.csproj" />
 	  <ProjectReference Include="..\Workflows.Communication.Abstraction\Workflows.Communication.Abstraction.csproj" />
-	  <ProjectReference Include="..\..\Definition\Workflows.Definition\Workflows.Definition.csproj" />
+	  <ProjectReference Include="..\..\Definition\Workflows.Definition\Workflows.Authoring.csproj" />
 	</ItemGroup>
 </Project>

@@ -1,6 +1,6 @@
 using FluentAssertions;
 using System.Threading.Tasks;
-using Workflows.Definition;
+using Workflows.Authoring;
 using Workflows.Runner.Pipeline;
 using Workflows.Runner.Tests.TestWorkflows;
 using Xunit;
@@ -48,7 +48,7 @@ namespace Workflows.Runner.Tests
 
             // Act
             var enumerator = workflow.Run().GetAsyncEnumerator();
-            var yieldedWaits = new List<Workflows.Definition.Wait>();
+            var yieldedWaits = new List<Wait>();
 
             while (await enumerator.MoveNextAsync())
             {

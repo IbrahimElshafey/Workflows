@@ -1,6 +1,6 @@
 using System;
 
-namespace Workflows.Definition
+namespace Workflows.Authoring
 {
     public class NoWait : Wait { }
 }

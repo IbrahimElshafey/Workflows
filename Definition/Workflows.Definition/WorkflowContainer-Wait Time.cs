@@ -1,7 +1,7 @@
 using System;
 using System.Runtime.CompilerServices;
 
-namespace Workflows.Definition
+namespace Workflows.Authoring
 {
     public abstract partial class WorkflowContainer
     {

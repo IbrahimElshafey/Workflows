@@ -3,7 +3,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace Workflows.Definition.Helpers
+namespace Workflows.Authoring.Helpers
 {
     /// <summary>
     /// Produces a stable, recompile-safe hash key for a workflow wait callback.

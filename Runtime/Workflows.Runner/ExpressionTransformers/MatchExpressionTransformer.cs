@@ -1,7 +1,7 @@
 using System;
 using System.Linq;
 using System.Linq.Expressions;
-using Workflows.Definition;
+using Workflows.Authoring;
 using Workflows.Runner.DataObjects;
 
 namespace Workflows.Runner.ExpressionTransformers

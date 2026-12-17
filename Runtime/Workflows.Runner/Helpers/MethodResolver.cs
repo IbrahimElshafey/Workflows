@@ -1,7 +1,7 @@
 using System;
 using System.Reflection;
+using Workflows.Authoring;
 using FastExpressionCompiler;
-using Workflows.Definition;
 
 namespace Workflows.Runner.Helpers
 {

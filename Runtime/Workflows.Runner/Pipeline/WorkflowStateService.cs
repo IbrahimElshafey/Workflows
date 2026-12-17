@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 using Workflows.Abstraction.DTOs;
 using Workflows.Abstraction.DTOs.Waits;
 using Workflows.Abstraction.Runner;
-using Workflows.Definition;
+using Workflows.Authoring;
 
 namespace Workflows.Runner.Pipeline
 {
@@ -76,7 +76,7 @@ namespace Workflows.Runner.Pipeline
             {
                 state.StateObject.WorkflowType = state.WorkflowType;
             }
-            var workflowInstance = (state.StateObject.Instance as Definition.WorkflowContainer)
+            var workflowInstance = (state.StateObject.Instance as WorkflowContainer)
                 ?? _hydrator.CreateInstance(workflowTypes.WorkflowContainer);
             state.StateObject.Instance = workflowInstance;
 
@@ -330,7 +330,7 @@ namespace Workflows.Runner.Pipeline
 
         public IAsyncEnumerable<WaitInfrastructureDto> GetParentWorkflowStream(
             string workflowType,
-            Definition.WorkflowContainer workflowInstance,
+            WorkflowContainer workflowInstance,
             string callerName)
         {
             if (!_workflowRegistry.Workflows.TryGetValue(workflowType, out var workflowTypes))
@@ -450,7 +450,7 @@ namespace Workflows.Runner.Pipeline
             var invoker = _hydrator.GetInvoker(workflowTypes.WorkflowContainer, startMethod, stateType);
             var workflowStream = CastOrConvertStream(invoker(workflowInstance, stateObj));
 
-            var resolvedVersion = System.Reflection.CustomAttributeExtensions.GetCustomAttribute<Definition.WorkflowAttribute>(workflowTypes.WorkflowContainer)?.Version ?? 1;
+            var resolvedVersion = System.Reflection.CustomAttributeExtensions.GetCustomAttribute<WorkflowAttribute>(workflowTypes.WorkflowContainer)?.Version ?? 1;
 
             var freshState = new WorkflowStateDto
             {

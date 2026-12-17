@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Workflows.Abstraction.Enums;
-using Workflows.Definition;
+using Workflows.Authoring;
 using Workflows.TestShell;
 using Xunit;
 

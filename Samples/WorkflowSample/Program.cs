@@ -2,7 +2,7 @@ using System.Reflection;
 using WorkflowSample;
 using WorkflowSample.DataObject;
 using Workflows.Abstraction.DTOs.Waits;
-using Workflows.Definition;
+using Workflows.Authoring;
 
 Console.WriteLine("=== Testing Workflow State Management (DSL Layer) ===\n");
 
@@ -244,7 +244,7 @@ Console.WriteLine("\n=== All DSL Tests Completed Successfully! ===");
 // Helper workflow for testing
     [Workflow("TestWorkflow", 1)]
     public sealed class TestWorkflow : WorkflowContainer
-    {
+{
         public async IAsyncEnumerable<WaitInfrastructureDto> Run(TestWorkflowState state = null!)
         {
             yield return WaitSignal<OrderReceivedEvent>("Test", "Test Signal");

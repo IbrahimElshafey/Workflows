@@ -7,7 +7,7 @@ Project("{D954291E-2A0B-460D-934E-DC6B0785DB48}") = "_DOCS", "_Documents\_DOCS.s
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Workflows.Abstraction", "Core\Workflows.Abstraction\Workflows.Abstraction.csproj", "{C1A05515-8130-840D-DECE-641AC65F7914}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Workflows.Definition", "Definition\Workflows.Definition\Workflows.Definition.csproj", "{FCD2A8FF-1AA6-A463-0AD2-237BA49D3B69}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Workflows.Authoring", "Definition\Workflows.Definition\Workflows.Authoring.csproj", "{FCD2A8FF-1AA6-A463-0AD2-237BA49D3B69}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Workflows.Runner", "Runtime\Workflows.Runner\Workflows.Runner.csproj", "{68754AD7-E45D-7DE4-DE97-6F6C388243F5}"
 EndProject
@@ -75,7 +75,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Workflows.OutOfProcess.Test
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Workflows.Benchmarks", "Benchmarks\Workflows.Benchmarks\Workflows.Benchmarks.csproj", "{3DB7FF65-4C97-4C58-A701-5E987AF8D845}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Definition", "Definition", "{8C1A4F2B-6D3E-4A57-9B21-3E5C7D9A1F40}"
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Authoring", "Authoring", "{8C1A4F2B-6D3E-4A57-9B21-3E5C7D9A1F40}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Runtime", "Runtime", "{9D2B5C3A-7E4F-4B68-8C32-4F6D8E0B2A51}"
 EndProject

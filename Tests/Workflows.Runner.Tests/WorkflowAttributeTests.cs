@@ -3,11 +3,10 @@ using System.Collections.Generic;
 using System.Linq;
 using FluentAssertions;
 using Newtonsoft.Json.Schema.Generation;
-using Workflows.Definition;
-using Workflows.Definition.Registration;
 using Workflows.Primitives;
 using Workflows.Runner;
 using Xunit;
+using Workflows.Authoring;
 
 namespace Workflows.Runner.Tests
 {

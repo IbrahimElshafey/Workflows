@@ -1,6 +1,6 @@
 ﻿using System.Reflection;
 
-namespace Workflows.Definition.Helpers
+namespace Workflows.Authoring.Helpers
 {
     public static class CoreExtensions
     {

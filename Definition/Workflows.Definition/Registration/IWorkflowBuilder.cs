@@ -2,7 +2,7 @@ using System;
 using System.Threading.Tasks;
 using Workflows.Primitives;
 
-namespace Workflows.Definition.Registration
+namespace Workflows.Authoring.Registration
 {
     public interface IWorkflowBuilder
     {

@@ -6,6 +6,7 @@ using System.Linq;
 using System.Reflection;
 using Workflows.Abstraction.DTOs;
 using Workflows.Abstraction.Runner;
+using Workflows.Authoring.Registration;
 
 namespace Workflows.Shared.Serialization
 {
@@ -50,7 +51,7 @@ namespace Workflows.Shared.Serialization
             {
                 if (!string.IsNullOrEmpty(stateObj.WorkflowType))
                 {
-                    if (global::Workflows.Definition.Registration.WorkflowDefinitionRegistry.Workflows.TryGetValue(stateObj.WorkflowType, out var tuple))
+                    if (WorkflowDefinitionRegistry.Workflows.TryGetValue(stateObj.WorkflowType, out var tuple))
                     {
                         containerType = tuple.WorkflowContainer;
                     }
@@ -83,7 +84,7 @@ namespace Workflows.Shared.Serialization
                     Type? stateType = null;
                     if (!string.IsNullOrEmpty(stateObj.WorkflowType))
                     {
-                        if (global::Workflows.Definition.Registration.WorkflowDefinitionRegistry.Workflows.TryGetValue(stateObj.WorkflowType, out var tuple))
+                        if (WorkflowDefinitionRegistry.Workflows.TryGetValue(stateObj.WorkflowType, out var tuple))
                         {
                             if (string.IsNullOrEmpty(stateObj.SubWorkflowMethod))
                             {
@@ -134,7 +135,7 @@ namespace Workflows.Shared.Serialization
                         {
                             if (string.IsNullOrEmpty(stateObj.SubWorkflowMethod))
                             {
-                                if (global::Workflows.Definition.Registration.WorkflowDefinitionRegistry.Workflows.TryGetValue(stateObj.WorkflowType, out var tuple))
+                                if (WorkflowDefinitionRegistry.Workflows.TryGetValue(stateObj.WorkflowType, out var tuple))
                                 {
                                     stateMachineType = tuple.WorkflowStateMachine;
                                 }
@@ -143,7 +144,7 @@ namespace Workflows.Shared.Serialization
                             {
                                 // Resolve sub-workflow method
                                 MethodInfo? methodInfo = null;
-                                if (global::Workflows.Definition.Registration.WorkflowDefinitionRegistry.Workflows.TryGetValue(stateObj.WorkflowType, out var tuple))
+                                if (WorkflowDefinitionRegistry.Workflows.TryGetValue(stateObj.WorkflowType, out var tuple))
                                 {
                                     methodInfo = tuple.WorkflowContainer.GetMethod(
                                         stateObj.SubWorkflowMethod,

@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq.Expressions;
 using System.Reflection;
-using Workflows.Definition;
+using Workflows.Authoring;
 
 namespace Workflows.Runner.ExpressionTransformers
 {

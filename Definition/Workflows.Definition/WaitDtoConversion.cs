@@ -1,7 +1,7 @@
 using System;
 using Workflows.Abstraction.DTOs.Waits;
 
-namespace Workflows.Definition
+namespace Workflows.Authoring
 {
     /// <summary>
     /// Bridge that converts runtime <see cref="Wait"/> objects to serializable DTOs.

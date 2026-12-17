@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Workflows.Authoring;
 using FluentAssertions;
-using Workflows.Definition;
 using Workflows.Runner.Tests.TestData;
 using Workflows.Runner.Tests.TestWorkflows;
 using Xunit;

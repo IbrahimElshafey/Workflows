@@ -4,7 +4,7 @@ using System.Threading.Tasks;
 using FluentAssertions;
 using Microsoft.Extensions.DependencyInjection;
 using Workflows.Abstraction.Runner;
-using Workflows.Definition;
+using Workflows.Authoring;
 using Workflows.Runner.Tests.Infrastructure;
 using Xunit;
 

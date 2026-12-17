@@ -9,7 +9,6 @@ using Workflows.Abstraction.Enums;
 using Workflows.Abstraction.Helpers;
 using Workflows.Abstraction.Persistence;
 using Workflows.Abstraction.Runner;
-using Workflows.Definition;
 using Workflows.Runner.Cache;
 using Workflows.Runner.ExpressionTransformers;
 using ExpressionCompiler = Workflows.Runner.ExpressionTransformers.ExpressionCompiler;
@@ -232,7 +231,7 @@ namespace Workflows.Runner.Pipeline.CompletionChecker
 
                 Expression targetExpr = method.IsStatic
                     ? null!
-                    : target != null && !(target is WorkflowContainer)
+                    : target != null && !(target is Workflows.Authoring.WorkflowContainer)
                         ? Expression.Constant(target)
                         : Expression.Convert(instanceParam, method.DeclaringType!);
 

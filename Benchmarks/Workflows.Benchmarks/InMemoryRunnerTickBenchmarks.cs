@@ -7,7 +7,6 @@ using Workflows.Abstraction.Enums;
 using Workflows.Abstraction.Helpers;
 using Workflows.Abstraction.Persistence;
 using Workflows.Abstraction.Runner;
-using Workflows.Definition.Registration;
 using Workflows.Runner;
 using Workflows.Shared;
 using Workflows.TestShell;

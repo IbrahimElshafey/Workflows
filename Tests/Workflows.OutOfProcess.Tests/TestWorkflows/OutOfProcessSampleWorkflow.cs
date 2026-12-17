@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using Workflows.Definition;
+using Workflows.Authoring;
 
 namespace Workflows.OutOfProcess.Tests.TestWorkflows
 {
