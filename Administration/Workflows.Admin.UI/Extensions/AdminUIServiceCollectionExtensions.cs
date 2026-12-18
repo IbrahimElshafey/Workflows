@@ -1,11 +1,9 @@
-using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ApplicationModels;
+using Microsoft.AspNetCore.Mvc.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
-using Workflows.Abstraction.Orchestrator;
-using Workflows.Abstraction.Runner;
 using Workflows.Admin.UI.Services;
 using Workflows.Storage.EntityFrameworkCore;
 
@@ -15,7 +13,7 @@ namespace Workflows.Admin.UI.Extensions
     {
         /// <summary>
         /// Adds the Workflows Admin UI module to the ASP.NET Core application.
-        /// The module registers its own read-only <see cref="WorkflowsDbContext"/> using the provided connection string.
+        /// Reuses the host workflow database if present. Otherwise configures standalone queries using the connection string.
         /// </summary>
         /// <param name="services">The service collection.</param>
         /// <param name="connectionString">Connection string to the workflows database.</param>
@@ -25,52 +23,78 @@ namespace Workflows.Admin.UI.Extensions
             string connectionString,
             Action<WorkflowsAdminUIOptions>? configureOptions = null)
         {
-            if (services == null) throw new ArgumentNullException(nameof(services));
-            if (string.IsNullOrEmpty(connectionString)) throw new ArgumentNullException(nameof(connectionString));
+            ArgumentNullException.ThrowIfNull(services);
+            ArgumentException.ThrowIfNullOrWhiteSpace(connectionString);
+            var options = Configure(services, configureOptions);
+            if (services.Any(d => d.ServiceType == typeof(WorkflowsDbContext)))
+                return services;
 
-            var options = new WorkflowsAdminUIOptions();
-            configureOptions?.Invoke(options);
-            services.AddSingleton(Options.Create(options));
-
-            // Register the EF Core store services (read-only usage)
-            services.AddWorkflowsEntityFrameworkCore();
-
-            // Register a dedicated DbContext for the admin UI
-            services.AddDbContext<WorkflowsDbContext>((sp, dbOptions) =>
+            services.AddDbContext<WorkflowsDbContext>(db =>
             {
-                var interceptor = sp.GetRequiredService<WorkflowAuditingInterceptor>();
                 switch (options.Provider)
                 {
-                    case AdminDbProvider.Sqlite:
-                        dbOptions.UseSqlite(connectionString).AddInterceptors(interceptor);
-                        break;
-                    case AdminDbProvider.SqlServer:
-                        dbOptions.UseSqlServer(connectionString).AddInterceptors(interceptor);
-                        break;
-                    case AdminDbProvider.Postgres:
-                        dbOptions.UseNpgsql(connectionString).AddInterceptors(interceptor);
-                        break;
-                    default:
-                        throw new NotSupportedException($"Provider '{options.Provider}' is not supported.");
+                    case AdminDbProvider.Sqlite: db.UseSqlite(connectionString); break;
+                    case AdminDbProvider.SqlServer: db.UseSqlServer(connectionString); break;
+                    case AdminDbProvider.Postgres: db.UseNpgsql(connectionString); break;
+                    default: throw new NotSupportedException($"Unsupported provider {options.Provider}.");
                 }
             });
+            return services;
+        }
 
-            // The instance detail page reports how close an instance is to MaxSubWorkflowDepth.
-            services.TryAddSingleton(new WorkflowRunnerOptions());
+        /// <summary>Uses the host's workflow database or custom admin query service.</summary>
+        public static IServiceCollection AddWorkflowsAdminUI(this IServiceCollection services,
+            Action<WorkflowsAdminUIOptions>? configureOptions = null)
+        {
+            ArgumentNullException.ThrowIfNull(services);
+            Configure(services, configureOptions);
+            return services;
+        }
+
+        private static WorkflowsAdminUIOptions Configure(IServiceCollection services,
+            Action<WorkflowsAdminUIOptions>? configure)
+        {
+            var options = new WorkflowsAdminUIOptions();
+            configure?.Invoke(options);
+            options.RoutePrefix = options.RoutePrefix.Trim('/');
+            if (options.RoutePrefix.Split('/').Any(part => part.Length == 0 ||
+                part.Any(c => !char.IsAsciiLetterOrDigit(c) && c != '-' && c != '_')))
+                throw new ArgumentException("Use a literal admin path such as ops/workflows.");
+            if (options.PageSize < 1 || options.MaxPageSize < 1)
+                throw new ArgumentException("Page sizes must be positive.");
+            services.AddSingleton(Options.Create(options));
 
             // Admin services
-            services.AddScoped<IAdminQueryService, AdminQueryService>();
-            services.AddScoped<IAdminCommandService, AdminCommandService>();
-            services.AddScoped<ITopologyExtractorService, TopologyExtractorService>();
-            services.AddScoped<ITraceAggregatorService, TraceAggregatorService>();
-            services.AddScoped<IMetricsAggregatorService, MetricsAggregatorService>();
+            if (!services.Any(d => d.ServiceType == typeof(IAdminQueryService)))
+            {
+                services.AddScoped<IAdminQueryService, AdminQueryService>();
+                services.TryAddScoped<ITopologyExtractorService, TopologyExtractorService>();
+                services.TryAddScoped<ITraceAggregatorService, TraceAggregatorService>();
+                services.TryAddScoped<IMetricsAggregatorService, MetricsAggregatorService>();
+            }
+            services.TryAddScoped<IAdminCommandService, AdminCommandService>();
 
             // MVC controllers and Razor views from this assembly
             services
-                .AddControllersWithViews()
+                .AddControllersWithViews(mvc => mvc.Conventions.Add(new AdminConvention(options)))
                 .AddApplicationPart(typeof(AdminUIServiceCollectionExtensions).Assembly);
 
-            return services;
+            return options;
+        }
+
+        private sealed class AdminConvention(WorkflowsAdminUIOptions options) : IControllerModelConvention
+        {
+            public void Apply(ControllerModel controller)
+            {
+                if (controller.ControllerType.Assembly != typeof(AdminConvention).Assembly) return;
+                foreach (var selector in controller.Selectors)
+                {
+                    var route = selector.AttributeRouteModel!;
+                    route.Template = $"{options.RoutePrefix}/{route.Template}".TrimEnd('/');
+                }
+                if (!string.IsNullOrWhiteSpace(options.AuthorizationPolicy))
+                    controller.Filters.Add(new AuthorizeFilter(options.AuthorizationPolicy));
+            }
         }
     }
 }

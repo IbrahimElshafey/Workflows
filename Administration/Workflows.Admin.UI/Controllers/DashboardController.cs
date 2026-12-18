@@ -3,7 +3,10 @@ using Workflows.Admin.UI.Services;
 
 namespace Workflows.Admin.UI.Controllers
 {
-    [Route("admin/[controller]")]
+    [Area("WorkflowsAdmin")]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    [Route("")]
+    [Route("[controller]")]
     public class DashboardController : Controller
     {
         private readonly IAdminQueryService _queryService;

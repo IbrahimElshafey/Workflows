@@ -23,81 +23,26 @@ namespace Workflows.Admin.UI.Services
                 .OrderBy(i => i.Created)
                 .FirstOrDefaultAsync(ct);
 
-            if (templateInstance == null || templateInstance.Waits == null || !templateInstance.Waits.Any())
-            {
-                return new TopologyGraphViewModel();
-            }
-
             var graph = new TopologyGraphViewModel();
-            var startNode = new TopologyNodeViewModel
-            {
-                Id = "start",
-                Label = "Start",
-                Type = "Start"
-            };
-            graph.Nodes.Add(startNode);
+            if (templateInstance?.Waits == null || templateInstance.Waits.Count == 0) return graph;
 
-            var previousNodeId = "start";
-            foreach (var wait in templateInstance.Waits)
-            {
-                var (nodes, edges, lastNodeId) = BuildTopologyRecursive(wait, previousNodeId, graph.Nodes.Select(n => n.Id).ToHashSet());
-                graph.Nodes.AddRange(nodes);
-                graph.Edges.AddRange(edges);
-                previousNodeId = lastNodeId;
-            }
-
-            var endNode = new TopologyNodeViewModel
-            {
-                Id = "end",
-                Label = "End",
-                Type = "End"
-            };
-            graph.Nodes.Add(endNode);
-            graph.Edges.Add(new TopologyEdgeViewModel { From = previousNodeId, To = "end" });
-
+            await WorkflowStore.HydrateExternalChildWaitsAsync(_dbContext, templateInstance.Id, templateInstance.Waits, ct);
+            graph.Nodes.Add(new TopologyNodeViewModel { Id = "start", Label = "Start", Type = "Start" });
+            AddChildren(graph, "start", templateInstance.Waits);
             return graph;
         }
 
-        private static (List<TopologyNodeViewModel> nodes, List<TopologyEdgeViewModel> edges, string lastNodeId) BuildTopologyRecursive(
-            WaitInfrastructureDto wait,
-            string parentNodeId,
-            HashSet<string> existingIds)
+        private static void AddChildren(TopologyGraphViewModel graph, string parent, IEnumerable<WaitInfrastructureDto>? waits)
         {
-            var nodes = new List<TopologyNodeViewModel>();
-            var edges = new List<TopologyEdgeViewModel>();
-
-            var nodeId = existingIds.Contains(wait.Id) ? $"{wait.Id}_{Guid.NewGuid():N}" : wait.Id;
-            existingIds.Add(nodeId);
-
-            var node = MapWaitToNode(wait, nodeId);
-            nodes.Add(node);
-            edges.Add(new TopologyEdgeViewModel { From = parentNodeId, To = nodeId });
-
-            var lastNodeId = nodeId;
-
-            if (wait.ChildWaits != null && wait.ChildWaits.Any())
+            if (waits == null) return;
+            foreach (var wait in waits)
             {
-                foreach (var child in wait.ChildWaits)
-                {
-                    var (childNodes, childEdges, childLastId) = BuildTopologyRecursive(child, nodeId, existingIds);
-                    nodes.AddRange(childNodes);
-                    edges.AddRange(childEdges);
-                    lastNodeId = childLastId;
-                }
+                var id = $"wait-{graph.Nodes.Count}";
+                graph.Nodes.Add(MapWaitToNode(wait, id));
+                graph.Edges.Add(new TopologyEdgeViewModel { From = parent, To = id });
+                AddChildren(graph, id, wait.ChildWaits);
+                if (wait is ExternalGroupWaitDto group) AddChildren(graph, id, group.ExternalChildWaits);
             }
-
-            if (wait is ExternalGroupWaitDto externalGroup && externalGroup.ExternalChildWaits != null)
-            {
-                foreach (var child in externalGroup.ExternalChildWaits)
-                {
-                    var (childNodes, childEdges, childLastId) = BuildTopologyRecursive(child, nodeId, existingIds);
-                    nodes.AddRange(childNodes);
-                    edges.AddRange(childEdges);
-                    lastNodeId = childLastId;
-                }
-            }
-
-            return (nodes, edges, lastNodeId);
         }
 
         private static TopologyNodeViewModel MapWaitToNode(WaitInfrastructureDto wait, string nodeId)

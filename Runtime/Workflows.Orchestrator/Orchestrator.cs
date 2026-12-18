@@ -15,7 +15,7 @@ using Workflows.Primitives;
 
 namespace Workflows.Orchestrator
 {
-    public class Orchestrator : IOrchestrator
+    public class Orchestrator : IOrchestrator, IInstanceSignalDispatcher
     {
         private readonly IWorkflowStore _workflowStore;
         private readonly IDefinitionRepository _definitionRepository;
@@ -186,7 +186,12 @@ namespace Workflows.Orchestrator
             }
         }
 
-        public async Task ProcessSignalAsync(SignalDto signalDto)
+        public Task ProcessSignalAsync(SignalDto signalDto) => ProcessSignalCoreAsync(signalDto, null);
+
+        public Task<bool> TryDispatchAsync(Guid instanceId, SignalDto signal) =>
+            ProcessSignalCoreAsync(signal, instanceId);
+
+        private async Task<bool> ProcessSignalCoreAsync(SignalDto signalDto, Guid? target)
         {
             if (signalDto == null) throw new ArgumentNullException(nameof(signalDto));
             if (string.IsNullOrEmpty(signalDto.SignalIdentifier)) throw new ArgumentException("SignalIdentifier must be provided.", nameof(signalDto));
@@ -199,7 +204,7 @@ namespace Workflows.Orchestrator
             if (await _workflowStore.HasSignalBeenProcessedAsync(signalDto.Id))
             {
                 Console.WriteLine($"[IDEMPOTENCE] Signal {signalDto.Id} has already been processed. Discarding duplicate.");
-                return;
+                return false;
             }
 
 
@@ -237,6 +242,9 @@ namespace Workflows.Orchestrator
 
             var signalDataJson = signalDto.Data != null ? Newtonsoft.Json.JsonConvert.SerializeObject(signalDto.Data, new Newtonsoft.Json.Converters.StringEnumConverter()) : string.Empty;
             var instanceIds = await _workflowStore.FindInstancesWaitingForSignalAsync(signalDto.SignalIdentifier, signalDataJson);
+
+            if (target.HasValue)
+                instanceIds.RemoveAll(id => id != target.Value);
 
             // Group candidate states by WorkflowType to evaluate them sequentially per workflow type.
             // The states are loaded in one round trip instead of one per candidate (signal fan-out is the
@@ -277,6 +285,9 @@ namespace Workflows.Orchestrator
                     }
 
                     var isFirstWait = triggeringWait is SignalWaitDto sw && sw.IsFirstWait;
+
+                    if (target.HasValue && (isFirstWait || state.Status != WorkflowInstanceStatus.Running))
+                        return false;
 
                     WorkflowStateDto runState = state;
                     string triggeringWaitId = triggeringWait.Id;
@@ -365,6 +376,9 @@ namespace Workflows.Orchestrator
 
                             // Re-evaluate if it's still waiting on the signal
                             var freshTriggeringWait = WaitFinder.FindWaitingRecordForSignal(freshState.Waits, signalDto.SignalIdentifier);
+                            if (target.HasValue && (freshState.Status != WorkflowInstanceStatus.Running ||
+                                freshTriggeringWait is SignalWaitDto { IsFirstWait: true }))
+                                return false;
                             if (freshTriggeringWait == null)
                             {
                                 Console.WriteLine($"[RETRY DEBUG] freshTriggeringWait is null! Waits count: {freshState.Waits?.Count}");
@@ -388,10 +402,12 @@ namespace Workflows.Orchestrator
 
                     if (matched)
                     {
+                        if (target.HasValue) return true;
                         break; // Stop evaluating further candidate instances for this workflow type
                     }
                 }
             }
+            return false;
         }
 
         public async Task<Guid> StartWorkflowAsync(string workflowName, int version, object input)
@@ -405,7 +421,7 @@ namespace Workflows.Orchestrator
                 throw new InvalidOperationException($"Workflow '{workflowName}' with version '{version}' is not registered.");
             }
 
-            var result = await _runner.StartWorkflow(workflowName, input);
+            var result = await _runner.StartWorkflow(workflowName, version, input);
             return result.Id;
         }
 

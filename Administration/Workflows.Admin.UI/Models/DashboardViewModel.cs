@@ -5,6 +5,9 @@ namespace Workflows.Admin.UI.Models
     /// </summary>
     public class DashboardViewModel
     {
+        public int FailedRollbacks { get; set; }
+        public int FailedMigrations { get; set; }
+        public int NewInstances { get; set; }
         public int TotalInstances { get; set; }
         public int RunningInstances { get; set; }
         public int SuspendedInstances { get; set; }

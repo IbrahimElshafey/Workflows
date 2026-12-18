@@ -1,79 +1,70 @@
 # Workflows.Admin.UI
 
-An embedded ASP.NET Core MVC administration module for the Workflows engine.
+An ASP.NET Core MVC Razor class library for workflow monitoring and administration. See the [SQLite sample](../../Samples/Workflows.Admin.UI.Sample/README.md) for a runnable host.
 
-## Features
+## Embed in a workflow host
 
-- **Dashboard** — instance counts, active waits, daily activity chart, alerts.
-- **Instance Explorer** — filterable, paginated list with detail view.
-- **Instance Detail** — JSON variable inspector, wait status tree, cancellation history, action panel.
-- **Definitions Explorer** — workflow definitions grouped by name/version.
-- **Topology Viewer** — visual DAG rendered with vis-network.
-- **Execution Trace** — unified timeline of signals, commands, waits, and cancellations.
-- **Instance Control Panel** — dispatch signals, trigger cancellation tokens, terminate instances (requires `IOrchestrator`).
-
-## Installation
-
-Add the project reference to your ASP.NET Core host:
-
-```xml
-<ProjectReference Include="..\Administration\Workflows.Admin.UI\Workflows.Admin.UI.csproj" />
-```
-
-## Usage
-
-In `Program.cs`:
+Reference `Administration/Workflows.Admin.UI/Workflows.Admin.UI.csproj`. Register the engine and its store before the UI. This example assumes the host already configures authentication.
 
 ```csharp
 using Workflows.Admin.UI.Extensions;
-using Workflows.Admin.UI;
 
-var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddAuthorization(options =>
+    options.AddPolicy("WorkflowOperators", policy => policy.RequireRole("WorkflowOperator")));
 
-var connectionString = builder.Configuration.GetConnectionString("Workflows");
-
-builder.Services.AddWorkflowsAdminUI(connectionString, options =>
+builder.Services.AddWorkflowsAdminUI(options =>
 {
-    options.RoutePrefix = "admin";
-    options.Provider = AdminDbProvider.Sqlite;
+    options.RoutePrefix = "ops/workflows";
+    options.AuthorizationPolicy = "WorkflowOperators";
     options.EnableWriteActions = true;
 });
 
 var app = builder.Build();
-
 app.UseRouting();
+app.UseAuthentication();
+app.UseAuthorization();
 app.UseWorkflowsAdminUI();
-
 app.Run();
 ```
 
-## Configuration
+The default path is `/admin`. The module imposes no authorization policy by default. Protect all pages before exposing the module because variables, payloads and errors may contain sensitive data. POST actions check server capabilities and antiforgery tokens.
 
-| Option | Description | Default |
-|--------|-------------|---------|
-| `RoutePrefix` | URL prefix for the admin UI | `admin` |
-| `PageSize` | Default page size for lists | `25` |
-| `MaxPageSize` | Maximum allowed page size | `250` |
-| `EnableWriteActions` | Expose start/cancel/signal/terminate actions | `true` |
-| `Provider` | Database provider (`Sqlite`, `SqlServer`, `Postgres`) | `Sqlite` |
+## Monitor an existing database
 
-## Write actions
+For a separate monitoring host, use a connection with read permissions and an existing workflow schema.
 
-The admin UI can operate in read-only mode. Write actions are only available when an `IOrchestrator` implementation is registered in the DI container. If `EnableWriteActions` is `true` but no orchestrator is present, the action panel shows an informational message instead of the forms.
+```csharp
+builder.Services.AddWorkflowsAdminUI(connectionString, options =>
+{
+    options.Provider = Workflows.Admin.UI.AdminDbProvider.Sqlite;
+    options.EnableWriteActions = false;
+    options.AuthorizationPolicy = "WorkflowOperators";
+});
+```
 
-## Views
+Providers include `Sqlite` (default), `SqlServer` and `Postgres`. An existing `WorkflowsDbContext` takes precedence. The module leaves schema creation and migrations to the host. Register custom `IAdminQueryService` and `IAdminCommandService` implementations before calling the extension to replace the defaults.
 
-All views, controllers, and static assets are embedded in the `Workflows.Admin.UI` assembly and served automatically via `AddWorkflowsAdminUI` / `UseWorkflowsAdminUI`.
+## Tracking
 
-## External libraries
+- Select a status on the dashboard to open the filtered run list. Registration templates are excluded from counts and searches.
+- Filter by ID, name, version, status, error, failed rollback or inclusive UTC dates. `PageSize` defaults to 25 and `MaxPageSize` to 250.
+- Enable automatic refresh for a 30-second interval. Editing a form disables polling on that page.
+- Open a definition version to inspect its schema and the observed wait tree from a saved instance. The graph cannot predict unexecuted branches.
+- Open a run to inspect JSON state, nested waits, locks, cancellations and compensation attempts. Traces combine retained inbox, outbox, result, snapshot, dead-letter and state records. Wait status appears alongside creation time because the engine does not retain every transition timestamp.
 
-The UI uses CDN-hosted libraries (no npm/build step required):
+## Operator actions
 
-- Bootstrap 5.3.2
-- Bootstrap Icons 1.11.1
-- Chart.js 4.4.1
-- vis-network
+`EnableWriteActions` defaults to true. Available controls depend on registered services and run state.
 
-## Sample
+| Action | Requirement and effect |
+| --- | --- |
+| Start | `IOrchestrator` starts the selected version with a JSON object. Identical starts may resolve to an existing running instance. |
+| Signal | The orchestrator implements `IInstanceSignalDispatcher`. Matching rules apply only to the selected run. |
+| Cancel token | `IOrchestrator` records an active token for the cancellation worker. |
+| Terminate | Requires an orchestrator and an `IWorkflowStore` implementing `IWorkflowStopStore`. Cancels pending waits without rollback. |
+| Stop and compensate | Uses the same stop capability and leaves the selected compensation token for the compensation worker. Other waits are canceled. |
+| Retry compensation | `IWorkflowStore` requeues a failed rollback. Canceled and completed compensations remain inactive. |
 
-See `Samples/Workflows.Admin.UI.Sample` for a complete working host.
+The EF store refuses to stop templates, locked runs and runs with outstanding commands. Workers must be running for asynchronous cancellation and compensation.
+
+Static assets use `/_content/Workflows.Admin.UI/`. Bootstrap, Bootstrap Icons, Chart.js and vis-network load from CDNs.

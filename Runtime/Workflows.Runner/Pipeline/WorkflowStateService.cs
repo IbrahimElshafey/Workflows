@@ -371,7 +371,8 @@ namespace Workflows.Runner.Pipeline
             if (context == null) throw new ArgumentNullException(nameof(context));
 
             // Resolve by requested version, fall back to latest
-            if (!_workflowRegistry.TryGetWorkflow(workflowName, version, out var workflowTypes))
+            var exactVersion = _workflowRegistry.TryGetWorkflow(workflowName, version, out var workflowTypes);
+            if (!exactVersion)
             {
                 if (!_workflowRegistry.TryGetLatestWorkflow(workflowName, out workflowTypes))
                 {
@@ -450,7 +451,7 @@ namespace Workflows.Runner.Pipeline
             var invoker = _hydrator.GetInvoker(workflowTypes.WorkflowContainer, startMethod, stateType);
             var workflowStream = CastOrConvertStream(invoker(workflowInstance, stateObj));
 
-            var resolvedVersion = System.Reflection.CustomAttributeExtensions.GetCustomAttribute<WorkflowAttribute>(workflowTypes.WorkflowContainer)?.Version ?? 1;
+            var resolvedVersion = exactVersion ? version : System.Reflection.CustomAttributeExtensions.GetCustomAttribute<WorkflowAttribute>(workflowTypes.WorkflowContainer)?.Version ?? 1;
 
             var freshState = new WorkflowStateDto
             {

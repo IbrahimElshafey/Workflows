@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using Newtonsoft.Json;
 using Workflows.Abstraction.DTOs.Waits;
 using Workflows.Abstraction.Enums;
 using Workflows.Admin.UI.Models;
@@ -24,6 +23,7 @@ namespace Workflows.Admin.UI.Services
 
             if (instance == null) return null;
 
+            await WorkflowStore.HydrateExternalChildWaitsAsync(_dbContext, instanceId, instance.Waits, ct);
             var entries = new List<TraceEntryViewModel>();
 
             // 1. Instance creation
@@ -49,7 +49,7 @@ namespace Workflows.Admin.UI.Services
                     Timestamp = signal.ProcessedAt,
                     Type = "SignalReceived",
                     Title = "Signal Received",
-                    Description = $"Signal processed for instance {instanceId}.",
+                    Description = $"Message {signal.MessageId} processed.",
                     SignalIdentifier = signal.MessageId
                 });
             }
@@ -65,10 +65,10 @@ namespace Workflows.Admin.UI.Services
             {
                 entries.Add(new TraceEntryViewModel
                 {
-                    Timestamp = msg.CreatedAt,
+                    Timestamp = msg.ProcessedAt ?? msg.CreatedAt,
                     Type = "CommandDispatched",
-                    Title = "Command Dispatched",
-                    Description = $"Command {msg.CommandWaitId} dispatched.",
+                    Title = msg.Status switch { 1 => "Command sent", 2 => "Dispatch failed", _ => "Command queued" },
+                    Description = $"Command {msg.CommandWaitId} · {msg.Attempts} attempts. {msg.LastError}",
                     CommandWaitId = msg.CommandWaitId,
                     PayloadJson = msg.Payload
                 });
@@ -110,6 +110,35 @@ namespace Workflows.Admin.UI.Services
                 });
             }
 
+            foreach (var failure in await _dbContext.DlqMessages.AsNoTracking()
+                .Where(m => m.WorkflowInstanceId == instanceId).ToListAsync(ct))
+            {
+                entries.Add(new TraceEntryViewModel
+                {
+                    Timestamp = failure.CreatedAt, Type = "DeadLetter", Title = "Dead letter",
+                    Description = $"{failure.FailureCount} failures. {failure.ErrorMessage}", PayloadJson = failure.PayloadJson
+                });
+            }
+            foreach (var snapshot in await _dbContext.WorkflowInstanceSnapshots.AsNoTracking()
+                .Where(s => s.WorkflowInstanceId == instanceId)
+                .Select(s => new { s.CreatedAt, s.FromVersion, s.ToVersion, s.Reason }).ToListAsync(ct))
+            {
+                entries.Add(new TraceEntryViewModel
+                {
+                    Timestamp = snapshot.CreatedAt, Type = "Snapshot", Title = "Migration snapshot",
+                    Description = $"v{snapshot.FromVersion} to v{snapshot.ToVersion}. {snapshot.Reason}"
+                });
+            }
+            if (instance.CompletedAt.HasValue)
+            {
+                entries.Add(new TraceEntryViewModel
+                {
+                    Timestamp = instance.CompletedAt.Value, Type = "InstanceEnded",
+                    Title = ((WorkflowInstanceStatus)instance.Status).ToString(),
+                    Description = instance.ErrorMessage ?? instance.LastAdvanceReason ?? string.Empty
+                });
+            }
+
             entries = entries.OrderBy(e => e.Timestamp).ToList();
 
             return new TraceViewModel
@@ -131,22 +160,9 @@ namespace Workflows.Admin.UI.Services
                     Timestamp = wait.Created,
                     Type = "WaitCreated",
                     Title = $"{wait.WaitType} Created",
-                    Description = $"Wait '{wait.WaitName}' created at line {wait.InCodeLine}.",
+                    Description = $"Wait '{wait.WaitName}' created at line {wait.InCodeLine}. Current status: {wait.Status}.",
                     WaitId = wait.Id
                 });
-
-                if (wait.Status != WaitStatus.Waiting)
-                {
-                    entries.Add(new TraceEntryViewModel
-                    {
-                        Timestamp = wait.Created, // We don't have completion timestamp; use Created as fallback
-                        Type = "WaitCompleted",
-                        Title = $"{wait.WaitType} {wait.Status}",
-                        Description = $"Wait '{wait.WaitName}' reached status {wait.Status}.",
-                        WaitId = wait.Id,
-                        IsSuccess = wait.Status == WaitStatus.Completed || wait.Status == WaitStatus.Matched
-                    });
-                }
 
                 CollectWaitTraceEntries(wait.ChildWaits, entries);
 

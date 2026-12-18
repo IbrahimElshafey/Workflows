@@ -5,7 +5,7 @@ using Workflows.Abstraction.Orchestrator;
 
 namespace Workflows.Hosting.InProcess
 {
-    public class InboxOrchestrator : IOrchestrator
+    public class InboxOrchestrator : IOrchestrator, IInstanceSignalDispatcher
     {
         private readonly Workflows.Orchestrator.Orchestrator _inner;
         private readonly CommandResultInboxWriter _inboxWriter;
@@ -30,6 +30,9 @@ namespace Workflows.Hosting.InProcess
             }
             return _inboxWriter.WriteAsync(commandResultDto.CommandWaitId, commandResultDto.Result, true);
         }
+
+        public Task<bool> TryDispatchAsync(Guid instanceId, SignalDto signal) =>
+            _inner.TryDispatchAsync(instanceId, signal);
 
         public Task ProcessSignalAsync(SignalDto signalDto)
         {

@@ -1,129 +1,133 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using Workflows.Admin.UI.Services;
 
-namespace Workflows.Admin.UI.Controllers
+namespace Workflows.Admin.UI.Controllers;
+
+[Area("WorkflowsAdmin")]
+[Route("[controller]")]
+[ValidateAntiForgeryToken]
+public class ActionsController(IAdminCommandService commands, IAdminQueryService queries,
+    IOptions<WorkflowsAdminUIOptions> options, ILogger<ActionsController> logger) : Controller
 {
-    [Route("admin/[controller]")]
-    public class ActionsController : Controller
+    private bool Enabled => options.Value.EnableWriteActions && commands.CanExecuteActions;
+
+    [HttpPost("Start")]
+    public async Task<IActionResult> Start(string workflowName, int version, string? inputJson, CancellationToken ct)
     {
-        private readonly IAdminCommandService _commandService;
-        private readonly WorkflowsAdminUIOptions _options;
+        if (!Enabled) return StatusCode(403);
+        if (!ModelState.IsValid || string.IsNullOrWhiteSpace(workflowName)) return BadRequest();
+        if (await queries.GetDefinitionDetailAsync(workflowName, version, ct) == null) return NotFound();
 
-        public ActionsController(
-            IAdminCommandService commandService,
-            IOptions<WorkflowsAdminUIOptions> options)
+        try
         {
-            _commandService = commandService ?? throw new ArgumentNullException(nameof(commandService));
-            _options = options?.Value ?? throw new ArgumentNullException(nameof(options));
+            var id = await commands.StartInstanceAsync(workflowName, version, ParseInput(inputJson), ct);
+            TempData["Success"] = $"Workflow instance {id} is available.";
+            return Detail(id);
         }
-
-        private bool ActionsEnabled => _options.EnableWriteActions && _commandService.CanExecuteActions;
-
-        private bool RetryCompensationEnabled => _options.EnableWriteActions && _commandService.CanRetryCompensation;
-
-        [HttpPost("Start")]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Start(string workflowName, int version, string? inputJson)
+        catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            if (!ActionsEnabled) return Forbid();
-
-            object? input = null;
-            if (!string.IsNullOrWhiteSpace(inputJson))
-            {
-                try
-                {
-                    input = JsonConvert.DeserializeObject(inputJson);
-                }
-                catch
-                {
-                    TempData["Error"] = "Invalid JSON input payload.";
-                    return RedirectToAction("Index", "Instances");
-                }
-            }
-
-            var instanceId = await _commandService.StartInstanceAsync(workflowName, version, input);
-            TempData["Success"] = $"Started workflow instance {instanceId}.";
-            return RedirectToAction("Detail", "Instances", new { id = instanceId });
+            HandleError(ex);
+            return RedirectToAction("Detail", "Definitions", new { name = workflowName, version });
         }
+    }
 
-        [HttpPost("Cancel/{instanceId:guid}")]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Cancel(Guid instanceId, string token, string? reason)
+    [HttpPost("Cancel/{instanceId:guid}")]
+    public async Task<IActionResult> Cancel(Guid instanceId, string token, string? reason, CancellationToken ct)
+    {
+        if (!Enabled) return StatusCode(403);
+        var run = await queries.GetInstanceDetailAsync(instanceId, true, ct);
+        if (run == null) return NotFound();
+        if (!run.CanExecuteActions || !run.ActiveCancelTokens.Contains(token)) return Conflict();
+
+        try
         {
-            if (!ActionsEnabled) return Forbid();
-
-            await _commandService.CancelInstanceAsync(instanceId, token, reason);
-            TempData["Success"] = "Cancellation token triggered.";
-            return RedirectToAction("Detail", "Instances", new { id = instanceId });
+            await commands.CancelInstanceAsync(instanceId, token, reason, ct);
+            TempData["Success"] = "Cancellation requested.";
         }
-
-        [HttpPost("Signal/{instanceId:guid}")]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Signal(Guid instanceId, string signalIdentifier, string? payloadJson)
+        catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            if (!ActionsEnabled) return Forbid();
+            HandleError(ex);
+        }
+        return Detail(instanceId);
+    }
 
-            object? payload = null;
-            if (!string.IsNullOrWhiteSpace(payloadJson))
-            {
-                try
-                {
-                    payload = JsonConvert.DeserializeObject(payloadJson);
-                }
-                catch
-                {
-                    TempData["Error"] = "Invalid JSON signal payload.";
-                    return RedirectToAction("Detail", "Instances", new { id = instanceId });
-                }
-            }
+    [HttpPost("Signal/{instanceId:guid}")]
+    public async Task<IActionResult> Signal(Guid instanceId, string signalIdentifier, string? payloadJson, CancellationToken ct)
+    {
+        if (!Enabled || !commands.CanDispatchSignal) return StatusCode(403);
+        var run = await queries.GetInstanceDetailAsync(instanceId, true, ct);
+        if (run == null) return NotFound();
+        if (!run.CanExecuteActions || !run.ActiveSignalWaits.Any(s => s.SignalIdentifier == signalIdentifier))
+            return Conflict();
 
-            await _commandService.DispatchSignalAsync(instanceId, signalIdentifier, payload);
+        try
+        {
+            await commands.DispatchSignalAsync(instanceId, signalIdentifier, ParseInput(payloadJson), ct);
             TempData["Success"] = $"Signal '{signalIdentifier}' dispatched.";
-            return RedirectToAction("Detail", "Instances", new { id = instanceId });
         }
-
-        [HttpPost("Compensate/{instanceId:guid}")]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Compensate(Guid instanceId, string token)
+        catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            if (!ActionsEnabled) return Forbid();
-
-            await _commandService.ForceCompensateAsync(instanceId, token);
-            TempData["Success"] = "Compensation triggered.";
-            return RedirectToAction("Detail", "Instances", new { id = instanceId });
+            HandleError(ex);
         }
+        return Detail(instanceId);
+    }
 
-        [HttpPost("RetryCompensation/{instanceId:guid}")]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> RetryCompensation(Guid instanceId)
+    [HttpPost("Terminate/{instanceId:guid}")]
+    public Task<IActionResult> Terminate(Guid instanceId, CancellationToken ct) => StopAsync(instanceId, null, ct);
+
+    [HttpPost("Compensate/{instanceId:guid}")]
+    public Task<IActionResult> Compensate(Guid instanceId, string token, CancellationToken ct) =>
+        string.IsNullOrWhiteSpace(token) ? Task.FromResult<IActionResult>(BadRequest()) : StopAsync(instanceId, token, ct);
+
+    private async Task<IActionResult> StopAsync(Guid instanceId, string? token, CancellationToken ct)
+    {
+        if (!Enabled || !commands.CanStop) return StatusCode(403);
+        try
         {
-            if (!RetryCompensationEnabled) return Forbid();
-
-            var queued = await _commandService.RetryCompensationAsync(instanceId);
-
-            if (queued)
-            {
-                TempData["Success"] = "Compensation retry queued.";
-            }
+            if (token == null)
+                await commands.TerminateInstanceAsync(instanceId, ct);
             else
-            {
-                TempData["Error"] = "Instance is not stuck in a failed compensation; nothing to retry.";
-            }
-
-            return RedirectToAction("Detail", "Instances", new { id = instanceId });
+                await commands.ForceCompensateAsync(instanceId, token, ct);
+            TempData["Success"] = token == null ? "Instance terminated." : "Rollback requested.";
         }
-
-        [HttpPost("Terminate/{instanceId:guid}")]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Terminate(Guid instanceId)
+        catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            if (!ActionsEnabled) return Forbid();
-
-            await _commandService.TerminateInstanceAsync(instanceId);
-            TempData["Success"] = "Instance terminated.";
-            return RedirectToAction("Detail", "Instances", new { id = instanceId });
+            HandleError(ex);
         }
+        return Detail(instanceId);
+    }
+
+    [HttpPost("RetryCompensation/{instanceId:guid}")]
+    public async Task<IActionResult> RetryCompensation(Guid instanceId, CancellationToken ct)
+    {
+        if (!options.Value.EnableWriteActions || !commands.CanRetryCompensation) return StatusCode(403);
+        try
+        {
+            if (await commands.RetryCompensationAsync(instanceId, ct))
+                TempData["Success"] = "Compensation retry queued.";
+            else
+                TempData["Error"] = "No failed compensation to retry.";
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            HandleError(ex);
+        }
+        return Detail(instanceId);
+    }
+
+    private IActionResult Detail(Guid id) => RedirectToAction("Detail", "Instances", new { id });
+
+    private static JObject ParseInput(string? json) =>
+        string.IsNullOrWhiteSpace(json) ? new JObject() : JObject.Parse(json);
+
+    private void HandleError(Exception ex)
+    {
+        logger.LogWarning(ex, "Workflow admin action {Action} failed", RouteData.Values["action"]);
+        TempData["Error"] = ex is Newtonsoft.Json.JsonException
+            ? "Enter a valid JSON object."
+            : "Action failed. Check the current workflow state, input and server logs.";
     }
 }

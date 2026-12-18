@@ -43,17 +43,22 @@ namespace Workflows.Admin.UI.Services
             var pageSize = Math.Min(filter.PageSize > 0 ? filter.PageSize : defaultPageSize, maxPageSize);
             var page = Math.Max(filter.Page, 1);
 
-            var query = _dbContext.WorkflowInstances.AsNoTracking();
+            var query = _dbContext.Runs();
 
-            if (!string.IsNullOrWhiteSpace(filter.InstanceId) && Guid.TryParse(filter.InstanceId, out var instanceId))
+            if (!string.IsNullOrWhiteSpace(filter.InstanceId))
             {
-                query = query.Where(i => i.Id == instanceId);
+                query = Guid.TryParse(filter.InstanceId, out var instanceId)
+                    ? query.Where(i => i.Id == instanceId)
+                    : query.Where(i => false);
             }
 
             if (!string.IsNullOrWhiteSpace(filter.WorkflowType))
             {
                 query = query.Where(i => i.WorkflowType == filter.WorkflowType);
             }
+
+            if (filter.Version.HasValue)
+                query = query.Where(i => i.WorkflowVersion == filter.Version.Value);
 
             if (filter.Status.HasValue)
             {
@@ -63,12 +68,14 @@ namespace Workflows.Admin.UI.Services
 
             if (filter.CreatedAfter.HasValue)
             {
-                query = query.Where(i => i.Created >= filter.CreatedAfter.Value);
+                var start = DateTime.SpecifyKind(filter.CreatedAfter.Value.Date, DateTimeKind.Utc);
+                query = query.Where(i => i.Created >= start);
             }
 
-            if (filter.CreatedBefore.HasValue)
+            if (filter.CreatedBefore.HasValue && filter.CreatedBefore.Value.Date < DateTime.MaxValue.Date)
             {
-                query = query.Where(i => i.Created <= filter.CreatedBefore.Value);
+                var end = DateTime.SpecifyKind(filter.CreatedBefore.Value.Date.AddDays(1), DateTimeKind.Utc);
+                query = query.Where(i => i.Created < end);
             }
 
             if (filter.StuckRollbacks == true)
@@ -87,8 +94,12 @@ namespace Workflows.Admin.UI.Services
 
             var totalCount = await query.CountAsync(ct);
 
+            page = Math.Min(page, Math.Max(0, totalCount - 1) / pageSize + 1);
+            filter.PageSize = pageSize;
+            filter.Page = page;
             var items = await query
                 .OrderByDescending(i => i.Created)
+                .ThenBy(i => i.Id)
                 .Skip((page - 1) * pageSize)
                 .Take(pageSize)
                 .Select(i => new InstanceSummaryViewModel
@@ -123,12 +134,12 @@ namespace Workflows.Admin.UI.Services
 
         public async Task<InstanceDetailViewModel?> GetInstanceDetailAsync(Guid instanceId, bool canExecuteActions, CancellationToken ct = default)
         {
-            var instance = await _dbContext.WorkflowInstances
-                .AsNoTracking()
+            var instance = await _dbContext.WorkflowInstances.AsNoTracking()
                 .FirstOrDefaultAsync(i => i.Id == instanceId, ct);
 
             if (instance == null) return null;
 
+            await WorkflowStore.HydrateExternalChildWaitsAsync(_dbContext, instanceId, instance.Waits, ct);
             var stateObject = instance.StateObject;
             var variablesJson = stateObject?.Instance != null
                 ? JsonConvert.SerializeObject(stateObject.Instance, Formatting.Indented)
@@ -139,7 +150,12 @@ namespace Workflows.Admin.UI.Services
                 : "{}";
 
             var waitTree = BuildWaitTree(instance.Waits);
-            var activeSignalWaits = CollectActiveSignalWaits(instance.Waits);
+            var active = Flatten(waitTree).Where(w => w.Status == nameof(WaitStatus.Waiting)).ToList();
+            var activeSignalWaits = active.Where(w => !string.IsNullOrEmpty(w.SignalIdentifier))
+                .Select(w => new SignalWaitOption
+                {
+                    WaitId = w.Id, SignalIdentifier = w.SignalIdentifier!, ExactMatchFilter = w.ExactMatchFilter
+                }).ToList();
             var subWorkflowDepth = CalculateSubWorkflowDepth(instance.Waits);
 
             return new InstanceDetailViewModel
@@ -160,7 +176,13 @@ namespace Workflows.Admin.UI.Services
                 LocalsJson = localsJson,
                 WaitTree = waitTree,
                 CancellationHistory = instance.CancellationHistory ?? new List<Workflows.Abstraction.DTOs.CancellationHistoryEntry>(),
-                CanExecuteActions = canExecuteActions,
+                CanExecuteActions = canExecuteActions && instance.Status == (int)WorkflowInstanceStatus.Running
+                    && !active.Any(w => w.IsFirstWait),
+                IsTemplate = active.Any(w => w.IsFirstWait),
+                CanStop = active.All(w => w.CommandWaitId == null) && !(instance.LockExpiresAt > DateTime.UtcNow),
+                CompensationTokens = active.Where(w => !string.IsNullOrEmpty(w.CompensationToken))
+                    .Select(w => w.CompensationToken!).Distinct().ToList(),
+                ActiveCancelTokens = active.SelectMany(w => w.CancelTokens).Distinct().ToList(),
                 ActiveSignalWaits = activeSignalWaits,
                 SubWorkflowDepth = subWorkflowDepth,
                 MaxSubWorkflowDepth = _runnerOptions.MaxSubWorkflowDepth
@@ -175,8 +197,7 @@ namespace Workflows.Admin.UI.Services
                 .ThenBy(d => d.Version)
                 .ToListAsync(ct);
 
-            var instanceCounts = await _dbContext.WorkflowInstances
-                .AsNoTracking()
+            var instanceCounts = await _dbContext.Runs()
                 .GroupBy(i => new { i.WorkflowType, i.WorkflowVersion })
                 .Select(g => new { g.Key.WorkflowType, g.Key.WorkflowVersion, Count = g.Count() })
                 .ToListAsync(ct);
@@ -212,8 +233,7 @@ namespace Workflows.Admin.UI.Services
 
             if (definition == null) return null;
 
-            var instanceCount = await _dbContext.WorkflowInstances
-                .AsNoTracking()
+            var instanceCount = await _dbContext.Runs()
                 .CountAsync(i => i.WorkflowType == workflowName && i.WorkflowVersion == version, ct);
 
             var topology = await _topologyExtractor.ExtractTopologyAsync(workflowName, version, ct);
@@ -232,22 +252,6 @@ namespace Workflows.Admin.UI.Services
 
         public Task<TraceViewModel?> GetExecutionTraceAsync(Guid instanceId, CancellationToken ct = default)
             => _traceAggregator.GetExecutionTraceAsync(instanceId, ct);
-
-        private static int CountActiveWaits(List<WaitInfrastructureDto>? waits)
-        {
-            if (waits == null) return 0;
-            var count = 0;
-            foreach (var wait in waits)
-            {
-                if (wait.Status == WaitStatus.Waiting) count++;
-                count += CountActiveWaits(wait.ChildWaits);
-                if (wait is ExternalGroupWaitDto externalGroup)
-                {
-                    count += CountActiveWaits(externalGroup.ExternalChildWaits);
-                }
-            }
-            return count;
-        }
 
         /// <summary>
         /// Computes the deepest sub-workflow nesting recorded in the persisted wait tree.
@@ -316,6 +320,9 @@ namespace Workflows.Admin.UI.Services
                     break;
                 case CompensationWaitDto compensationWait:
                     node.CompensationToken = compensationWait.Token;
+                    node.Attempts = compensationWait.Attempts;
+                    node.LastError = compensationWait.LastError;
+                    node.NextAttemptUtc = compensationWait.NextAttemptUtc;
                     break;
                 case ExternalGroupWaitDto externalGroup:
                     node.ChildWaits.AddRange(BuildWaitTree(externalGroup.ExternalChildWaits));
@@ -325,32 +332,13 @@ namespace Workflows.Admin.UI.Services
             return node;
         }
 
-        private static List<SignalWaitOption> CollectActiveSignalWaits(List<WaitInfrastructureDto>? waits)
+        private static IEnumerable<WaitTreeNodeViewModel> Flatten(IEnumerable<WaitTreeNodeViewModel> waits)
         {
-            var result = new List<SignalWaitOption>();
-            if (waits == null) return result;
-
             foreach (var wait in waits)
             {
-                if (wait is SignalWaitDto signalWait && wait.Status == WaitStatus.Waiting)
-                {
-                    result.Add(new SignalWaitOption
-                    {
-                        WaitId = wait.Id,
-                        SignalIdentifier = signalWait.SignalIdentifier,
-                        ExactMatchFilter = signalWait.ExactMatchPart
-                    });
-                }
-
-                result.AddRange(CollectActiveSignalWaits(wait.ChildWaits));
-
-                if (wait is ExternalGroupWaitDto externalGroup)
-                {
-                    result.AddRange(CollectActiveSignalWaits(externalGroup.ExternalChildWaits));
-                }
+                yield return wait;
+                foreach (var child in Flatten(wait.ChildWaits)) yield return child;
             }
-
-            return result;
         }
     }
 }

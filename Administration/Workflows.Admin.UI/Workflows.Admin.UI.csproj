@@ -13,13 +13,12 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\Core\Workflows.Abstraction\Workflows.Abstraction.csproj" />
+    <ProjectReference Include="..\..\Core\Workflows.Primitives\Workflows.Primitives.csproj" />
     <ProjectReference Include="..\..\DataStore\Workflows.Storage.EntityFrameworkCore\Workflows.Storage.EntityFrameworkCore.csproj" />
-    <ProjectReference Include="..\..\DataStore\Workflows.Storage.Sqlite\Workflows.Storage.Sqlite.csproj" />
-    <ProjectReference Include="..\..\DataStore\Workflows.Storage.SqlServer\Workflows.Storage.SqlServer.csproj" />
-    <ProjectReference Include="..\..\DataStore\Workflows.Storage.Postgres\Workflows.Storage.Postgres.csproj" />
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="9.0.0" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="9.0.0" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="9.0.0" />

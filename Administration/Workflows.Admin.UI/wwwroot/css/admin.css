@@ -76,6 +76,20 @@ code {
     font-size: 0.875em;
 }
 
+main { overflow-wrap: anywhere; }
+.card { border-color: #dfe5ec; box-shadow: 0 2px 4px #20334a07; }
+.card-header { background: white; font-weight: 600; padding: .9rem 1rem; }
+.metric { color: #24374c; flex-direction: row; align-items: center; justify-content: space-between; gap: .5rem; }
+.metric:hover, .metric:focus { border-color: #316de0; color: #174498; }
+.metric.issue { color: #aa2634; background: #fff5f5; }
+.sidebar .nav-link.active { background: #285ac0; }
+@media (max-width: 767px) {
+    .sidebar { min-height: auto; }
+    .sidebar .nav { flex-direction: row !important; }
+    .sidebar .nav-link { padding: .65rem .45rem; }
+    .pagination { flex-wrap: wrap; }
+}
+
 /* Pagination compact */
 .pagination {
     margin-bottom: 0;

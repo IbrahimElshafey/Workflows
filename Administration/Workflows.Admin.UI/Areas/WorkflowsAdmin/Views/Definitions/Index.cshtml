@@ -23,7 +23,7 @@
                     </button>
                 </h2>
                 <div id="@collapseId" class="accordion-collapse collapse @(index == 0 ? "show" : "")" data-bs-parent="#definitionsAccordion">
-                    <div class="accordion-body p-0">
+                    <div class="accordion-body table-responsive p-0">
                         <table class="table table-hover mb-0">
                             <thead class="table-light">
                                 <tr>
@@ -43,7 +43,7 @@
                                         <td>@version.RegisteredAt.ToString("g")</td>
                                         <td>@version.InstanceCount</td>
                                         <td>
-                                            <a href="/admin/Definitions/Detail/@Uri.EscapeDataString(version.WorkflowName)/@version.Version" class="btn btn-sm btn-outline-primary">View Topology</a>
+                                            <a asp-controller="Definitions" asp-action="Detail" asp-route-name="@version.WorkflowName" asp-route-version="@version.Version" class="btn btn-sm btn-outline-primary">View definition</a>
                                         </td>
                                     </tr>
                                 }

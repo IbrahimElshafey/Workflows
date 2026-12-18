@@ -6,8 +6,8 @@
 <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pb-2 mb-3 border-bottom">
     <h1 class="h2">Instance Details</h1>
     <div>
-        <a href="/admin/Trace/Index/@Model.Id" class="btn btn-outline-info btn-sm">View Trace</a>
-        <a href="/admin/Instances" class="btn btn-outline-secondary btn-sm">Back to List</a>
+        <a asp-controller="Trace" asp-action="Index" asp-route-instanceId="@Model.Id" class="btn btn-outline-info btn-sm">View Trace</a>
+        <a asp-controller="Instances" asp-action="Index" class="btn btn-outline-secondary btn-sm">Back to List</a>
     </div>
 </div>
 
@@ -17,7 +17,9 @@
             <div class="card-header">Metadata</div>
             <ul class="list-group list-group-flush">
                 <li class="list-group-item"><strong>ID:</strong> <code>@Model.Id</code></li>
-                <li class="list-group-item"><strong>Workflow:</strong> @Model.WorkflowType v@(Model.WorkflowVersion)</li>
+                <li class="list-group-item"><strong>Workflow:</strong>
+                    <a asp-controller="Definitions" asp-action="Detail" asp-route-name="@Model.WorkflowType"
+                       asp-route-version="@Model.WorkflowVersion">@Model.WorkflowType v@(Model.WorkflowVersion)</a></li>
                 <li class="list-group-item"><strong>Status:</strong> <span class="badge bg-primary">@Model.Status</span></li>
                 <li class="list-group-item"><strong>Created:</strong> @Model.Created.ToString("g")</li>
                 <li class="list-group-item"><strong>Modified:</strong> @(Model.Modified?.ToString("g") ?? "-")</li>
@@ -61,16 +63,19 @@
                         <strong>Stuck rollback.</strong> Compensation exhausted its retries. Retrying resets the
                         compensation attempts and requeues rollback; a second failure produces one more DLQ entry.
                     </div>
-                    <form method="post" action="/admin/Actions/RetryCompensation/@Model.Id" class="mb-3">
-                        @Html.AntiForgeryToken()
+                    <form method="post" asp-controller="Actions" asp-action="RetryCompensation" asp-route-instanceId="@Model.Id" class="mb-3">
                         <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Retry compensation for this instance?');">Retry Compensation</button>
                     </form>
                 }
 
-                @if (Model.CanExecuteActions)
+                @if (Model.IsTemplate)
                 {
-                    <form method="post" action="/admin/Actions/Signal/@Model.Id" class="mb-3">
-                        @Html.AntiForgeryToken()
+                    <p>Registration template. <a asp-controller="Definitions" asp-action="Detail"
+                        asp-route-name="@Model.WorkflowType" asp-route-version="@Model.WorkflowVersion">Open definition</a></p>
+                }
+                @if (Model.CanDispatchSignal && Model.ActiveSignalWaits.Any())
+                {
+                    <form method="post" asp-controller="Actions" asp-action="Signal" asp-route-instanceId="@Model.Id" class="mb-3">
                         <label class="form-label">Dispatch Signal</label>
                         <div class="input-group mb-2">
                             <select name="signalIdentifier" class="form-select" required>
@@ -85,24 +90,47 @@
                         <button type="submit" class="btn btn-warning btn-sm">Dispatch Signal</button>
                     </form>
 
-                    <form method="post" action="/admin/Actions/Cancel/@Model.Id" class="mb-3">
-                        @Html.AntiForgeryToken()
+                }
+                @if (Model.CanExecuteActions && Model.ActiveCancelTokens.Any())
+                {
+                    <form method="post" asp-controller="Actions" asp-action="Cancel" asp-route-instanceId="@Model.Id" class="mb-3">
                         <label class="form-label">Cancel Token</label>
                         <div class="input-group">
-                            <input type="text" name="token" class="form-control" placeholder="Token name" required />
+                            <select name="token" class="form-select" required>
+                                @foreach (var token in Model.ActiveCancelTokens)
+                                {
+                                    <option>@token</option>
+                                }
+                            </select>
                             <input type="text" name="reason" class="form-control" placeholder="Reason" />
                             <button type="submit" class="btn btn-danger btn-sm">Cancel</button>
                         </div>
                     </form>
 
-                    <form method="post" action="/admin/Actions/Terminate/@Model.Id" class="d-inline">
-                        @Html.AntiForgeryToken()
-                        <button type="submit" class="btn btn-dark btn-sm" onclick="return confirm('Are you sure you want to terminate this instance?');">Terminate</button>
+                }
+                @if (Model.CanStop)
+                {
+                    @if (Model.CompensationTokens.Any())
+                    {
+                        <form method="post" asp-controller="Actions" asp-action="Compensate" asp-route-instanceId="@Model.Id"
+                              class="mb-3" onsubmit="return confirm('Stop this run and roll back only the selected token? All other waits will be canceled.')">
+                            <label class="form-label" for="rollback">Rollback token</label>
+                            <select id="rollback" name="token" required class="form-select mb-2">
+                                @foreach (var token in Model.CompensationTokens) { <option>@token</option> }
+                            </select>
+                            <button class="btn btn-outline-danger btn-sm">Stop and compensate</button>
+                        </form>
+                    }
+                    <form method="post" asp-controller="Actions" asp-action="Terminate" asp-route-instanceId="@Model.Id"
+                          onsubmit="return confirm('Terminate this run and cancel all waits without rollback?')">
+                        <button class="btn btn-danger btn-sm">Terminate without rollback</button>
                     </form>
                 }
-                else if (!Model.CanRetryCompensation)
+                @if (!Model.CanStop && !Model.IsTemplate && !(Model.CanRetryCompensation && Model.Status == WorkflowInstanceStatus.CompensationFailed)
+                    && !(Model.CanExecuteActions && Model.ActiveCancelTokens.Any())
+                    && !(Model.CanDispatchSignal && Model.ActiveSignalWaits.Any()))
                 {
-                    <div class="alert alert-info">Write actions are disabled. Register <code>IOrchestrator</code> in DI to enable actions.</div>
+                    <p class="text-muted">No actions available for this run.</p>
                 }
             </div>
         </div>

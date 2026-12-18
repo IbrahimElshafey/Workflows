@@ -7,55 +7,30 @@
     <h1 class="h2">Dashboard</h1>
 </div>
 
+@{
+    var statuses = new[]
+    {
+        ("Total runs", "", Model.TotalInstances),
+        ("Running", "Running", Model.RunningInstances),
+        ("In progress", "InProgress", Model.SuspendedInstances),
+        ("Completed", "Completed", Model.CompletedInstances),
+        ("In error", "InError", Model.FaultedInstances),
+        ("Canceled", "Canceled", Model.CanceledInstances),
+        ("New", "New", Model.NewInstances),
+        ("Failed rollbacks", "CompensationFailed", Model.FailedRollbacks),
+        ("Failed migrations", "MigrationFailed", Model.FailedMigrations)
+    };
+}
 <div class="row g-3 mb-4">
-    <div class="col-md-2">
-        <div class="card text-white bg-primary h-100">
-            <div class="card-body">
-                <h5 class="card-title">Total</h5>
-                <p class="card-text display-6">@Model.TotalInstances</p>
-            </div>
+    @foreach (var (label, status, count) in statuses)
+    {
+        <div class="col-6 col-lg-4">
+            <a class="card card-body h-100 text-decoration-none metric @(count > 0 && status is "InError" or "CompensationFailed" or "MigrationFailed" ? "issue" : "")"
+               asp-controller="Instances" asp-action="Index" asp-route-status="@status">
+                <span>@label</span><strong class="fs-3">@count</strong>
+            </a>
         </div>
-    </div>
-    <div class="col-md-2">
-        <div class="card text-white bg-success h-100">
-            <div class="card-body">
-                <h5 class="card-title">Running</h5>
-                <p class="card-text display-6">@Model.RunningInstances</p>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-2">
-        <div class="card text-dark bg-warning h-100">
-            <div class="card-body">
-                <h5 class="card-title">Suspended</h5>
-                <p class="card-text display-6">@Model.SuspendedInstances</p>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-2">
-        <div class="card text-white bg-info h-100">
-            <div class="card-body">
-                <h5 class="card-title">Completed</h5>
-                <p class="card-text display-6">@Model.CompletedInstances</p>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-2">
-        <div class="card text-white bg-danger h-100">
-            <div class="card-body">
-                <h5 class="card-title">Faulted</h5>
-                <p class="card-text display-6">@Model.FaultedInstances</p>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-2">
-        <div class="card text-white bg-secondary h-100">
-            <div class="card-body">
-                <h5 class="card-title">Canceled</h5>
-                <p class="card-text display-6">@Model.CanceledInstances</p>
-            </div>
-        </div>
-    </div>
+    }
 </div>
 
 <div class="row g-3 mb-4">
@@ -118,7 +93,7 @@
             <div class="card-header">Key Metrics</div>
             <ul class="list-group list-group-flush">
                 <li class="list-group-item d-flex justify-content-between align-items-center">
-                    Failure Rate
+                    Runs currently in error
                     <span class="badge bg-danger rounded-pill">@Model.FailureRate%</span>
                 </li>
                 <li class="list-group-item d-flex justify-content-between align-items-center">
@@ -149,7 +124,7 @@
                             <p class="mb-1">@alert.Message</p>
                             @if (!string.IsNullOrEmpty(alert.InstanceId))
                             {
-                                <a href="/admin/Instances/Detail/@alert.InstanceId" class="small">View instance</a>
+                                <a asp-controller="Instances" asp-action="Detail" asp-route-id="@alert.InstanceId" class="small">View instance</a>
                             }
                         </div>
                     }
@@ -164,6 +139,7 @@
 </div>
 
 @section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
     <script>
         const dailyData = @Html.Raw(Json.Serialize(Model.DailyInstanceCounts));
         const typeData = @Html.Raw(Json.Serialize(Model.InstancesByWorkflowType));
@@ -171,7 +147,7 @@
         new Chart(document.getElementById('dailyActivityChart'), {
             type: 'line',
             data: {
-                labels: dailyData.map(d => new Date(d.date).toLocaleDateString()),
+                labels: dailyData.map(d => d.date.slice(0, 10)),
                 datasets: [
                     { label: 'Started', data: dailyData.map(d => d.started), borderColor: 'rgb(54, 162, 235)', tension: 0.3 },
                     { label: 'Completed', data: dailyData.map(d => d.completed), borderColor: 'rgb(75, 192, 192)', tension: 0.3 },
@@ -181,7 +157,7 @@
             options: {
                 responsive: true,
                 interaction: { mode: 'index', intersect: false },
-                scales: { y: { beginAtZero: true } }
+                scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
             }
         });
 

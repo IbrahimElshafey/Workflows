@@ -6,7 +6,7 @@
 <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pb-2 mb-3 border-bottom">
     <h1 class="h2">Execution Trace</h1>
     <div>
-        <a href="/admin/Instances/Detail/@Model.InstanceId" class="btn btn-outline-secondary btn-sm">Back to Instance</a>
+        <a asp-controller="Instances" asp-action="Detail" asp-route-id="@Model.InstanceId" class="btn btn-outline-secondary btn-sm">Back to Instance</a>
     </div>
 </div>
 

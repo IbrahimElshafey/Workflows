@@ -1,34 +1,48 @@
+using Newtonsoft.Json.Schema.Generation;
 using Workflows.Admin.UI.Extensions;
+using Workflows.Authoring.Registration;
 using Workflows.Hosting.InProcess;
+using Workflows.Runner;
+using Workflows.Shared;
+using Workflows.Storage.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
-
+builder.WebHost.UseStaticWebAssets();
 var connectionString = builder.Configuration.GetConnectionString("Workflows")
     ?? "Data Source=workflows-admin-sample.db";
 
-// Register the workflow engine (orchestrator + in-process hosting)
+builder.Services.AddWorkflowsShared();
+builder.Services.AddWorkflowsRunner();
+builder.Services.AddSingleton<JSchemaGenerator>();
 builder.Services.AddWorkflowsInProcessHost(connectionString);
-
-// Register the admin UI module (read-only by default; write actions enabled because IOrchestrator is present)
-builder.Services.AddWorkflowsAdminUI(connectionString, options =>
-{
-    options.RoutePrefix = "admin";
-    options.Provider = Workflows.Admin.UI.AdminDbProvider.Sqlite;
-});
+builder.Services.AddWorkflowsAdminUI(options =>
+    builder.Configuration.GetSection("Admin").Bind(options));
+builder.Services.AddHostedService<SampleRegistration>();
 
 var app = builder.Build();
-
-if (!app.Environment.IsDevelopment())
+await using (var scope = app.Services.CreateAsyncScope())
 {
-    app.UseExceptionHandler("/Error");
-    app.UseHsts();
+    var services = scope.ServiceProvider;
+    await services.GetRequiredService<WorkflowsDbContext>().Database.EnsureCreatedAsync();
+    services.GetRequiredService<IWorkflowBuilder>()
+        .RegisterWorkflow<ReviewWorkflow>()
+        .RegisterSignal<Decision>("Decision");
 }
 
-app.UseHttpsRedirection();
 app.UseRouting();
-
 app.UseWorkflowsAdminUI();
-
-app.MapGet("/", () => Results.Redirect("/admin/Dashboard"));
-
+app.MapGet("/", () => Results.LocalRedirect("~/" + (builder.Configuration["Admin:RoutePrefix"] ?? "admin").Trim('/')));
 app.Run();
+
+internal sealed class SampleRegistration(IServiceScopeFactory scopes) : IHostedService
+{
+    public async Task StartAsync(CancellationToken cancellationToken)
+    {
+        await using var scope = scopes.CreateAsyncScope();
+        var result = await scope.ServiceProvider.SyncWorkflowDefinitionsAsync();
+        if (!result.Success)
+            throw new InvalidOperationException(string.Join(", ", result.Errors.Select(e => e.Message)));
+    }
+
+    public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+}

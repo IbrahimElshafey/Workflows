@@ -11,7 +11,16 @@
     <div class="card-header">Filter</div>
     <div class="card-body">
         <form method="get" asp-action="Index" asp-controller="Instances">
+            <div asp-validation-summary="All" class="text-danger"></div>
             <div class="row g-3">
+                <div class="col-md-2">
+                    <label asp-for="Filter.Version" class="form-label"></label>
+                    <input asp-for="Filter.Version" class="form-control" />
+                </div>
+                <div class="col-md-2">
+                    <label asp-for="Filter.PageSize" class="form-label">Rows per page</label>
+                    <input asp-for="Filter.PageSize" class="form-control" min="1" />
+                </div>
                 <div class="col-md-3">
                     <label asp-for="Filter.InstanceId" class="form-label">Instance ID</label>
                     <input asp-for="Filter.InstanceId" class="form-control" placeholder="Guid" />
@@ -27,11 +36,11 @@
                     </select>
                 </div>
                 <div class="col-md-2">
-                    <label asp-for="Filter.CreatedAfter" class="form-label">Created After</label>
+                    <label asp-for="Filter.CreatedAfter" class="form-label">From (UTC)</label>
                     <input asp-for="Filter.CreatedAfter" type="date" class="form-control" />
                 </div>
                 <div class="col-md-2">
-                    <label asp-for="Filter.CreatedBefore" class="form-label">Created Before</label>
+                    <label asp-for="Filter.CreatedBefore" class="form-label">Through (UTC)</label>
                     <input asp-for="Filter.CreatedBefore" type="date" class="form-control" />
                 </div>
                 <div class="col-md-2">
@@ -53,7 +62,7 @@
             <div class="row mt-3">
                 <div class="col">
                     <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i> Search</button>
-                    <a href="/admin/Instances" class="btn btn-outline-secondary">Reset</a>
+                    <a asp-controller="Instances" asp-action="Index" class="btn btn-outline-secondary">Reset</a>
                 </div>
             </div>
         </form>
@@ -92,7 +101,7 @@
                             WorkflowInstanceStatus.InProgress => "bg-warning text-dark",
                             WorkflowInstanceStatus.Completed => "bg-info",
                             WorkflowInstanceStatus.InError => "bg-danger",
-                            WorkflowInstanceStatus.CompensationFailed => "bg-danger",
+                            WorkflowInstanceStatus.CompensationFailed or WorkflowInstanceStatus.MigrationFailed => "bg-danger",
                             WorkflowInstanceStatus.Canceled => "bg-secondary",
                             _ => "bg-light text-dark"
                         };
@@ -129,7 +138,7 @@
                                 }
                             </td>
                             <td>
-                                <a href="/admin/Instances/Detail/@item.Id" class="btn btn-sm btn-outline-primary">Details</a>
+                                <a asp-controller="Instances" asp-action="Detail" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Details</a>
                             </td>
                         </tr>
                     }
@@ -151,7 +160,7 @@
                     @if (Model.PagedResult.HasPreviousPage)
                     {
                         <li class="page-item">
-                            <a class="page-link" href="/admin/Instances?@BuildQueryString(Model.Filter, Model.PagedResult.Page - 1)">Previous</a>
+                            <a class="page-link" href="?@BuildQueryString(Model.Filter, Model.PagedResult.Page - 1)">Previous</a>
                         </li>
                     }
                     else
@@ -159,7 +168,7 @@
                         <li class="page-item disabled"><span class="page-link">Previous</span></li>
                     }
 
-                    @for (int i = 1; i <= Model.PagedResult.TotalPages; i++)
+                    @for (int i = Math.Max(1, Model.PagedResult.Page - 3); i <= Math.Min(Model.PagedResult.TotalPages, Model.PagedResult.Page + 3); i++)
                     {
                         if (i == Model.PagedResult.Page)
                         {
@@ -167,14 +176,14 @@
                         }
                         else
                         {
-                            <li class="page-item"><a class="page-link" href="/admin/Instances?@BuildQueryString(Model.Filter, i)">@i</a></li>
+                            <li class="page-item"><a class="page-link" href="?@BuildQueryString(Model.Filter, i)">@i</a></li>
                         }
                     }
 
                     @if (Model.PagedResult.HasNextPage)
                     {
                         <li class="page-item">
-                            <a class="page-link" href="/admin/Instances?@BuildQueryString(Model.Filter, Model.PagedResult.Page + 1)">Next</a>
+                            <a class="page-link" href="?@BuildQueryString(Model.Filter, Model.PagedResult.Page + 1)">Next</a>
                         </li>
                     }
                     else
@@ -195,6 +204,7 @@
         qs.Add($"Filter.PageSize={filter.PageSize}");
         if (!string.IsNullOrWhiteSpace(filter.InstanceId)) qs.Add($"Filter.InstanceId={Uri.EscapeDataString(filter.InstanceId)}");
         if (!string.IsNullOrWhiteSpace(filter.WorkflowType)) qs.Add($"Filter.WorkflowType={Uri.EscapeDataString(filter.WorkflowType)}");
+        if (filter.Version.HasValue) qs.Add($"Filter.Version={filter.Version}");
         if (filter.Status.HasValue) qs.Add($"Filter.Status={filter.Status.Value}");
         if (filter.CreatedAfter.HasValue) qs.Add($"Filter.CreatedAfter={filter.CreatedAfter.Value:yyyy-MM-dd}");
         if (filter.CreatedBefore.HasValue) qs.Add($"Filter.CreatedBefore={filter.CreatedBefore.Value:yyyy-MM-dd}");

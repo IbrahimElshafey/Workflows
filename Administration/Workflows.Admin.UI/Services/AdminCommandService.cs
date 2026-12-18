@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Options;
 using Workflows.Abstraction.DTOs;
 using Workflows.Abstraction.Orchestrator;
 using Workflows.Abstraction.Persistence;
@@ -9,11 +10,15 @@ namespace Workflows.Admin.UI.Services
         private readonly IOrchestrator? _orchestrator;
         private readonly IWorkflowStore? _store;
 
-        public AdminCommandService(IOrchestrator? orchestrator = null, IWorkflowStore? store = null)
+        public AdminCommandService(IOrchestrator? orchestrator = null, IWorkflowStore? store = null,
+            IOptions<WorkflowsAdminUIOptions>? options = null)
         {
+            if (options?.Value.EnableWriteActions == false) return;
             _orchestrator = orchestrator;
             _store = store;
         }
+
+        public bool CanDispatchSignal => _orchestrator is IInstanceSignalDispatcher;
 
         public bool CanExecuteActions => _orchestrator != null;
 
@@ -39,26 +44,33 @@ namespace Workflows.Admin.UI.Services
             {
                 Id = Guid.NewGuid(),
                 SignalIdentifier = signalIdentifier,
-                Data = payload ?? new object(),
+                Data = Newtonsoft.Json.JsonConvert.SerializeObject(payload ?? new object()),
                 ClientSentTime = DateTime.UtcNow,
                 OrchestratorReceiveTime = DateTime.UtcNow
             };
 
-            await _orchestrator!.ProcessSignalAsync(signal);
+            ct.ThrowIfCancellationRequested();
+            if (_orchestrator is not IInstanceSignalDispatcher dispatcher ||
+                !await dispatcher.TryDispatchAsync(instanceId, signal))
+                throw new InvalidOperationException("The signal did not match this run.");
         }
+
+        public bool CanStop => CanExecuteActions && _store is IWorkflowStopStore;
 
         public Task ForceCompensateAsync(Guid instanceId, string token, CancellationToken ct = default)
         {
-            EnsureActionsEnabled();
-            // Compensation is triggered by a cancellation token in this engine.
-            return _orchestrator!.CancelWorkflowAsync(instanceId, token, "Force compensation triggered from admin UI");
+            ArgumentException.ThrowIfNullOrWhiteSpace(token);
+            return StopAsync(instanceId, token, ct);
         }
 
-        public async Task TerminateInstanceAsync(Guid instanceId, CancellationToken ct = default)
+        public Task TerminateInstanceAsync(Guid instanceId, CancellationToken ct = default) =>
+            StopAsync(instanceId, null, ct);
+
+        private async Task StopAsync(Guid instanceId, string? token, CancellationToken ct)
         {
             EnsureActionsEnabled();
-            // Termination is implemented as a forced cancellation using a reserved admin token.
-            await _orchestrator!.CancelWorkflowAsync(instanceId, "admin-terminate", "Instance terminated from admin UI");
+            if (_store is not IWorkflowStopStore store || !await store.TryStopAsync(instanceId, token, ct))
+                throw new InvalidOperationException("The run cannot be stopped in its current state.");
         }
 
         public async Task<bool> RetryCompensationAsync(Guid instanceId, CancellationToken ct = default)

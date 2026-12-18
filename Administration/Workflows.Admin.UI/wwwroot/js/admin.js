@@ -1,18 +1,20 @@
-// Workflows Admin UI - General JavaScript
+(() => {
+    const toggle = document.getElementById("autoRefresh");
+    if (!toggle) return;
 
-(function () {
-    'use strict';
+    const key = "workflows.refresh." + location.pathname;
+    document.getElementById("refresh").addEventListener("click", () => location.reload());
+    toggle.checked = sessionStorage.getItem(key) === "true";
+    toggle.addEventListener("change", () => sessionStorage.setItem(key, toggle.checked));
 
-    // Auto-dismiss alerts after 5 seconds
-    document.addEventListener('DOMContentLoaded', function () {
-        var alerts = document.querySelectorAll('.alert-dismissible');
-        alerts.forEach(function (alert) {
-            setTimeout(function () {
-                var closeButton = alert.querySelector('.btn-close');
-                if (closeButton) {
-                    closeButton.click();
-                }
-            }, 5000);
-        });
+    // Pause polling when an operator starts editing a filter or command.
+    document.addEventListener("input", event => {
+        if (event.target.closest("form")) {
+            toggle.checked = false;
+            sessionStorage.removeItem(key);
+        }
     });
+    setInterval(() => {
+        if (toggle.checked && !document.hidden && !document.activeElement.closest("form")) location.reload();
+    }, 30000);
 })();

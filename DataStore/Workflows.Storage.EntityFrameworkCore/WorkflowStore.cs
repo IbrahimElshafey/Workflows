@@ -14,7 +14,7 @@ using Workflows.Primitives;
 
 namespace Workflows.Storage.EntityFrameworkCore
 {
-    public class WorkflowStore : IWorkflowStore
+    public partial class WorkflowStore : IWorkflowStore, IWorkflowStopStore
     {
         public static int MockConcurrencyRetryCount { get; set; } = 0;
 
@@ -76,12 +76,13 @@ namespace Workflows.Storage.EntityFrameworkCore
 
                     // 1. Update/Create WorkflowInstance
                     var dbInstance = await _dbContext.WorkflowInstances.FindAsync(state.Id);
-                    if (dbInstance == null)
+                    if (dbInstance == null && !state.IsRegistration && !triggeringSignalId.HasValue)
                     {
                         var serializedNewInstance = JsonConvert.SerializeObject(state.StateObject?.Instance, WorkflowsDbContext.PolymorphicSerializerSettings);
 
                         var candidates = await _dbContext.WorkflowInstances
-                            .Where(i => i.WorkflowType == state.WorkflowType && i.Status == (int)WorkflowInstanceStatus.Running)
+                            .Where(i => i.WorkflowType == state.WorkflowType && i.WorkflowVersion == state.WorkflowVersion &&
+                                i.Status == (int)WorkflowInstanceStatus.Running)
                             .ToListAsync();
 
                         // One query per wait table instead of two per candidate (the previous shape was a
@@ -117,8 +118,9 @@ namespace Workflows.Storage.EntityFrameworkCore
                             if (jsonEqual && waitsEqual)
                             {
                                 state.Id = candidate.Id;
-                                dbInstance = candidate;
-                                break;
+                                // Keep the original wait IDs and indexes on an idempotent start.
+                                await transaction.CommitAsync();
+                                return;
                             }
                         }
                     }
@@ -549,7 +551,7 @@ namespace Workflows.Storage.EntityFrameworkCore
             };
         }
 
-        internal static async Task HydrateExternalChildWaitsAsync(WorkflowsDbContext dbContext, Guid instanceId, List<WaitInfrastructureDto> waits)
+        public static async Task HydrateExternalChildWaitsAsync(WorkflowsDbContext dbContext, Guid instanceId, List<WaitInfrastructureDto> waits, System.Threading.CancellationToken ct = default)
         {
             if (waits == null) return;
 
@@ -561,7 +563,7 @@ namespace Workflows.Storage.EntityFrameworkCore
 
             var childEntities = await dbContext.ExternalChildWaits
                 .Where(e => e.WorkflowInstanceId == instanceId)
-                .ToListAsync();
+                .ToListAsync(ct);
 
             var byParent = childEntities.ToLookup(e => e.ParentWaitId);
 
@@ -810,6 +812,13 @@ namespace Workflows.Storage.EntityFrameworkCore
             if (time != null)
             {
                 time.Status = (int)status;
+                return;
+            }
+
+            var compensation = await _dbContext.CompensationWaits.FindAsync(id);
+            if (compensation != null)
+            {
+                compensation.Status = (int)status;
                 return;
             }
 
@@ -1460,6 +1469,7 @@ namespace Workflows.Storage.EntityFrameworkCore
 
             foreach (var row in compensationRows)
             {
+                if (row.Status == (int)WaitStatus.Canceled || row.Status == (int)WaitStatus.Completed) continue;
                 row.Status = (int)WaitStatus.Waiting;
                 row.Attempts = 0;
                 row.LastError = null;
@@ -1481,7 +1491,7 @@ namespace Workflows.Storage.EntityFrameworkCore
             var count = 0;
             foreach (var wait in waits)
             {
-                if (wait is CompensationWaitDto compWait)
+                if (wait is CompensationWaitDto compWait && wait.Status != WaitStatus.Canceled && wait.Status != WaitStatus.Completed)
                 {
                     compWait.Status = WaitStatus.Waiting;
                     compWait.Attempts = 0;

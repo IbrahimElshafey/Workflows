@@ -5,10 +5,12 @@ namespace Workflows.Admin.UI.Services
     /// Lifecycle actions (start/cancel/signal/compensate/terminate) require
     /// <see cref="Workflows.Abstraction.Orchestrator.IOrchestrator"/> to be registered in DI.
     /// <see cref="RetryCompensationAsync"/> only requires the persistence store, so it also works in
-    /// read-only orchestrator-less deployments.
+    /// orchestrator-less deployments with writes enabled.
     /// </summary>
     public interface IAdminCommandService
     {
+        bool CanStop => false;
+        bool CanDispatchSignal => false;
         bool CanExecuteActions { get; }
 
         /// <summary>

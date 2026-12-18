@@ -8,11 +8,9 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\Administration\Workflows.Admin.UI\Workflows.Admin.UI.csproj" />
-    <ProjectReference Include="..\..\Runtime\Workflows.Orchestrator\Workflows.Orchestrator.csproj" />
-    <ProjectReference Include="..\..\Hosting\Workflows.Hosting.InProcess\Workflows.Hosting.InProcess.csproj" />
+    <ProjectReference Include="..\..\Core\Workflows.Common\Workflows.Shared.csproj" />
+    <ProjectReference Include="..\..\Definition\Workflows.Definition\Workflows.Authoring.csproj" />
+    <ProjectReference Include="..\..\Runtime\Workflows.Runner\Workflows.Runner.csproj" />
     <ProjectReference Include="..\..\Hosting\Workflows.Hosting.InProcess.Sqlite\Workflows.Hosting.InProcess.Sqlite.csproj" />
-    <ProjectReference Include="..\..\DataStore\Workflows.Storage.Sqlite\Workflows.Storage.Sqlite.csproj" />
-    <ProjectReference Include="..\..\DataStore\Workflows.Storage.SqlServer\Workflows.Storage.SqlServer.csproj" />
   </ItemGroup>
-
 </Project>

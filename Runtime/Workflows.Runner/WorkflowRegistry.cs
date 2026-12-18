@@ -21,6 +21,7 @@ namespace Workflows.Runner
     /// </summary>
     internal class WorkflowBuilder : IWorkflowBuilder, IWorkflowRegistry
     {
+        internal BulkRegistrationPackage RegistrationPackage => registrationPackage;
         private readonly BulkRegistrationPackage registrationPackage = new BulkRegistrationPackage();
         // Key => (Workflow Name, Version), Value => (WorkflowContainer Type, StateMachine Type, StateType Type, StartMethod Name)
         private readonly Dictionary<(string Name, int Version), (Type WorkflowContainer, Type WorkflowStateMachine, Type StateType, string StartMethod)> _workflows = new();

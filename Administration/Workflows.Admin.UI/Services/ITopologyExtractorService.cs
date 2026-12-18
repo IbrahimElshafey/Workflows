@@ -3,7 +3,7 @@ using Workflows.Admin.UI.Models;
 namespace Workflows.Admin.UI.Services
 {
     /// <summary>
-    /// Extracts a directed acyclic graph (DAG) representation from a workflow definition.
+    /// Projects the saved wait tree for a registered workflow version.
     /// </summary>
     public interface ITopologyExtractorService
     {

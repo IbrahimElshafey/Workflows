@@ -10,6 +10,9 @@ namespace Workflows.Admin.UI
         /// </summary>
         public string RoutePrefix { get; set; } = "admin";
 
+        /// <summary>Optional host authorization policy applied to every admin action.</summary>
+        public string? AuthorizationPolicy { get; set; }
+
         /// <summary>
         /// Default page size for list views. Default is 25.
         /// </summary>
@@ -22,7 +25,7 @@ namespace Workflows.Admin.UI
 
         /// <summary>
         /// If true, the admin UI will expose write actions (start, cancel, signal, compensate).
-        /// Requires <see cref="IOrchestrator"/> to be registered in DI.
+        /// Each action also requires the corresponding engine capability.
         /// Default is true.
         /// </summary>
         public bool EnableWriteActions { get; set; } = true;

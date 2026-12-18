@@ -30,6 +30,7 @@ namespace Workflows.Orchestrator
             // SaveContextSyncAsync marks new waits as persisted, so inspect them before saving.
             var wakeScheduler = _timerWakeup != null && HasNewTimer(result.UpdatedState.Waits);
 
+            var requestedId = result.UpdatedState.Id;
             // Persist timer waits and cancellations with the workflow state.
             await _workflowStore.SaveContextSyncAsync(
                 result.UpdatedState,
@@ -39,7 +40,10 @@ namespace Workflows.Orchestrator
             if (wakeScheduler)
                 _timerWakeup!.Notify();
 
-            return runResult;
+            // The store can coalesce an identical start onto an existing instance.
+            return requestedId == result.UpdatedState.Id
+                ? runResult
+                : new AsyncResult(result.UpdatedState.Id, runResult.Data, runResult.Status, runResult.Message, runResult.SentDate);
         }
 
         private static bool HasNewTimer(IEnumerable<WaitInfrastructureDto>? waits)

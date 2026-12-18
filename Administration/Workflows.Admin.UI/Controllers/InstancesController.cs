@@ -5,7 +5,9 @@ using Workflows.Admin.UI.Services;
 
 namespace Workflows.Admin.UI.Controllers
 {
-    [Route("admin/[controller]")]
+    [Area("WorkflowsAdmin")]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    [Route("[controller]")]
     public class InstancesController : Controller
     {
         private readonly IAdminQueryService _queryService;
@@ -26,6 +28,7 @@ namespace Workflows.Admin.UI.Controllers
         [HttpGet("Index")]
         public async Task<IActionResult> Index(InstanceFilterViewModel filter, CancellationToken ct)
         {
+            if (!ModelState.IsValid) return View(new InstanceListViewModel { Filter = filter });
             var model = await _queryService.QueryInstancesAsync(filter, _options.PageSize, _options.MaxPageSize, ct);
             return View(model);
         }
@@ -37,6 +40,8 @@ namespace Workflows.Admin.UI.Controllers
             var model = await _queryService.GetInstanceDetailAsync(id, canExecuteActions, ct);
             if (model == null) return NotFound();
 
+            model.CanStop &= model.CanExecuteActions && _commandService.CanStop;
+            model.CanDispatchSignal = model.CanExecuteActions && _commandService.CanDispatchSignal;
             model.CanRetryCompensation = _options.EnableWriteActions && _commandService.CanRetryCompensation;
             return View(model);
         }

@@ -5,7 +5,7 @@
     {
         "Waiting" => "text-warning",
         "Completed" => "text-success",
-        "Cancelled" => "text-muted",
+        "Canceled" => "text-muted",
         "Matched" => "text-info",
         _ => "text-dark"
     };
@@ -30,6 +30,22 @@
         </span>
         <span class="small @statusClass">@Model.Status</span>
     </div>
+    <small class="text-muted">@Model.Id · @Model.Created.ToString("u") · @Model.CallerName @Model.InCodeLine</small>
+    @if (!string.IsNullOrEmpty(Model.ExactMatchFilter))
+    {
+        <div>Match <code>@Model.ExactMatchFilter</code></div>
+    }
+    @if (Model.CancelTokens.Any())
+    {
+        <div>Cancel tokens <code>@string.Join(", ", Model.CancelTokens)</code></div>
+    }
+    @if (Model.CompensationToken != null)
+    {
+        <div>Rollback <code>@Model.CompensationToken</code> · @Model.Attempts attempts
+            @if (Model.NextAttemptUtc.HasValue) { <span>Next retry @Model.NextAttemptUtc.Value.ToString("u")</span> }
+            <span class="text-danger">@Model.LastError</span>
+        </div>
+    }
     @if (Model.ChildWaits.Any())
     {
         <ul class="list-group mt-2 ms-4">

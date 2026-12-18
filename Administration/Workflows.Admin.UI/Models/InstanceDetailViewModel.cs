@@ -55,6 +55,11 @@ namespace Workflows.Admin.UI.Models
         public List<WaitTreeNodeViewModel> WaitTree { get; set; } = new();
         public List<CancellationHistoryEntry> CancellationHistory { get; set; } = new();
 
+        public bool CanStop { get; set; }
+        public List<string> CompensationTokens { get; set; } = new();
+        public bool CanDispatchSignal { get; set; }
+        public bool IsTemplate { get; set; }
+        public List<string> ActiveCancelTokens { get; set; } = new();
         public bool CanExecuteActions { get; set; }
 
         /// <summary>
@@ -90,6 +95,9 @@ namespace Workflows.Admin.UI.Models
         public string? CommandWaitId { get; set; }
 
         // Compensation-specific
+        public int Attempts { get; set; }
+        public string? LastError { get; set; }
+        public DateTime? NextAttemptUtc { get; set; }
         public string? CompensationToken { get; set; }
     }
 

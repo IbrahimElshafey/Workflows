@@ -29,8 +29,10 @@ namespace Workflows.Admin.UI.Models
 
     public class InstanceFilterViewModel
     {
+        [System.ComponentModel.DataAnnotations.RegularExpression(@"[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}", ErrorMessage = "Enter a valid instance ID.")]
         public string? InstanceId { get; set; }
         public string? WorkflowType { get; set; }
+        public int? Version { get; set; }
         public WorkflowInstanceStatus? Status { get; set; }
         public DateTime? CreatedAfter { get; set; }
         public DateTime? CreatedBefore { get; set; }
@@ -39,8 +41,8 @@ namespace Workflows.Admin.UI.Models
         /// <summary>
         /// When true, only instances stuck mid-rollback (<see cref="WorkflowInstanceStatus.CompensationFailed"/>) are listed.
         /// </summary>
-        public bool? StuckRollbacks { get; set; }
+        public bool StuckRollbacks { get; set; }
         public int Page { get; set; } = 1;
-        public int PageSize { get; set; } = 25;
+        public int PageSize { get; set; }
     }
 }

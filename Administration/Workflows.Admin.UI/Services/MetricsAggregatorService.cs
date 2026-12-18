@@ -18,44 +18,46 @@ namespace Workflows.Admin.UI.Services
         {
             var model = new DashboardViewModel();
 
-            var query = _dbContext.WorkflowInstances.AsNoTracking();
+            var query = _dbContext.Runs();
 
-            model.TotalInstances = await query.CountAsync(ct);
-            model.RunningInstances = await query.CountAsync(i => i.Status == (int)WorkflowInstanceStatus.Running, ct);
-            model.SuspendedInstances = await query.CountAsync(i => i.Status == (int)WorkflowInstanceStatus.InProgress, ct);
-            model.CompletedInstances = await query.CountAsync(i => i.Status == (int)WorkflowInstanceStatus.Completed, ct);
-            model.FaultedInstances = await query.CountAsync(i => i.Status == (int)WorkflowInstanceStatus.InError, ct);
-            model.CanceledInstances = await query.CountAsync(i => i.Status == (int)WorkflowInstanceStatus.Canceled, ct);
+            var counts = await query.GroupBy(i => i.Status)
+                .Select(g => new { Status = (WorkflowInstanceStatus)g.Key, Count = g.Count() })
+                .ToDictionaryAsync(g => g.Status, g => g.Count, ct);
+            model.TotalInstances = counts.Values.Sum();
+            model.RunningInstances = counts.GetValueOrDefault(WorkflowInstanceStatus.Running);
+            model.SuspendedInstances = counts.GetValueOrDefault(WorkflowInstanceStatus.InProgress);
+            model.CompletedInstances = counts.GetValueOrDefault(WorkflowInstanceStatus.Completed);
+            model.FaultedInstances = counts.GetValueOrDefault(WorkflowInstanceStatus.InError);
+            model.CanceledInstances = counts.GetValueOrDefault(WorkflowInstanceStatus.Canceled);
+            model.FailedRollbacks = counts.GetValueOrDefault(WorkflowInstanceStatus.CompensationFailed);
+            model.FailedMigrations = counts.GetValueOrDefault(WorkflowInstanceStatus.MigrationFailed);
+            model.NewInstances = counts.GetValueOrDefault(WorkflowInstanceStatus.New);
 
-            model.ActiveSignalWaits = await _dbContext.SignalWaits
-                .AsNoTracking()
-                .CountAsync(w => w.Status == (int)Workflows.Abstraction.Enums.WaitStatus.Waiting, ct);
-
-            model.ActiveCommandWaits = await _dbContext.CommandWaits
-                .AsNoTracking()
-                .CountAsync(w => w.Status == (int)Workflows.Abstraction.Enums.WaitStatus.Waiting, ct);
-
-            model.ActiveTimeWaits = await _dbContext.TimeWaits
-                .AsNoTracking()
-                .CountAsync(w => w.Status == (int)Workflows.Abstraction.Enums.WaitStatus.Waiting, ct);
-
-            model.ActiveCompensationWaits = await _dbContext.CompensationWaits
-                .AsNoTracking()
-                .CountAsync(w => w.Status == (int)Workflows.Abstraction.Enums.WaitStatus.Waiting, ct);
+            var waiting = (int)WaitStatus.Waiting;
+            var external = _dbContext.ExternalChildWaits.Where(w => w.Status == waiting && !w.IsFirstWait);
+            model.ActiveSignalWaits = await _dbContext.SignalWaits.CountAsync(w => w.Status == waiting && !w.IsFirstWait, ct)
+                + await external.CountAsync(w => !string.IsNullOrEmpty(w.SignalPath), ct);
+            model.ActiveCommandWaits = await _dbContext.CommandWaits.CountAsync(w => w.Status == waiting, ct)
+                + await external.CountAsync(w => !string.IsNullOrEmpty(w.CommandWaitId), ct);
+            model.ActiveTimeWaits = await _dbContext.TimeWaits.CountAsync(w => w.Status == waiting, ct)
+                + await external.CountAsync(w => w.ExecutionTime.HasValue, ct);
+            model.ActiveCompensationWaits = await _dbContext.CompensationWaits.CountAsync(w => w.Status == waiting, ct)
+                + await external.CountAsync(w => !string.IsNullOrEmpty(w.Token), ct);
 
             model.FailureRate = model.TotalInstances == 0
                 ? 0
                 : Math.Round((double)model.FaultedInstances / model.TotalInstances * 100, 2);
 
             // Average execution latency: use CompletedAt - Created for completed instances
-            var completedLatencies = await query
-                .Where(i => i.Status == (int)WorkflowInstanceStatus.Completed && i.CompletedAt.HasValue)
-                .Select(i => (i.CompletedAt.Value - i.Created).TotalMilliseconds)
-                .ToListAsync(ct);
-
-            model.AverageExecutionLatencyMs = completedLatencies.Count == 0
-                ? 0
-                : Math.Round(completedLatencies.Average(), 2);
+            double elapsed = 0;
+            long finished = 0;
+            await foreach (var item in query.Where(i => i.Status == (int)WorkflowInstanceStatus.Completed && i.CompletedAt.HasValue)
+                .Select(i => new { i.Created, i.CompletedAt }).AsAsyncEnumerable().WithCancellation(ct))
+            {
+                elapsed += (item.CompletedAt!.Value - item.Created).TotalMilliseconds;
+                finished++;
+            }
+            model.AverageExecutionLatencyMs = finished == 0 ? 0 : Math.Round(elapsed / finished, 2);
 
             model.InstancesByWorkflowType = await query
                 .GroupBy(i => i.WorkflowType)
@@ -76,24 +78,21 @@ namespace Workflows.Admin.UI.Services
                 .Reverse()
                 .ToList();
 
-            var startedCounts = await _dbContext.WorkflowInstances
-                .AsNoTracking()
+            var startedCounts = await _dbContext.Runs()
                 .Where(i => i.Created >= last30Days.First())
                 .GroupBy(i => i.Created.Date)
                 .Select(g => new { Date = g.Key, Count = g.Count() })
                 .ToDictionaryAsync(x => x.Date, x => x.Count, ct);
 
-            var completedCounts = await _dbContext.WorkflowInstances
-                .AsNoTracking()
-                .Where(i => i.Status == (int)WorkflowInstanceStatus.Completed && i.CompletedAt.HasValue && i.CompletedAt.Value >= last30Days.First())
-                .GroupBy(i => i.CompletedAt.Value.Date)
+            var completedCounts = await _dbContext.Runs()
+                .Where(i => i.Status == (int)WorkflowInstanceStatus.Completed && i.CompletedAt.HasValue && i.CompletedAt!.Value >= last30Days.First())
+                .GroupBy(i => i.CompletedAt!.Value.Date)
                 .Select(g => new { Date = g.Key, Count = g.Count() })
                 .ToDictionaryAsync(x => x.Date, x => x.Count, ct);
 
-            var faultedCounts = await _dbContext.WorkflowInstances
-                .AsNoTracking()
-                .Where(i => i.Status == (int)WorkflowInstanceStatus.InError && i.CompletedAt.HasValue && i.CompletedAt.Value >= last30Days.First())
-                .GroupBy(i => i.CompletedAt.Value.Date)
+            var faultedCounts = await _dbContext.Runs()
+                .Where(i => i.Status == (int)WorkflowInstanceStatus.InError && i.CompletedAt.HasValue && i.CompletedAt!.Value >= last30Days.First())
+                .GroupBy(i => i.CompletedAt!.Value.Date)
                 .Select(g => new { Date = g.Key, Count = g.Count() })
                 .ToDictionaryAsync(x => x.Date, x => x.Count, ct);
 
@@ -112,11 +111,10 @@ namespace Workflows.Admin.UI.Services
 
             // Stuck instances: Running but lock expired or no recent activity
             var stuckThreshold = DateTime.UtcNow.AddHours(-1);
-            var stuckInstances = await _dbContext.WorkflowInstances
-                .AsNoTracking()
+            var stuckInstances = await _dbContext.Runs()
                 .Where(i => i.Status == (int)WorkflowInstanceStatus.Running
                             && (!i.LockExpiresAt.HasValue || i.LockExpiresAt.Value < DateTime.UtcNow)
-                            && (!i.Modified.HasValue || i.Modified.Value < stuckThreshold))
+                            && (i.Modified ?? i.Created) < stuckThreshold && i.ActiveWaitCount == 0)
                 .OrderBy(i => i.Modified)
                 .Take(5)
                 .Select(i => new { i.Id })
@@ -135,11 +133,10 @@ namespace Workflows.Admin.UI.Services
             }
 
             // Faulted instances in last 24 hours
-            var recentFaultCount = await _dbContext.WorkflowInstances
-                .AsNoTracking()
+            var recentFaultCount = await _dbContext.Runs()
                 .CountAsync(i => i.Status == (int)WorkflowInstanceStatus.InError
                                  && i.CompletedAt.HasValue
-                                 && i.CompletedAt.Value > DateTime.UtcNow.AddDays(-1), ct);
+                                 && i.CompletedAt!.Value > DateTime.UtcNow.AddDays(-1), ct);
 
             if (recentFaultCount > 0)
             {

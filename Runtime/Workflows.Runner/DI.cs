@@ -19,6 +19,15 @@ namespace Workflows.Runner
 {
     public static class DI
     {
+        /// <summary>Synchronizes the registered workflows after the in-process workers have started.</summary>
+        public static System.Threading.Tasks.Task<Workflows.Primitives.RegistrationSyncResult> SyncWorkflowDefinitionsAsync(
+            this IServiceProvider services)
+        {
+            var builder = services.GetRequiredService<WorkflowBuilder>();
+            return services.GetRequiredService<Workflows.Abstraction.Persistence.IDefinitionRepository>()
+                .SyncDefinitionsAsync(builder.RegistrationPackage);
+        }
+
         public static IServiceCollection AddWorkflowsRunner(this IServiceCollection services)
         {
             // Core services - all internal, no interfaces
