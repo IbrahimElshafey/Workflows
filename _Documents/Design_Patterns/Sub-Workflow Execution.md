@@ -14,7 +14,7 @@ The runner now fully supports sub-workflow context switching, recursive nesting,
 
 ### Key Components
 
-1. **SubWorkflowWait** (`Definition/Workflows.Definition/SubWorkflowWait.cs`)
+1. **SubWorkflowWait** (`Authoring/ResumableFunctions.Definition/SubWorkflowWait.cs`)
    - Represents a wait point that triggers child workflow execution.
    - Contains `Runner` property: the child's `IAsyncEnumerable<Wait>` enumerator.
    - Contains `FirstWait` property: the first wait yielded by the child.
@@ -178,14 +178,14 @@ Why it matters: each nesting level stores another child `WorkflowStateObject` in
 
 | Guard | Where | Behaviour |
 |---|---|---|
-| `WF400` analyzer warning | `Workflows.Analyzers` | Warns (does not fail the build) when a method passes itself to `WaitSubWorkflow`. Siblings and other sub-workflow methods are unaffected. |
-| `WF400` code fix | `Workflows.Analyzers` | "Rewrite self-recursion as a flat loop". Only offered when the self-call is the last statement of the method (optionally followed by `yield break;`) and the method takes the state as its single parameter, so the rewrite is behaviour-preserving. |
+| `WF400` analyzer warning | `ResumableFunctions.Analyzers` | Warns (does not fail the build) when a method passes itself to `WaitSubWorkflow`. Siblings and other sub-workflow methods are unaffected. |
+| `WF400` code fix | `ResumableFunctions.Analyzers` | "Rewrite self-recursion as a flat loop". Only offered when the self-call is the last statement of the method (optionally followed by `yield break;`) and the method takes the state as its single parameter, so the rewrite is behaviour-preserving. |
 | `MaxSubWorkflowDepth` | `WorkflowRunnerOptions` | Runtime guard. Defaults to `100`; set to `0` or a negative value to disable. Exceeding the limit throws `InvalidOperationException` naming the configured limit instead of silently growing the snapshot. |
 
 Override the limit when registering the runner:
 
 ```csharp
-services.AddWorkflowsRunner();
+services.AddResumableFunctionsRunner();
 services.AddSingleton(new WorkflowRunnerOptions { MaxSubWorkflowDepth = 16 });
 ```
 

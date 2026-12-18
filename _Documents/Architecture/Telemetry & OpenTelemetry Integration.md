@@ -1,6 +1,6 @@
 # Telemetry & OpenTelemetry Integration
 
-This document specifies the design for distributed tracing, metric collection, and structured logging in the Workflows engine, fully aligning with **OpenTelemetry (OTel)** standards.
+This document specifies the design for distributed tracing, metric collection, and structured logging in the ResumableFunctions engine, fully aligning with **OpenTelemetry (OTel)** standards.
 
 > **Status: 🔴 Design only — not implemented.** Nothing in this document exists in the codebase yet; see the roadmap entry in [ROADMAP.md](../Roadmap/ROADMAP.md).
 
@@ -33,7 +33,7 @@ In distributed deployments, execution starts with an external API signal, flows 
 
 ## 2. Distributed Tracing Spans
 
-The engine declares a dedicated `ActivitySource` named `Workflows.Engine`.
+The engine declares a dedicated `ActivitySource` named `ResumableFunctions.Engine`.
 
 ### Key Spans & Attributes
 1.  **`Orchestrator.DeliverSignal`**

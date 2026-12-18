@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+	<TargetFramework>net11.0</TargetFramework>
+	<ImplicitUsings>enable</ImplicitUsings>
+	<Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+	<ProjectReference Include="..\..\DataStore\ResumableFunctions.Storage.Sqlite\ResumableFunctions.Storage.Sqlite.csproj" />
+	<ProjectReference Include="..\ResumableFunctions.Hosting.InProcess\ResumableFunctions.Hosting.InProcess.csproj" />
+  </ItemGroup>
+
+</Project>

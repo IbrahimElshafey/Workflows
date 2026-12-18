@@ -138,7 +138,7 @@ delay = min(InitialDelay * BackoffMultiplier^(Attempts - 1), MaxDelay)
 | `SweepInterval` | `1s` | How often the worker sweeps the database for `InError` instances with waiting compensations. |
 
 ```csharp
-// Register your overrides BEFORE AddWorkflowsInProcessHost (it uses TryAddSingleton).
+// Register your overrides BEFORE AddResumableFunctionsInProcessHost (it uses TryAddSingleton).
 services.AddSingleton(new CompensationWorkerOptions
 {
     MaxAttempts = 5,

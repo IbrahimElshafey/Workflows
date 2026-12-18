@@ -1,4 +1,4 @@
-# 🏗️ Workflows Engine
+# 🏗️ ResumableFunctions Engine
 
 [![.NET 10.0](https://img.shields.io/badge/.NET-10.0-blue.svg)](https://dotnet.microsoft.com/download)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -12,14 +12,14 @@ Unlike traditional workflow engines (e.g., Temporal or Durable Functions) that r
 
 ## 🚀 Key Features
 
-* **No Replay Overhead:** Workflows are suspended and serialized as complete execution snapshots. Resuming execution requires a single key-value database lookup and instant deserialization—no event replay necessary.
+* **No Replay Overhead:** ResumableFunctions are suspended and serialized as complete execution snapshots. Resuming execution requires a single key-value database lookup and instant deserialization—no event replay necessary.
 * **Pure C# Domain DSL:** Author workflows using standard C# control flow and native `IAsyncEnumerable<Wait>` generators with `yield return` statements. Workflow definitions remain 100% database and infrastructure-agnostic.
 * **Stateless Compute (Runner):** The **Runner** contains zero database/I/O connections. It acts as a pure in-memory compute brain, executing in-process via high-performance `System.Threading.Channels` (`WorkflowExecutionChannel`), or out-of-process via IPC. Dynamic delegate compilation eliminates reflection bottlenecks.
 * **ACID Persistence (Orchestrator):** The **Orchestrator** manages all state persistence using a **Hybrid Document-Relational Model**. Relational tables index active waits for fast signal routing, while execution context blobs are saved in a single document column.
 * **Out-of-Process Worker Supervision:** Multi-version Side-by-Side (SxS) execution support via `WorkerProcessSupervisor`, launching isolated worker sub-processes managed via high-performance Named Pipe IPC.
-* **Roslyn Static Analysis (`Workflows.Analyzers`):** Compilation-time diagnostics enforcing engine constraints—preventing scope closure variable captures, unsealed workflow containers, and unsafe runtime references.
+* **Roslyn Static Analysis (`ResumableFunctions.Analyzers`):** Compilation-time diagnostics enforcing engine constraints—preventing scope closure variable captures, unsealed workflow containers, and unsafe runtime references.
 * **CLI Tooling Suite (`dotnet-wf`):** Command-line utility for offline contract schema extraction, automated breaking change verification gates, pre-publish deployment manifests, and C# migration boilerplate generation.
-* **Embedded ASP.NET Core Admin Dashboard (`Workflows.Admin.UI`):** Full-featured monitoring dashboard with visual DAG topology network graphs (vis-network), step trace timelines, JSON variable state inspection, and live workflow signal/cancellation controls.
+* **Embedded ASP.NET Core Admin Dashboard (`ResumableFunctions.Admin.UI`):** Full-featured monitoring dashboard with visual DAG topology network graphs (vis-network), step trace timelines, JSON variable state inspection, and live workflow signal/cancellation controls.
 * **Multiple Transport & Storage Providers:** Support for SQLite, PostgreSQL (with native JSONB optimization), Microsoft SQL Server, EF Core, gRPC streaming, and HTTP WebAPI transports.
 
 ---
@@ -69,47 +69,47 @@ The repository contains 28 modular projects organized into clear functional laye
 
 | Layer / Directory | Project Name | Description |
 | :--- | :--- | :--- |
-| **Core** (`Core/`) | [`Workflows.Primitives`](Core/Workflows.Primitives/Workflows.Primitives.csproj) | Fundamental state and wait DTO data structures. |
-| | [`Workflows.Abstraction`](Core/Workflows.Abstraction/Workflows.Abstraction.csproj) | Core interfaces for orchestrators, runners, and storage repositories. |
-| | [`Workflows.Communication.Abstraction`](Core/Workflows.Communication.Abstraction/Workflows.Communication.Abstraction.csproj) | Decoupled message transport and subscriber contracts. |
-| | [`Workflows.Serialization`](Core/Workflows.Serialization/Workflows.Serialization.csproj) | Newtonsoft.Json serialization for workflow state and wait DTOs. |
-| | [`Workflows.Shared`](Core/Workflows.Common/Workflows.Shared.csproj) | Expression serialization (Nuqleon Bonsai), `System.Text.Json` helpers, DI utilities. |
-| **Definition** (`Definition/`) | [`Workflows.Definition`](Definition/Workflows.Definition/Workflows.Definition.csproj) | Authoring DSL (`WorkflowContainer`, `WaitSignal`, `WaitDelay`, `WaitGroup`). |
-| | [`Workflows.Analyzers`](Definition/Workflows.Analyzers/Workflows.Analyzers.csproj) | Roslyn static code analyzer preventing closure captures and engine rule violations. |
-| **Runtime** (`Runtime/`) | [`Workflows.Runner`](Runtime/Workflows.Runner/Workflows.Runner.csproj) | Stateless state machine advancer and dynamic matcher compiler. |
-| | [`Workflows.Orchestrator`](Runtime/Workflows.Orchestrator/Workflows.Orchestrator.csproj) | Persistence coordinator, timer scheduler, and signal router. |
-| **Hosting** (`Hosting/`) | [`Workflows.Hosting.InProcess`](Hosting/Workflows.Hosting.InProcess/Workflows.Hosting.InProcess.csproj) | Provider-neutral mono-process bootstrapper combining Orchestrator, Runner, and a caller-selected store adapter. |
-| | [`Workflows.Hosting.InProcess.Sqlite`](Hosting/Workflows.Hosting.InProcess.Sqlite/Workflows.Hosting.InProcess.Sqlite.csproj) | SQLite convenience overloads for the in-process host. |
-| **Client Transports** (`Client/`) | [`Workflows.SignalSender`](Client/Workflows.SignalSender/Workflows.SignalSender.csproj) | Signal client for in-process and IPC dispatch. |
-| | [`Workflows.Client.gRPC`](Client/Workflows.Client.gRPC/Workflows.Client.gRPC.csproj) | High-performance gRPC streaming transport for distributed nodes. |
-| | [`Workflows.Client.WebApi`](Client/Workflows.Client.WebApi/Workflows.Client.WebApi.csproj) | HTTP WebAPI endpoints and transport client. |
-| **Storage Adapters** (`DataStore/`) | [`Workflows.Storage.EntityFrameworkCore`](DataStore/Workflows.Storage.EntityFrameworkCore/Workflows.Storage.EntityFrameworkCore.csproj) | Primary EF Core DbContext (`WorkflowsDbContext`) and TPH entity mappings. |
-| | [`Workflows.Storage.Sqlite`](DataStore/Workflows.Storage.Sqlite/Workflows.Storage.Sqlite.csproj) | SQLite database provider adapter. |
-| | [`Workflows.Storage.Postgres`](DataStore/Workflows.Storage.Postgres/Workflows.Storage.Postgres.csproj) | PostgreSQL provider adapter with native JSONB optimization. |
-| | [`Workflows.Storage.SqlServer`](DataStore/Workflows.Storage.SqlServer/Workflows.Storage.SqlServer.csproj) | Microsoft SQL Server provider adapter. |
-| **Admin & Tools** (`Administration/`, `Tools/`) | [`Workflows.Admin.UI`](Administration/Workflows.Admin.UI/Workflows.Admin.UI.csproj) | Embedded ASP.NET Core MVC administration dashboard & visual DAG topology viewer. |
-| | [`Workflows.Tools.CLI`](Tools/Workflows.Tools.CLI/Workflows.Tools.CLI.csproj) | `dotnet-wf` CLI tool for schema export, drift verification, and migration generation. |
+| **Core** (`Core/`) | [`ResumableFunctions.Primitives`](Core/ResumableFunctions.Primitives/ResumableFunctions.Primitives.csproj) | Fundamental state and wait DTO data structures. |
+| | [`ResumableFunctions.Abstraction`](Core/ResumableFunctions.Abstraction/ResumableFunctions.Abstraction.csproj) | Core interfaces for orchestrators, runners, and storage repositories. |
+| | [`ResumableFunctions.Communication.Abstraction`](Core/ResumableFunctions.Communication.Abstraction/ResumableFunctions.Communication.Abstraction.csproj) | Decoupled message transport and subscriber contracts. |
+| | [`ResumableFunctions.Serialization`](Core/ResumableFunctions.Serialization/ResumableFunctions.Serialization.csproj) | Newtonsoft.Json serialization for workflow state and wait DTOs. |
+| | [`ResumableFunctions.Shared`](Core/ResumableFunctions.Common/ResumableFunctions.Shared.csproj) | Expression serialization (Nuqleon Bonsai), `System.Text.Json` helpers, DI utilities. |
+| **Authoring** (`Authoring/`) | [`ResumableFunctions.Authoring`](Authoring/ResumableFunctions.Definition/ResumableFunctions.Authoring.csproj) | Authoring DSL (`WorkflowContainer`, `WaitSignal`, `WaitDelay`, `WaitGroup`). |
+| | [`ResumableFunctions.Analyzers`](Authoring/ResumableFunctions.Analyzers/ResumableFunctions.Analyzers.csproj) | Roslyn static code analyzer preventing closure captures and engine rule violations. |
+| **Runtime** (`Runtime/`) | [`ResumableFunctions.Runner`](Runtime/ResumableFunctions.Runner/ResumableFunctions.Runner.csproj) | Stateless state machine advancer and dynamic matcher compiler. |
+| | [`ResumableFunctions.Orchestrator`](Runtime/ResumableFunctions.Orchestrator/ResumableFunctions.Orchestrator.csproj) | Persistence coordinator, timer scheduler, and signal router. |
+|  | [`ResumableFunctions.Hosting.InProcess`](Runtime/ResumableFunctions.Hosting.InProcess/ResumableFunctions.Hosting.InProcess.csproj) | Provider-neutral mono-process bootstrapper combining Orchestrator, Runner, and a caller-selected store adapter. |
+| | [`ResumableFunctions.Hosting.InProcess.Sqlite`](Runtime/ResumableFunctions.Hosting.InProcess.Sqlite/ResumableFunctions.Hosting.InProcess.Sqlite.csproj) | SQLite convenience overloads for the in-process host. |
+| **SignalSender** (`SignalSender/`) | [`ResumableFunctions.SignalSender`](SignalSender/ResumableFunctions.SignalSender/ResumableFunctions.SignalSender.csproj) | Signal client for in-process and IPC dispatch. |
+| | [`ResumableFunctions.Client.gRPC`](SignalSender/ResumableFunctions.Client.gRPC/ResumableFunctions.SignalSender.gRPC.csproj) | High-performance gRPC streaming transport for distributed nodes. |
+| | [`ResumableFunctions.Client.WebApi`](SignalSender/ResumableFunctions.Client.WebApi/ResumableFunctions.SignalSender.HTTP.csproj) | HTTP WebAPI endpoints and transport client. |
+| **Storage Adapters** (`DataStore/`) | [`ResumableFunctions.Storage.EntityFrameworkCore`](DataStore/ResumableFunctions.Storage.EntityFrameworkCore/ResumableFunctions.Storage.EntityFrameworkCore.csproj) | Primary EF Core DbContext (`ResumableFunctionsDbContext`) and TPH entity mappings. |
+| | [`ResumableFunctions.Storage.Sqlite`](DataStore/ResumableFunctions.Storage.Sqlite/ResumableFunctions.Storage.Sqlite.csproj) | SQLite database provider adapter. |
+| | [`ResumableFunctions.Storage.Postgres`](DataStore/ResumableFunctions.Storage.Postgres/ResumableFunctions.Storage.Postgres.csproj) | PostgreSQL provider adapter with native JSONB optimization. |
+| | [`ResumableFunctions.Storage.SqlServer`](DataStore/ResumableFunctions.Storage.SqlServer/ResumableFunctions.Storage.SqlServer.csproj) | Microsoft SQL Server provider adapter. |
+| **Operations** (`Operations/`) | [`ResumableFunctions.Admin.UI`](Operations/ResumableFunctions.Admin.UI/ResumableFunctions.Admin.UI.csproj) | Embedded ASP.NET Core MVC administration dashboard & visual DAG topology viewer. |
+| | [`ResumableFunctions.Tools.CLI`](Operations/ResumableFunctions.Tools.CLI/ResumableFunctions.Tools.CLI.csproj) | `dotnet-wf` CLI tool for schema export, drift verification, and migration generation. |
 | **Samples & Testing** (`Samples/`, `Tests/`) | [`Samples/InProcessSqliteSample`](Samples/InProcessSqliteSample/InProcessSqliteSample.csproj) | Interactive CLI checkout dashboard running on SQLite. |
-| | [`Samples/Workflows.Admin.UI.Sample`](Samples/Workflows.Admin.UI.Sample/Workflows.Admin.UI.Sample.csproj) | Complete ASP.NET Core host embedding the Admin Web UI dashboard. |
+| | [`Samples/ResumableFunctions.Admin.UI.Sample`](Samples/ResumableFunctions.Admin.UI.Sample/ResumableFunctions.Admin.UI.Sample.csproj) | Complete ASP.NET Core host embedding the Admin Web UI dashboard. |
 | | [`Samples/OutOfProcessWorkerSample`](Samples/OutOfProcessWorkerSample/OutOfProcessWorkerSample.csproj) | Out-of-process worker process supervisor & `dotnet-wf` CLI demonstration. |
 | | [`Samples/WorkflowSample`](Samples/WorkflowSample/WorkflowSample.csproj) | CLI sandbox with example workflow definitions. |
-| | [`Tests/Workflows.Runner.Tests`](Tests/Workflows.Runner.Tests/Workflows.Runner.Tests.csproj) | Main unit and integration test suite. |
-| | [`Tests/Workflows.Storage.Tests`](Tests/Workflows.Storage.Tests/Workflows.Storage.Tests.csproj) | Storage provider conformance test suite. |
-| | [`Tests/Workflows.OutOfProcess.Tests`](Tests/Workflows.OutOfProcess.Tests/Workflows.OutOfProcess.Tests.csproj) | Out-of-process worker supervision test suite. |
-| | [`Tests/Workflows.ProviderIsolation.Tests`](Tests/Workflows.ProviderIsolation.Tests/Workflows.ProviderIsolation.Tests.csproj) | Verifies a PostgreSQL consumer builds without SQLite dependencies. |
-| | [`Workflows.Runner.TestShell`](Tests/Workflows.Runner.TestShell/Workflows.Runner.TestShell.csproj) | Test shell helper harness for runner verification. |
-| **Benchmarks** (`Benchmarks/`) | [`Workflows.Benchmarks`](Benchmarks/Workflows.Benchmarks/Workflows.Benchmarks.csproj) | BenchmarkDotNet performance suites for the runner and storage layers. |
+| | [`Tests/ResumableFunctions.Runner.Tests`](Tests/ResumableFunctions.Runner.Tests/ResumableFunctions.Runner.Tests.csproj) | Main unit and integration test suite. |
+| | [`Tests/ResumableFunctions.Storage.Tests`](Tests/ResumableFunctions.Storage.Tests/ResumableFunctions.Storage.Tests.csproj) | Storage provider conformance test suite. |
+| | [`Tests/ResumableFunctions.OutOfProcess.Tests`](Tests/ResumableFunctions.OutOfProcess.Tests/ResumableFunctions.OutOfProcess.Tests.csproj) | Out-of-process worker supervision test suite. |
+| | [`Tests/ResumableFunctions.ProviderIsolation.Tests`](Tests/ResumableFunctions.ProviderIsolation.Tests/ResumableFunctions.ProviderIsolation.Tests.csproj) | Verifies a PostgreSQL consumer builds without SQLite dependencies. |
+| | [`ResumableFunctions.Runner.TestShell`](Tests/ResumableFunctions.Runner.TestShell/ResumableFunctions.Runner.TestShell.csproj) | Test shell helper harness for runner verification. |
+|  | [`ResumableFunctions.Benchmarks`](Tests/ResumableFunctions.Benchmarks/ResumableFunctions.Benchmarks.csproj) | BenchmarkDotNet performance suites for the runner and storage layers. |
 
-> **Layering rule:** projects under `Core/`, `Definition/`, and `Runtime/` never reference a concrete storage provider — they depend only on the repository contracts in `Workflows.Abstraction`. `Hosting/Workflows.Hosting.InProcess` is the provider-neutral composition root and accepts a configured store adapter. Provider-specific convenience APIs live in separate extension projects such as `Hosting/Workflows.Hosting.InProcess.Sqlite`.
+> **Layering rule:** projects under `Core/`, `Authoring/`, and the runtime engine never reference a concrete storage provider — they depend only on the repository contracts in `ResumableFunctions.Abstraction`. `Runtime/ResumableFunctions.Hosting.InProcess` is the provider-neutral composition root and accepts a configured store adapter. Provider-specific convenience APIs live in separate extension projects such as `Runtime/ResumableFunctions.Hosting.InProcess.Sqlite`.
 
 ---
 
 ## 💻 Writing a Workflow
 
-Workflows are authored by inheriting from `WorkflowContainer` and returning `IAsyncEnumerable<Wait>`.
+ResumableFunctions are authored by inheriting from `WorkflowContainer` and returning `IAsyncEnumerable<Wait>`.
 
 ```csharp
-using Workflows.Definition;
+using ResumableFunctions.Definition;
 
 [Workflow("OrderProcessingWorkflow", 1)]
 public sealed partial class OrderProcessingWorkflow : WorkflowContainer
@@ -167,17 +167,17 @@ public sealed partial class OrderProcessingWorkflow : WorkflowContainer
 
 ## 🛠️ CLI Suite (`dotnet-wf`)
 
-The engine includes `dotnet-wf` (`Workflows.Tools.CLI`) for CI/CD and developer workflows:
+The engine includes `dotnet-wf` (`ResumableFunctions.Tools.CLI`) for CI/CD and developer workflows:
 
 ```bash
 # Extract contract schemas from workflow assembly
-dotnet wf schema --assembly "./bin/Release/net10.0/OrderWorkflows.dll" --out "./_Schemas"
+dotnet wf schema --assembly "./bin/Release/net10.0/OrderResumableFunctions.dll" --out "./_Schemas"
 
 # Verify schema compatibility gate in CI/CD pipeline (exits 1 on breaking drift)
-dotnet wf verify --old "./bin/V1/OrderWorkflows.dll" --new "./bin/V2/OrderWorkflows.dll"
+dotnet wf verify --old "./bin/V1/OrderResumableFunctions.dll" --new "./bin/V2/OrderResumableFunctions.dll"
 
 # Generate deployment manifest for worker supervisor
-dotnet wf compare --old "./bin/V1/Workflows.dll" --new "./bin/V2/Workflows.dll" --out "./Publish"
+dotnet wf compare --old "./bin/V1/ResumableFunctions.dll" --new "./bin/V2/ResumableFunctions.dll" --out "./Publish"
 
 # Generate strongly-typed C# WorkflowMigration boilerplate
 dotnet wf migrate --workflow "OrderProcessingWorkflow" --from 1 --to 2 --out "./Migrations"
@@ -198,7 +198,7 @@ Interactive terminal dashboard to launch workflows, inspect active SQLite wait t
 
 ### 2. Run the Embedded Admin Web UI Demo
 ```bash
-dotnet run --project Samples/Workflows.Admin.UI.Sample/Workflows.Admin.UI.Sample.csproj
+dotnet run --project Samples/ResumableFunctions.Admin.UI.Sample/ResumableFunctions.Admin.UI.Sample.csproj
 ```
 Starts an ASP.NET Core server hosting the Admin UI at `http://localhost:5000/admin`. Explore active instances, visual DAG network graphs, step trace timelines, and live signal dispatching.
 
@@ -214,8 +214,8 @@ Demonstrates spawning isolated out-of-process worker sub-processes managed over 
 
 - 📘 [Project Summary Sheet](_Documents/PROJECT_SUMMARY.md)
 - 📘 [Project Dependency Graph](_Documents/ProjectDependencies.md)
-- 📘 [Wiki Documentation](Workflows.wiki/Home.md)
+- 📘 [Wiki Documentation](ResumableFunctions.wiki/Home.md)
 - 📘 [HowTo & Migration Guides](_Documents/HowTo/index.md)
-- 📘 [Admin Web UI Overview](Administration/Workflows.Admin.UI/README.md)
-- 📘 [CLI Tool Suite Reference](Tools/Workflows.Tools.CLI/README.md)
-- 📘 [Roslyn Analyzers Guide](Definition/Workflows.Analyzers/README.md)
+- 📘 [Admin Web UI Overview](Operations/ResumableFunctions.Admin.UI/README.md)
+- 📘 [CLI Tool Suite Reference](Operations/ResumableFunctions.Tools.CLI/README.md)
+- 📘 [Roslyn Analyzers Guide](Authoring/ResumableFunctions.Analyzers/README.md)

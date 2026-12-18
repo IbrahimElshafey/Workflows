@@ -19,7 +19,7 @@ Ordered so each phase protects the next. I can't push to your repo (read-only cl
 - Check whether `SerializationRules.cs` already flags those two cases at compile time. If not, add the rules so the harness isn't the only line of defense.
 - **Done when:** all existing workflow tests pass in both modes, and the negative tests fail with a clear message.
 
-**Test project split.** Create `Workflows.Runner.Tests` (pure runner and analyzer), `Workflows.Storage.Tests` (SQLite, with a Postgres/SQL Server matrix via Testcontainers or CI services), and `Workflows.OutOfProcess.Tests`. Update CI to run them as a matrix. **Done when:** CI shows per-provider results.
+**Test project split.** Create `ResumableFunctions.Runner.Tests` (pure runner and analyzer), `ResumableFunctions.Storage.Tests` (SQLite, with a Postgres/SQL Server matrix via Testcontainers or CI services), and `ResumableFunctions.OutOfProcess.Tests`. Update CI to run them as a matrix. **Done when:** CI shows per-provider results.
 
 ## Phase 2: saga reliability (about 1 week)
 
@@ -39,7 +39,7 @@ Ordered so each phase protects the next. I can't push to your repo (read-only cl
    - candidate matching in `SaveContextSyncAsync`
    - instance loading in `ProcessSignalAsync`
    - external-wait hydration
-2. Add a `Workflows.Benchmarks` project using BenchmarkDotNet, with two benchmarks:
+2. Add a `ResumableFunctions.Benchmarks` project using BenchmarkDotNet, with two benchmarks:
    - a pure Runner tick, in memory
    - a signal-to-commit round trip on SQLite and on Postgres
 3. Publish the measured numbers in the README with the hardware and provider noted, and run the benchmarks as a non-blocking CI job.

@@ -14,7 +14,7 @@ During compilation, the Source Generator breaks the workflow down into **Basic B
 
 ```json
 {
-  "WorkflowName": "MyCompany.Workflows.Billing.v1_0_0.InvoiceProcessingWorkflow",
+  "WorkflowName": "MyCompany.ResumableFunctions.Billing.v1_0_0.InvoiceProcessingWorkflow",
   "ControlFlowTopology": {
     "TotalBasicBlocks": 4,
     "ExecutionEdges": [
@@ -26,7 +26,7 @@ During compilation, the Source Generator breaks the workflow down into **Basic B
     "BlockPayloads": {
       "Block_1": [
         {
-          "WaitType": "MyCompany.Workflows.Waits.ApprovalWait",
+          "WaitType": "MyCompany.ResumableFunctions.Waits.ApprovalWait",
           "EvaluatedProperties": {
             "Name": "ManagerApproval",
             "TimeoutDays": "3"
@@ -35,7 +35,7 @@ During compilation, the Source Generator breaks the workflow down into **Basic B
       ],
       "Block_2": [
         {
-          "WaitType": "MyCompany.Workflows.Waits.DelayWait",
+          "WaitType": "MyCompany.ResumableFunctions.Waits.DelayWait",
           "EvaluatedProperties": {
             "Duration": "00:05:00"
           }
@@ -51,7 +51,7 @@ During compilation, the Source Generator breaks the workflow down into **Basic B
 
 To validate the payload details of each state suspension step, the analyzer intercepts every `YieldStatementSyntax`. It combines Semantic Model type-resolution with **Constant Expression Evaluation** to safely extract the data configuration of your rich `Wait` objects:
 
-* **Object Initializers & Constructors:** Whether a developer declares `new ApprovalWait { Name = "ManagerApproval" }` or calls a helper factory method like `yield return GetApprovalWait();`, the Semantic Model resolves the underlying output type back to its fully qualified name (`MyCompany.Workflows.Waits.ApprovalWait`).
+* **Object Initializers & Constructors:** Whether a developer declares `new ApprovalWait { Name = "ManagerApproval" }` or calls a helper factory method like `yield return GetApprovalWait();`, the Semantic Model resolves the underlying output type back to its fully qualified name (`MyCompany.ResumableFunctions.Waits.ApprovalWait`).
 * **Constant Value Evaluation:** The analyzer evaluates the right-hand expressions or arguments passed to the `Wait` properties using `semanticModel.GetConstantValue()`. These values are stored as stringified key-value pairs under `EvaluatedProperties`.
 
 #### 3. Execution Pass/Fail Validation Invariants

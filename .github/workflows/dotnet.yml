@@ -25,10 +25,10 @@ jobs:
     - name: Verify storage dependencies after restore
       shell: pwsh
       run: |
-        foreach ($project in Get-ChildItem DataStore/Workflows.Storage.*/*.csproj) {
+        foreach ($project in Get-ChildItem DataStore/ResumableFunctions.Storage.*/*.csproj) {
           $path = Join-Path $project.DirectoryName 'obj/project.assets.json'
           $assets = Get-Content -LiteralPath $path -Raw -ErrorAction Stop | ConvertFrom-Json -AsHashtable
-          $forbidden = $assets.libraries.Keys -match '^Workflows\.(Authoring|Definition|Common\.Abstraction|Communication\.Abstraction|Shared)/'
+          $forbidden = $assets.libraries.Keys -match '^ResumableFunctions\.(Authoring|Definition|Common\.Abstraction|Communication\.Abstraction|Shared)/'
           if ($forbidden) {
             throw "$($project.Name) pulls in $($forbidden -join ', ')"
           }
@@ -37,8 +37,8 @@ jobs:
       run: dotnet build --no-restore
     - name: Verify PostgreSQL consumer excludes SQLite
       run: |
-        assets=Tests/Workflows.ProviderIsolation.Tests/obj/project.assets.json
-        deps=Tests/Workflows.ProviderIsolation.Tests/bin/Debug/net11.0/Workflows.ProviderIsolation.Tests.deps.json
+        assets=Tests/ResumableFunctions.ProviderIsolation.Tests/obj/project.assets.json
+        deps=Tests/ResumableFunctions.ProviderIsolation.Tests/bin/Debug/net11.0/ResumableFunctions.ProviderIsolation.Tests.deps.json
         if grep -qi sqlite "$assets" "$deps"; then
           echo "SQLite leaked into the PostgreSQL consumer build"
           exit 1
@@ -52,13 +52,13 @@ jobs:
       matrix:
         include:
           - name: runner
-            project: Tests/Workflows.Runner.Tests/Workflows.Runner.Tests.csproj
+            project: Tests/ResumableFunctions.Runner.Tests/ResumableFunctions.Runner.Tests.csproj
           - name: storage-sqlite
-            project: Tests/Workflows.Storage.Tests/Workflows.Storage.Tests.csproj
+            project: Tests/ResumableFunctions.Storage.Tests/ResumableFunctions.Storage.Tests.csproj
           - name: out-of-process
-            project: Tests/Workflows.OutOfProcess.Tests/Workflows.OutOfProcess.Tests.csproj
+            project: Tests/ResumableFunctions.OutOfProcess.Tests/ResumableFunctions.OutOfProcess.Tests.csproj
           - name: provider-isolation
-            project: Tests/Workflows.ProviderIsolation.Tests/Workflows.ProviderIsolation.Tests.csproj
+            project: Tests/ResumableFunctions.ProviderIsolation.Tests/ResumableFunctions.ProviderIsolation.Tests.csproj
 
     name: test (${{ matrix.name }})
 
@@ -95,9 +95,9 @@ jobs:
       with:
         global-json-file: global.json
     - name: Restore dependencies
-      run: dotnet restore Benchmarks/Workflows.Benchmarks/Workflows.Benchmarks.csproj
+      run: dotnet restore Tests/ResumableFunctions.Benchmarks/ResumableFunctions.Benchmarks.csproj
     - name: Run benchmarks (quick)
-      run: dotnet run -c Release --no-restore --project Benchmarks/Workflows.Benchmarks -- --quick
+      run: dotnet run -c Release --no-restore --project Tests/ResumableFunctions.Benchmarks -- --quick
     - name: Upload benchmark results
       if: always()
       uses: actions/upload-artifact@v4

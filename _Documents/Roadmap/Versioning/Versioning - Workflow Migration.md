@@ -407,7 +407,7 @@ public abstract class WorkflowMigration<TOld, TNew> : MigrationContainer
 ```
 
 > [!NOTE]
-> Only the interface names `IOrchestrator`, `WaitInfrastructureDto`, `SubWorkflowWaitDto`, `MigratedWait` and `MigrationStrategy` live in the `Workflows.*` assemblies — `WorkflowMigration<,>` and `MigrationContainer` live in `Workflows.Definition`, while `WorkflowMigrationExecutor` lives in `Workflows.Runner`.
+> Only the interface names `IOrchestrator`, `WaitInfrastructureDto`, `SubWorkflowWaitDto`, `MigratedWait` and `MigrationStrategy` live in the `ResumableFunctions.*` assemblies — `WorkflowMigration<,>` and `MigrationContainer` live in `ResumableFunctions.Definition`, while `WorkflowMigrationExecutor` lives in `ResumableFunctions.Runner`.
 
 > [!NOTE]
 > `MigrateSubWorkflowState` has a default implementation that auto-remaps the child's checkpoint by name. The developer only needs to override it when the sub-workflow's internal step sequence or naming changed between versions.
@@ -526,5 +526,5 @@ To retry a failed migration today, re-run the migration entry point for that `Wo
 
 ### 8.3 Version pinning during rollback
 
-Active instances never silently move to a newer binary: routing is capability-based (`WorkerCapabilities` → `WorkerProcessSupervisor.ResolveWorkerVersionForWorkflow`), so an instance at `WorkflowVersion = 1` keeps dispatching to the worker version that registered that capability until it is migrated or completes. If the V1 worker binary is no longer deployed, the instance cannot be routed — the supervisor only spawns workers from `Workflows.Runner.dll` next to the host, so keep the archived worker build deployed for as long as V1 instances remain active.
+Active instances never silently move to a newer binary: routing is capability-based (`WorkerCapabilities` → `WorkerProcessSupervisor.ResolveWorkerVersionForWorkflow`), so an instance at `WorkflowVersion = 1` keeps dispatching to the worker version that registered that capability until it is migrated or completes. If the V1 worker binary is no longer deployed, the instance cannot be routed — the supervisor only spawns workers from `ResumableFunctions.Runner.dll` next to the host, so keep the archived worker build deployed for as long as V1 instances remain active.
 

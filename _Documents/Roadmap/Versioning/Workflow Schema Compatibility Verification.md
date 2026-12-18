@@ -10,16 +10,16 @@ The **Workflow Schema Compatibility Verification** module is integrated directly
 
 ```bash
 # 1. Offline Comparison & Verification (Default Mode - No DB required)
-dotnet wf verify --old ./bin/V1/Workflows.dll --new ./bin/V2/Workflows.dll
+dotnet wf verify --old ./bin/V1/ResumableFunctions.dll --new ./bin/V2/ResumableFunctions.dll
 
 # 2. Extract and Output Versioned JSON Schemas
-dotnet wf schema --assembly ./bin/V2/Workflows.dll --out ./_Schemas/
+dotnet wf schema --assembly ./bin/V2/ResumableFunctions.dll --out ./_Schemas/
 
 # 3. Auto-Generate C# Migration Boilerplate Classes for Breaking Changes
-dotnet wf migrate --old ./bin/V1/Workflows.dll --new ./bin/V2/Workflows.dll --out ./Migrations/
+dotnet wf migrate --old ./bin/V1/ResumableFunctions.dll --new ./bin/V2/ResumableFunctions.dll --out ./Migrations/
 
 # 4. Interactive Pre-Publish Wizard (Generates deployment-manifest.json)
-dotnet wf compare --old ./bin/V1/Workflows.dll --new ./bin/V2/Workflows.dll [--db "Data Source=prod.db"]
+dotnet wf compare --old ./bin/V1/ResumableFunctions.dll --new ./bin/V2/ResumableFunctions.dll [--db "Data Source=prod.db"]
 ```
 
 ---

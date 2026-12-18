@@ -8,22 +8,22 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Schema.Generation;
-using Workflows.Abstraction.DTOs;
-using Workflows.Abstraction.DTOs.Registration;
-using Workflows.Abstraction.DTOs.Waits;
-using Workflows.Abstraction.Enums;
-using Workflows.Abstraction.Orchestrator;
-using Workflows.Abstraction.Persistence;
-using Workflows.Abstraction.Runner;
-using Workflows.Authoring.Registration;
-using Workflows.Communication.Abstraction;
-using Workflows.Hosting.InProcess;
-using Workflows.Primitives;
-using Workflows.Storage.EntityFrameworkCore;
-using Workflows.Shared;
-using Workflows.Runner;
-using Workflows.Orchestrator;
-using Workflows.SignalSender;
+using ResumableFunctions.Abstraction.DTOs;
+using ResumableFunctions.Abstraction.DTOs.Registration;
+using ResumableFunctions.Abstraction.DTOs.Waits;
+using ResumableFunctions.Abstraction.Enums;
+using ResumableFunctions.Abstraction.Orchestrator;
+using ResumableFunctions.Abstraction.Persistence;
+using ResumableFunctions.Abstraction.Runner;
+using ResumableFunctions.Authoring.Registration;
+using ResumableFunctions.Communication.Abstraction;
+using ResumableFunctions.Hosting.InProcess;
+using ResumableFunctions.Primitives;
+using ResumableFunctions.Storage.EntityFrameworkCore;
+using ResumableFunctions.Shared;
+using ResumableFunctions.Runner;
+using ResumableFunctions.Orchestrator;
+using ResumableFunctions.SignalSender;
 
 namespace InProcessSqliteSample
 {
@@ -33,11 +33,11 @@ namespace InProcessSqliteSample
 
         public static async Task Main(string[] args)
         {
-            Console.Title = "Workflows In-Process SQLite Sample Console";
+            Console.Title = "ResumableFunctions In-Process SQLite Sample Console";
             var dbPath = ".\\sample_workflows.db";
 
             Console.WriteLine("==================================================================");
-            Console.WriteLine("       Workflows Engine - In-Process SQLite Interactive Sample     ");
+            Console.WriteLine("       ResumableFunctions Engine - In-Process SQLite Interactive Sample     ");
             Console.WriteLine("==================================================================");
             Console.WriteLine($"Using database file: '{dbPath}' (persistent)\n");
 
@@ -45,8 +45,8 @@ namespace InProcessSqliteSample
             var services = new ServiceCollection();
 
             // Standard runner and shared dependencies
-            services.AddWorkflowsShared();
-            services.AddWorkflowsRunner();
+            services.AddResumableFunctionsShared();
+            services.AddResumableFunctionsRunner();
             services.AddSingleton<JSchemaGenerator>();
 
             // Register deferred command handlers (resolved manually after orchestrator dispatches the notification)
@@ -54,7 +54,7 @@ namespace InProcessSqliteSample
             services.AddTransient<ShipOrderHandler>();
 
             // Setup in-process host with SQLite provider
-            services.AddWorkflowsInProcessHost($"Data Source={dbPath}");
+            services.AddResumableFunctionsInProcessHost($"Data Source={dbPath}");
 
             // Configure Console transport for command routing in addition to defaults
             services.AddSingleton<ConsoleMessageTransport>();
@@ -86,7 +86,7 @@ namespace InProcessSqliteSample
             // 2. Initialize DB Schema
             using (var scope = _serviceProvider.CreateScope())
             {
-                var dbContext = scope.ServiceProvider.GetRequiredService<WorkflowsDbContext>();
+                var dbContext = scope.ServiceProvider.GetRequiredService<ResumableFunctionsDbContext>();
                 dbContext.Database.EnsureCreated();
             }
 
@@ -137,7 +137,7 @@ namespace InProcessSqliteSample
             // 3.5. Restore dispatched deferred commands from DB on startup (for app restarts)
             using (var scope = _serviceProvider.CreateScope())
             {
-                var dbContext = scope.ServiceProvider.GetRequiredService<WorkflowsDbContext>();
+                var dbContext = scope.ServiceProvider.GetRequiredService<ResumableFunctionsDbContext>();
                 var activeInstances = await dbContext.WorkflowInstances.ToListAsync();
                 var sent = (await dbContext.OutboxMessages
                     .Where(x => x.Status == 1 && !dbContext.CommandResults.Any(r => r.CommandWaitId == x.CommandWaitId))
@@ -265,7 +265,7 @@ namespace InProcessSqliteSample
         {
             Console.WriteLine("\n--- Active Workflow Instances in Database ---");
             using var scope = _serviceProvider.CreateScope();
-            var db = scope.ServiceProvider.GetRequiredService<WorkflowsDbContext>();
+            var db = scope.ServiceProvider.GetRequiredService<ResumableFunctionsDbContext>();
 
             var instances = await db.WorkflowInstances.AsNoTracking().ToListAsync();
             if (instances.Count == 0)

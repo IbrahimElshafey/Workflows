@@ -41,7 +41,7 @@ public interface IMessageDispatcher
 
 ## 2. In-Process Message Transport Configuration
 
-By default, the engine is bootstrapped under `Workflows.Hosting.InProcess` using loopback/in-memory messaging transports. 
+By default, the engine is bootstrapped under `ResumableFunctions.Hosting.InProcess` using loopback/in-memory messaging transports. 
 
 ### Bootstrapping in `InProcessHost.cs`
 At startup, the host registers `InProcessMessageTransport` and `InProcessMessageSubscriber` to handle all traffic.

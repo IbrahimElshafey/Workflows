@@ -1,6 +1,6 @@
 # Engine Performance & Scaling: Optimizations and Architecture
 
-This document describes planned performance optimizations, concurrency safeguards, and scaling architectural features for the Workflows engine.
+This document describes planned performance optimizations, concurrency safeguards, and scaling architectural features for the ResumableFunctions engine.
 
 ## 1. High-Performance JSON Serialization (Newtonsoft.Json Settings)
 

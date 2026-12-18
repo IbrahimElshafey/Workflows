@@ -1,8 +1,8 @@
 using System.Reflection;
 using WorkflowSample;
 using WorkflowSample.DataObject;
-using Workflows.Abstraction.DTOs.Waits;
-using Workflows.Authoring;
+using ResumableFunctions.Abstraction.DTOs.Waits;
+using ResumableFunctions.Authoring;
 
 Console.WriteLine("=== Testing Workflow State Management (DSL Layer) ===\n");
 

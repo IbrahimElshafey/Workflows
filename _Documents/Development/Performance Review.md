@@ -1,6 +1,6 @@
-# 🏗️ Workflows Engine - Performance Review & Optimizations
+# 🏗️ ResumableFunctions Engine - Performance Review & Optimizations
 
-We have conducted a thorough review of the Workflows codebase. While the architecture is designed for high performance (hybrid model, compiled delegates, no replay overhead), we identified several critical bottlenecks—primarily **N+1 Database Queries** and **redundant reflection/compilation overhead** in execution hot paths.
+We have conducted a thorough review of the ResumableFunctions codebase. While the architecture is designed for high performance (hybrid model, compiled delegates, no replay overhead), we identified several critical bottlenecks—primarily **N+1 Database Queries** and **redundant reflection/compilation overhead** in execution hot paths.
 
 Below is the detailed analysis of the performance bottlenecks, their architectural impact, and proposed solutions.
 
@@ -25,7 +25,7 @@ Below is the detailed analysis of the performance bottlenecks, their architectur
 | 2 | `IWorkflowStore.GetInstanceStatesAsync(IReadOnlyCollection<Guid>)` loads every candidate with one `Where(ids.Contains(i.Id))` query and reuses warm `IWorkflowInstanceCache` entries. `Orchestrator.ProcessSignalAsync` uses it instead of looping `GetInstanceStateAsync`. | `1 x candidates` | `1` (+1 external-child hydration per instance) | `InstanceStateBulkLoadTests.GetInstanceStatesAsync_ShouldLoadAllInstancesWithAConstantNumberOfQueries` |
 | 3 | `HydrateExternalChildWaitsAsync` collects every `ExternalGroupWaitDto` in the tree first and hydrates them from a single `ExternalChildWaits` query grouped by `ParentWaitId`, instead of one query per group. | `1 x external groups` | `1` per instance | `InstanceStateBulkLoadTests` (asserts `1 + N` commands for `N` instances) |
 
-Measured numbers for the runner tick and the signal-to-commit round trip are produced by `Benchmarks/Workflows.Benchmarks`; see the note in the "Measured performance" section below rather than relying on the estimates in this review.
+Measured numbers for the runner tick and the signal-to-commit round trip are produced by `Tests/ResumableFunctions.Benchmarks`; see the note in the "Measured performance" section below rather than relying on the estimates in this review.
 
 ---
 
@@ -34,7 +34,7 @@ Measured numbers for the runner tick and the signal-to-commit round trip are pro
 ### 1. N+1 DB Queries in `SaveContextSyncAsync` Candidate Matching
 
 #### Code Location
-[WorkflowStore.cs:L82-L103](../../DataStore/Workflows.Storage.EntityFrameworkCore/WorkflowStore.cs#L82-L103)
+[WorkflowStore.cs:L82-L103](../../DataStore/ResumableFunctions.Storage.EntityFrameworkCore/WorkflowStore.cs#L82-L103)
 
 #### The Problem
 When checking for candidate running instances to match/reuse during context saving:
@@ -65,7 +65,7 @@ This reduces the DB queries from **O(N) to 0** for this matching phase, executin
 ### 2. N+1 DB Queries in `Orchestrator.ProcessSignalAsync` Instance Loading
 
 #### Code Location
-[Orchestrator.cs:L236-L250](../../Runtime/Workflows.Orchestrator/Orchestrator.cs#L236-L250)
+[Orchestrator.cs:L236-L250](../../Runtime/ResumableFunctions.Orchestrator/Orchestrator.cs#L236-L250)
 
 #### The Problem
 When routing incoming signals, `ProcessSignalAsync` retrieves a list of candidate `instanceIds` and loads their states one-by-one in a loop:
@@ -93,12 +93,12 @@ This is a textbook N+1 query problem, especially critical for broadcast signals 
 ### 3. N+1 DB Queries in `WorkflowStore` External Waits Hydration
 
 #### Code Location
-[WorkflowStore.cs:L451-L470](../../DataStore/Workflows.Storage.EntityFrameworkCore/WorkflowStore.cs#L451-L470)
+[WorkflowStore.cs:L451-L470](../../DataStore/ResumableFunctions.Storage.EntityFrameworkCore/WorkflowStore.cs#L451-L470)
 
 #### The Problem
 To hydrate external child waits, the store traverses the wait hierarchy and queries the database for *each* external group wait it encounters:
 ```csharp
-internal static async Task HydrateExternalChildWaitsAsync(WorkflowsDbContext dbContext, Guid instanceId, List<WaitInfrastructureDto> waits)
+internal static async Task HydrateExternalChildWaitsAsync(ResumableFunctionsDbContext dbContext, Guid instanceId, List<WaitInfrastructureDto> waits)
 {
     foreach (var wait in waits)
     {
@@ -129,7 +129,7 @@ HydrateExternalChildWaitsFromList(waits, extChildWaits); // Pure in-memory mappi
 ### 4. ITemplateRepository Missing In-Memory Cache
 
 #### Code Location
-[TemplateRepository.cs](../../DataStore/Workflows.Storage.EntityFrameworkCore/TemplateRepository.cs)
+[TemplateRepository.cs](../../DataStore/ResumableFunctions.Storage.EntityFrameworkCore/TemplateRepository.cs)
 
 #### The Problem
 `TemplateRepository` is queried on every mapping operation and signal evaluation (via `SignalPreFilter`) to fetch expressions. Because it is scoped, it hits EF's `Find` on every call, requiring change-tracker lookups or database queries for static/immutable template rows.
@@ -146,7 +146,7 @@ Check the cache first in `GetTemplate`, and populate/invalidate it in `SaveTempl
 ### 5. Redundant Expression Compilation in `Mapper.cs`
 
 #### Code Location
-[Mapper.cs:L331-L340](../../Runtime/Workflows.Runner/Mapper.cs#L331-L340) & [Mapper.cs:L546-L555](../../Runtime/Workflows.Runner/Mapper.cs#L546-L555)
+[Mapper.cs:L331-L340](../../Runtime/ResumableFunctions.Runner/Mapper.cs#L331-L340) & [Mapper.cs:L546-L555](../../Runtime/ResumableFunctions.Runner/Mapper.cs#L546-L555)
 
 #### The Problem
 When mapping command and signal waits, `Mapper.cs` compiles the `instanceExactMatchExpr` every single time to evaluate the exact match part, even though this delegate could be reused:
@@ -168,7 +168,7 @@ Since compiled delegates are already cached inside `SignalCompletionChecker.Sign
 ### 6. Reflection and `Activator.CreateInstance` in Sub-workflows
 
 #### Code Location
-[WorkflowRunLoop.cs:L149-L167](../../Runtime/Workflows.Runner/WorkflowRunLoop.cs#L149-L167) & [WorkflowStateService.cs:L116-L135](../../Runtime/Workflows.Runner/Pipeline/WorkflowStateService.cs#L116-L135)
+[WorkflowRunLoop.cs:L149-L167](../../Runtime/ResumableFunctions.Runner/WorkflowRunLoop.cs#L149-L167) & [WorkflowStateService.cs:L116-L135](../../Runtime/ResumableFunctions.Runner/Pipeline/WorkflowStateService.cs#L116-L135)
 
 #### The Problem
 When invoking a sub-workflow:
@@ -199,17 +199,17 @@ We will verify these performance enhancements using:
 
 ## Measured performance
 
-`Benchmarks/Workflows.Benchmarks` is the only source of performance numbers for this repository.
+`Tests/ResumableFunctions.Benchmarks` is the only source of performance numbers for this repository.
 Every figure below was produced by that project; nothing in this document is an estimate.
 
 ### How to reproduce
 
 ```powershell
 # Both suites, short runs (about two minutes on the reference machine)
-dotnet run -c Release --project Benchmarks/Workflows.Benchmarks -- --quick
+dotnet run -c Release --project Tests/ResumableFunctions.Benchmarks -- --quick
 
 # One suite only
-dotnet run -c Release --project Benchmarks/Workflows.Benchmarks -- --quick --filter SignalToCommit
+dotnet run -c Release --project Tests/ResumableFunctions.Benchmarks -- --quick --filter SignalToCommit
 ```
 
 `--quick` selects `Job.ShortRun` (3 warmup + 3 measured iterations) on the in-process emit

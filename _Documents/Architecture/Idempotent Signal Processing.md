@@ -1,6 +1,6 @@
 # Idempotent Signal Processing: Event & Signal Deduplication
 
-This document specifies the design for enforcing **idempotence** across incoming signals and command execution results in the Workflows engine.
+This document specifies the design for enforcing **idempotence** across incoming signals and command execution results in the ResumableFunctions engine.
 
 ---
 

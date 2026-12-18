@@ -1,9 +1,9 @@
 ~~Outdated , to update
-# High-Performance Workflows Engine: Commands System Specifications
+# High-Performance ResumableFunctions Engine: Commands System Specifications
 
 ## 1. Architectural Philosophy & Purpose
 
-The Workflows Engine enforces a strict separation between **Compute Logic (The Stateless Runner)** and **I/O, Persistence, and Routing (The Orchestrator)**.
+The ResumableFunctions Engine enforces a strict separation between **Compute Logic (The Stateless Runner)** and **I/O, Persistence, and Routing (The Orchestrator)**.
 
 To maintain 100% infrastructure agnosticism within the domain logic layer, workflows are completely forbidden from executing side effects directly (e.g., querying external databases, making direct HTTP calls, or publishing directly to raw message brokers). Instead, workflows are purely logical state-machines that run inside a stateless compute loop, changing memory fields and yielding **Intents** back to the framework infrastructure.
 

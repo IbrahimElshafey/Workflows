@@ -44,7 +44,7 @@ These wrappers pull `ExplicitState` from the parent `Wait` object at invocation 
 
 ### 2. **CommandBuilder - Added Missing Implicit Operator**
 
-**File:** `Definition\Workflows.Definition\CommandWait.cs`
+**File:** `Authoring\ResumableFunctions.Definition\CommandWait.cs`
 
 **Added:**
 ```csharp
@@ -58,7 +58,7 @@ public static implicit operator Wait(StatefulCommandBuilder<TCommand, TResult, T
 
 ### 3. **WorkflowTemplateCache - Enhanced Invokers**
 
-**File:** `Runtime\Workflows.Runner\Cache\WorkflowTemplateCache.cs`
+**File:** `Runtime\ResumableFunctions.Runner\Cache\WorkflowTemplateCache.cs`
 
 **Added New Cache Methods:**
 
@@ -114,7 +114,7 @@ public Func<object, object, object, bool> GetOrAddGroupFilterInvoker(Type filter
 
 ### 4. **WorkflowRunner - Pass ExplicitState Everywhere**
 
-**File:** `Runtime\Workflows.Runner\WorkflowRunner.cs`
+**File:** `Runtime\ResumableFunctions.Runner\WorkflowRunner.cs`
 
 #### Signal Processing (Updated)
 ```csharp
@@ -169,7 +169,7 @@ private async Task<AsyncResult> ExecuteCommandAsync(
 
 ### 5. **StateMachineObject - State Persistence**
 
-**File:** `Core\Workflows.Abstraction\DTOs\StateMachineObject.cs`
+**File:** `Core\ResumableFunctions.Abstraction\DTOs\StateMachineObject.cs`
 
 **Existing Property:**
 ```csharp
@@ -185,7 +185,7 @@ This dictionary stores `Wait.ExplicitState` keyed by `Wait.Id`, ensuring:
 
 ### 6. **Mapper - Save and Restore ExplicitState**
 
-**File:** `Runtime\Workflows.Runner\Mapper.cs`
+**File:** `Runtime\ResumableFunctions.Runner\Mapper.cs`
 
 #### Saving State (WorkflowRunner)
 ```csharp
@@ -339,7 +339,7 @@ yield return WaitGroup([signal1, signal2], "ParallelWaits")
 
 ## Migration Guide
 
-### For Existing Workflows
+### For Existing ResumableFunctions
 
 **Before (with closures - not allowed):**
 ```csharp

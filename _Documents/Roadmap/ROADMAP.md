@@ -1,6 +1,6 @@
-# 🗺️ Workflows Engine: Master Feature Status & Priority Roadmap
+# 🗺️ ResumableFunctions Engine: Master Feature Status & Priority Roadmap
 
-This document serves as the single master source of truth tracking the feature status, architecture safeguards, and prioritized implementation roadmap for the Workflows engine codebase.
+This document serves as the single master source of truth tracking the feature status, architecture safeguards, and prioritized implementation roadmap for the ResumableFunctions engine codebase.
 
 **Last reviewed:** 2026-11-19 | **Test suite:** 152 `[Fact]`/`[Theory]` methods across 28 test classes, all passing ✅
 
@@ -27,7 +27,7 @@ This document serves as the single master source of truth tracking the feature s
 | **2.5** | OpenTelemetry Tracing | 🔴 Not Started | Needs `ActivitySource` instrumentation across orchestrator/runner | [Telemetry Spec](../Architecture/Telemetry%20%26%20OpenTelemetry%20Integration.md) |
 | **2.6** | Schema Compatibility Verification CLI (`dotnet-wf`) | ✅ Implemented | `dotnet-wf` CLI tool (`WorkflowDiffAnalyzer`, `DeploymentManifestGenerator`) | [Schema Spec](Versioning/Workflow%20Schema%20Compatibility%20Verification.md) |
 | **2.7** | Worker Supervision & DB Capability Routing | ✅ Implemented | `WorkerProcessSupervisor`, `WorkerCapabilityEntity`, and `WorkerDrainWorker` | [Out-of-Process Architecture](Versioning/Out-of-Process%20Worker%20Supervisor%20Architecture.md) |
-| **2.8** | Deterministic Outbox Command Idempotency | ✅ Implemented | [`CommandWaitId`](../../DataStore/Workflows.Storage.EntityFrameworkCore/OutboxMessageEntity.cs#L15) unique constraints & outbox deduplication | — |
+| **2.8** | Deterministic Outbox Command Idempotency | ✅ Implemented | [`CommandWaitId`](../../DataStore/ResumableFunctions.Storage.EntityFrameworkCore/OutboxMessageEntity.cs#L15) unique constraints & outbox deduplication | — |
 | **2.9** | Runner Clustering & Work Partitioning | ❌ Deprecated | Replaced by single-unit embedded in-process hosting model | — (obsolete spec removed) |
 
 ---
@@ -62,7 +62,7 @@ This document serves as the single master source of truth tracking the feature s
 * **Implementation Details**:
   - ⬜ `WorkflowInstances.FailureCount` exists only in `DataStore/AddFailureCountAndDlqMessages.sql`; it is not mapped on the `WorkflowInstance` entity.
   - ⬜ Nothing increments or resets `FailureCount` today.
-  - ⬜ `DlqMessageEntity` + `IDlqPublisher`/`NoOpDlqPublisher` exist, but `WorkflowsDbContext` has no `DlqMessages` DbSet and `PublishAsync` is never called. See [Poison & DLQ Spec](../Architecture/Poison%20Message%20%26%20DLQ%20Handling.md).
+  - ⬜ `DlqMessageEntity` + `IDlqPublisher`/`NoOpDlqPublisher` exist, but `ResumableFunctionsDbContext` has no `DlqMessages` DbSet and `PublishAsync` is never called. See [Poison & DLQ Spec](../Architecture/Poison%20Message%20%26%20DLQ%20Handling.md).
 
 ---
 
@@ -84,7 +84,7 @@ This document serves as the single master source of truth tracking the feature s
 #### 7. Telemetry & OpenTelemetry Integration
 * **Goal**: Provide standard distributed tracing and metric logging across services.
 * **Implementation Details**:
-  - Configure a dedicated `ActivitySource` (`Workflows.Engine`).
+  - Configure a dedicated `ActivitySource` (`ResumableFunctions.Engine`).
   - Inject W3C trace context headers into messaging queues and extract them in the Orchestrator.
   - Record execution durations, state size metrics, and workflow failure counters.
 
@@ -114,13 +114,13 @@ This document serves as the single master source of truth tracking the feature s
 ## ⚠️ Architectural Safeguards & Edge Case Rules
 
 ### 1. Concurrent Mutation of Container-Level Collections
-* **Engine Guarantee:** Sibling executions are *logically parallel but physically sequential*. All signal matches, callbacks, and state transitions are serialized through the Orchestrator using instance-level database locks ([`InstanceLockManager`](../../DataStore/Workflows.Storage.EntityFrameworkCore/InstanceLockManager.cs)).
+* **Engine Guarantee:** Sibling executions are *logically parallel but physically sequential*. All signal matches, callbacks, and state transitions are serialized through the Orchestrator using instance-level database locks ([`InstanceLockManager`](../../DataStore/ResumableFunctions.Storage.EntityFrameworkCore/InstanceLockManager.cs)).
 
 ### 2. Compensation & Cancellation Async Dispatch (Outbox-style)
 * **How it works:** When a compensation or cancellation is requested, it is pushed to a background worker channel (`_channel.CompensationWriter` or `_channel.CancellationWriter`) and persisted. `CompensationWorker` and `CancelerWorker` process these requests asynchronously.
 
 ### 3. Worker Sub-Process Draining & OS Memory Reclamation
-* **Implemented Mechanism:** Suspended instances can wait for weeks. To prevent resident process bloat under frequent deployments, [`WorkerDrainWorker`](../../Hosting/Workflows.Hosting.InProcess/WorkerDrainWorker.cs) monitors live DB active instance counts per `DllVersion` and automatically terminates worker processes (`ShutdownWorkerAsync`) when active instance counts reach 0.
+* **Implemented Mechanism:** Suspended instances can wait for weeks. To prevent resident process bloat under frequent deployments, [`WorkerDrainWorker`](../../Runtime/ResumableFunctions.Hosting.InProcess/WorkerDrainWorker.cs) monitors live DB active instance counts per `DllVersion` and automatically terminates worker processes (`ShutdownWorkerAsync`) when active instance counts reach 0.
 
 ### 4. Deep Recursive Schema-Drift (`WF301`) Verification
 * **The Rule:** The Roslyn validator checks top-level properties of state POCOs, generic arguments of `.WithState<TState>()`, and nested object graphs against schema contracts to flag unsafe state shifts before publishing.

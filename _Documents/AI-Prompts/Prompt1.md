@@ -7,7 +7,7 @@ Your task is to write the workflow container class, custom state class, and even
 3. **Pure DSL & POCOs Only:** Generate only the `WorkflowContainer` subclass (with `Run` method DSL) and the POCO classes representing state, event payloads, command payloads, and command results.
 
 ### 🏛️ Core Architectural Rules
-1. **Sealed Class:** Workflows must inherit from `WorkflowContainer` and be marked `sealed`.
+1. **Sealed Class:** ResumableFunctions must inherit from `WorkflowContainer` and be marked `sealed`.
 2. **State Snapshotting:** Container properties are automatically snapshot-serialized. Keep state lightweight (store keys/IDs like `FileId`, not binary streams/PDF bytes).
 3. **Execution Model:** The main method (usually `Run`) returns `IAsyncEnumerable<Wait>` using `yield return`.
 4. **POCO-First:** All events, commands, results, and state parameters must be clean POCOs.
@@ -57,10 +57,10 @@ Your task is to write the workflow container class, custom state class, and even
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Workflows.Definition;
-using Workflows.Abstraction.Runner;
+using ResumableFunctions.Definition;
+using ResumableFunctions.Abstraction.Runner;
 
-namespace MyApp.Workflows
+namespace MyApp.ResumableFunctions
 {
     // POCO Events
     public record OrderSubmittedEvent(int OrderId, string CustomerEmail, int OrderQuantity);

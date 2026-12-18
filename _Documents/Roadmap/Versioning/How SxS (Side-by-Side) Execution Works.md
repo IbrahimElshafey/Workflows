@@ -2,7 +2,7 @@
 
 ## Executive Summary
 
-This document provides an architectural overview of multi-version workflow execution using an **Out-of-Process Worker Supervisor Architecture**. To eliminate cross-version dependency conflicts, shared static memory leaks, and binding redirection traps associated with dynamic in-process `AssemblyLoadContext` (ALC) dynamic loading, the Workflows Engine isolates version assemblies into dedicated worker sub-processes managed by a central Host Supervisor.
+This document provides an architectural overview of multi-version workflow execution using an **Out-of-Process Worker Supervisor Architecture**. To eliminate cross-version dependency conflicts, shared static memory leaks, and binding redirection traps associated with dynamic in-process `AssemblyLoadContext` (ALC) dynamic loading, the ResumableFunctions Engine isolates version assemblies into dedicated worker sub-processes managed by a central Host Supervisor.
 
 ---
 
@@ -10,7 +10,7 @@ This document provides an architectural overview of multi-version workflow execu
 
 Under this architecture:
 - The **Main Engine Host** acts as a **Supervisor (Control Plane)**, managing process lifecycles, database persistence, and incoming signal routing.
-- Each compiled assembly release runs in a dedicated **Worker Sub-Process (`Workflows.Worker`)**.
+- Each compiled assembly release runs in a dedicated **Worker Sub-Process (`ResumableFunctions.Worker`)**.
 - Local IPC (gRPC over Named Pipes or Unix Domain Sockets) connects the Host Supervisor to child Workers with sub-millisecond latency.
 
 ---

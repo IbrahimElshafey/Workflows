@@ -40,9 +40,9 @@ sequenceDiagram
     C->>D: Commit workflow changes, then acknowledge inbox
 ```
 
-[WorkflowStore](../../DataStore/Workflows.Storage.EntityFrameworkCore/WorkflowStore.cs) collects waiting commands recursively. [CommandExecutorWorker](../../Hosting/Workflows.Hosting.InProcess/CommandExecutorWorker.cs) reads the committed payload even when a channel notification wakes it. A one-second sweep recovers lost notifications. [CommandInvoker](../../Hosting/Workflows.Hosting.InProcess/CommandInvoker.cs) selects the handler or dispatcher in a fresh service scope. Immediate handlers can inject `IWorkflowCommandContext` and forward `CommandId` to the service performing the effect.
+[WorkflowStore](../../DataStore/ResumableFunctions.Storage.EntityFrameworkCore/WorkflowStore.cs) collects waiting commands recursively. [CommandExecutorWorker](../../Runtime/ResumableFunctions.Hosting.InProcess/CommandExecutorWorker.cs) reads the committed payload even when a channel notification wakes it. A one-second sweep recovers lost notifications. [CommandInvoker](../../Runtime/ResumableFunctions.Hosting.InProcess/CommandInvoker.cs) selects the handler or dispatcher in a fresh service scope. Immediate handlers can inject `IWorkflowCommandContext` and forward `CommandId` to the service performing the effect.
 
-A deferred dispatcher receives `commandId` and `workflowInstanceId`. Return the command ID unchanged in `CommandResultDto.CommandWaitId` through `IOrchestrator.ProcessCommandResultAsync`. [InboxPollerWorker](../../Hosting/Workflows.Hosting.InProcess/InboxPollerWorker.cs) polls every 500 ms. An identical duplicate is harmless. A different callback arriving while one is pending must retry. A rejected match releases the ID for a later callback. A processed result wins over later replies. Leave `InboxOptions.BypassInbox` disabled for durable callbacks.
+A deferred dispatcher receives `commandId` and `workflowInstanceId`. Return the command ID unchanged in `CommandResultDto.CommandWaitId` through `IOrchestrator.ProcessCommandResultAsync`. [InboxPollerWorker](../../Runtime/ResumableFunctions.Hosting.InProcess/InboxPollerWorker.cs) polls every 500 ms. An identical duplicate is harmless. A different callback arriving while one is pending must retry. A rejected match releases the ID for a later callback. A processed result wins over later replies. Leave `InboxOptions.BypassInbox` disabled for durable callbacks.
 
 ### Retries and recovery
 
@@ -53,7 +53,7 @@ A deferred dispatcher receives `commandId` and `workflowInstanceId`. Return the 
 
 ## 2. Multiple application units
 
-A unit is one process, container or pod. When two units share a database they may read the same due row. [CommandDelivery](../../Hosting/Workflows.Hosting.InProcess/CommandDelivery.cs) uses a conditional database update. Only the winner executes. A lease lasts 60 seconds and renews every 20 seconds. A stopped worker leaves a reclaimable row. A replaced owner cannot acknowledge the new owner's work. Synchronize host clocks.
+A unit is one process, container or pod. When two units share a database they may read the same due row. [CommandDelivery](../../Runtime/ResumableFunctions.Hosting.InProcess/CommandDelivery.cs) uses a conditional database update. Only the winner executes. A lease lasts 60 seconds and renews every 20 seconds. A stopped worker leaves a reclaimable row. A replaced owner cannot acknowledge the new owner's work. Synchronize host clocks.
 
 With separate databases each unit has independent workflows, command IDs and inboxes. Route callbacks to the database that owns the wait. Two independent stores cannot coordinate execution of the same business request.
 
@@ -69,7 +69,7 @@ Old outbox payloads without a mode default to Deferred. Review pending legacy im
 
 ### Move command execution out of process
 
-Use the existing [command execution host](../../Hosting/Workflows.Hosting.CommandExecution/README.md) as a starting point. Put a durable transport between the outbox publisher and executors. Include the command ID, instance ID, handler key, schema version and payload in the message. Acknowledge publication only after the transport accepts durable responsibility. Persist the executor outcome and outgoing reply together where possible. On redelivery, return the stored outcome without repeating the effect.
+Use the existing [command execution host](../../Runtime/ResumableFunctions.Hosting.CommandExecution/README.md) as a starting point. Put a durable transport between the outbox publisher and executors. Include the command ID, instance ID, handler key, schema version and payload in the message. Acknowledge publication only after the transport accepts durable responsibility. Persist the executor outcome and outgoing reply together where possible. On redelivery, return the stored outcome without repeating the effect.
 
 This stage can scale slow business operations while runners remain local. It requires no change to the workflow author's command syntax.
 
@@ -101,4 +101,4 @@ Run these against a real shared database with independent host processes. Use a 
 | Deploy a replica missing the handler or deliver a malformed payload | The request remains recoverable with a visible error. No false Sent status. |
 | Drop a remote runner acknowledgement and replay the step | One accepted step and one outbox entry per logical command. |
 
-[DurableCommandTests](../../Tests/Workflows.Runner.Tests/DurableCommandTests.cs) exercises local retries, failure callbacks, deferred matching, registration, duplicate results, stale notifications and lease recovery with two SQLite service providers. The independent-process crash scenarios above remain release checks.
+[DurableCommandTests](../../Tests/ResumableFunctions.Runner.Tests/DurableCommandTests.cs) exercises local retries, failure callbacks, deferred matching, registration, duplicate results, stale notifications and lease recovery with two SQLite service providers. The independent-process crash scenarios above remain release checks.

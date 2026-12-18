@@ -18,13 +18,13 @@ graph TD
     subgraph Worker V1 [Worker Sub-Process V1 - Data Plane]
         W1_IPC[NamedPipe IPC Endpoint]
         W1_Runner[Stateless WorkflowRunner]
-        W1_DLL[Workflows V1 Assembly]
+        W1_DLL[ResumableFunctions V1 Assembly]
     end
 
     subgraph Worker V2 [Worker Sub-Process V2 - Data Plane]
         W2_IPC[NamedPipe IPC Endpoint]
         W2_Runner[Stateless WorkflowRunner]
-        W2_DLL[Workflows V2 Assembly]
+        W2_DLL[ResumableFunctions V2 Assembly]
     end
 
     H3 <-->|Local gRPC / Named Pipe| W1_IPC
@@ -35,21 +35,21 @@ graph TD
 
 ---
 
-## 2. Deep Dive: What `Workflows.Worker` Contains
+## 2. Deep Dive: What `ResumableFunctions.Worker` Contains
 
-`Workflows.Worker` is a standalone, lightweight, **zero-database**, stateless compute sub-process.
+`ResumableFunctions.Worker` is a standalone, lightweight, **zero-database**, stateless compute sub-process.
 
-### 📦 Key Components of `Workflows.Worker`:
+### 📦 Key Components of `ResumableFunctions.Worker`:
 
 1. **Assembly Plugin Loader (`WorkerAssemblyLoader`)**:
    - Takes command-line arguments passed by the Host Supervisor:
      ```bash
-     dotnet Workflows.Worker.dll --version "1.0.0" --ipc-pipe "wf-worker-v1.0.0" --assembly-path "d:/MySrc/Workflows/Archive/Binaries/V1/MyWorkflows.V1.dll"
+     dotnet ResumableFunctions.Worker.dll --version "1.0.0" --ipc-pipe "wf-worker-v1.0.0" --assembly-path "d:/MySrc/ResumableFunctions/Archive/Binaries/V1/MyResumableFunctions.V1.dll"
      ```
    - Loads the designated version assembly and registers all `[Workflow]` container classes into `WorkflowRegistry`.
 
 2. **Stateless Compute Engine (`WorkflowRunner`)**:
-   - Pure in-memory state machine advancer (`Workflows.Runner`).
+   - Pure in-memory state machine advancer (`ResumableFunctions.Runner`).
    - Accepts `WorkflowExecutionRequest` containing the JSON `StateObject` and triggering signal/command payload.
    - Advances generator `yield return` checkpoints, compiles match expressions, fires `.AfterMatch()` side effects, and updates `WaitGroup` statuses in RAM.
    - Returns `WorkflowRunResult` (updated state object, new wait DTOs to insert, consumed wait IDs to prune) over IPC.
@@ -64,25 +64,25 @@ graph TD
      - `Shutdown()`: Graceful flush, cleanup, and process exit.
 
 4. **Minimal In-Memory DI Container (`IServiceProvider`)**:
-   - Contains **zero database drivers or connections** (`WorkflowsDbContext` lives exclusively in the Host!).
+   - Contains **zero database drivers or connections** (`ResumableFunctionsDbContext` lives exclusively in the Host!).
    - Registers only serializers, reflection metadata, and the stateless runner.
 
 ---
 
 ## 3. Proposed Changes & Component Architecture
 
-### Component 1: `Workflows.Worker` (New Executable Project)
+### Component 1: `ResumableFunctions.Worker` (New Executable Project)
 - `Program.cs`: Worker entry point parsing command-line parameters (`--version`, `--ipc-pipe`, `--assembly-path`).
 - `IpcWorkerService.cs`: Listens on Named Pipe / IPC channel for host execution commands.
 - `WorkerAssemblyLoader.cs`: Loads workflow assembly version and registers containers.
 
-### Component 2: `Workflows.Host.Supervisor` (In `Workflows.Hosting.InProcess` / Host package)
-- `WorkerProcessSupervisor.cs`: Spawns, monitors, and health-checks child `Workflows.Worker` processes.
+### Component 2: `ResumableFunctions.Host.Supervisor` (In `ResumableFunctions.Hosting.InProcess` / Host package)
+- `WorkerProcessSupervisor.cs`: Spawns, monitors, and health-checks child `ResumableFunctions.Worker` processes.
 - `IpcWorkerClient.cs`: IPC client sending `WorkflowExecutionRequest` to specific worker version sub-processes.
 - `WorkerDrainWorker.cs`: Background worker querying DB active instance counts per version and triggering graceful worker shutdown when active instances reach `0`.
 - `ManifestDeploymentEngine.cs`: Reads `deployment-manifest.json` on startup and evaluates live DB instance counts to execute Instant Drop vs. SxS Process Spin-Up.
 
-### Component 3: `Workflows.Tools.CLI` (`dotnet-wf` CLI & Admin UI Tool Suite)
+### Component 3: `ResumableFunctions.Tools.CLI` (`dotnet-wf` CLI & Admin UI Tool Suite)
 - `WorkflowDiffAnalyzer.cs`: Roslyn AST parser comparing old vs. new workflow definitions offline.
 - `WorkflowSchemaGenerator.cs`: Emits versioned `WorkflowName_vX_Schema.json` contract snapshots.
 - `MigrationBoilerplateGenerator.cs`: Generates `OrderWorkflowMigration_V1_To_V2.cs` C# migration classes with fail-loud `AutoMapFrom` assertions.
@@ -102,8 +102,8 @@ The execution will follow a strict, gated 5-step sequence:
                                      │
                                      ▼
 ┌─────────────────────────────────────────────────────────────────────────┐
-│                   Step 2: Workflows.Worker & IPC                        │
-│  Build Workflows.Worker sub-process & Host Supervisor IPC channel      │
+│                   Step 2: ResumableFunctions.Worker & IPC                        │
+│  Build ResumableFunctions.Worker sub-process & Host Supervisor IPC channel      │
 └────────────────────────────────────┬────────────────────────────────────┘
                                      │
                                      ▼
@@ -131,9 +131,9 @@ The execution will follow a strict, gated 5-step sequence:
 
 ### Automated Unit & Integration Tests
 1. **Worker IPC Handshake Tests (`WorkerIpcTests`)**:
-   - Verify Host Supervisor successfully spawns `Workflows.Worker`, executes handshake, sends `RunWorkflow`, receives `WorkflowRunResult`, and triggers `Shutdown`.
+   - Verify Host Supervisor successfully spawns `ResumableFunctions.Worker`, executes handshake, sends `RunWorkflow`, receives `WorkflowRunResult`, and triggers `Shutdown`.
 2. **Stateless Worker Crash Recovery Tests (`WorkerCrashRecoveryTests`)**:
-   - Simulate `Workflows.Worker` process crash mid-step. Verify zero DB mutation, host process detection, automatic worker respawn, and idempotent retry.
+   - Simulate `ResumableFunctions.Worker` process crash mid-step. Verify zero DB mutation, host process detection, automatic worker respawn, and idempotent retry.
 3. **AST Diff & Schema Generator Tests (`SchemaGeneratorTests`)**:
    - Test `WorkflowSchemaGenerator` emitting valid `WorkflowName_vX_Schema.json` contract files.
    - Test Roslyn AST diff detecting unchanged, non-breaking, and breaking yield checkpoint shifts.

@@ -1,4 +1,4 @@
-﻿Here is the complete, finalized version of the **Architectural Reference Document** with the updated, professional terminology. You can copy and paste this directly into your project's wiki or documentation folder.
+Here is the complete, finalized version of the **Architectural Reference Document** with the updated, professional terminology. You can copy and paste this directly into your project's wiki or documentation folder.
 
 ---
 

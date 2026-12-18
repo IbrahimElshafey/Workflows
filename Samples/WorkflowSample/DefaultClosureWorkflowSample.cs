@@ -1,5 +1,5 @@
 //using WorkflowSample.DataObject;
-//using Workflows.Definition;
+//using ResumableFunctions.Definition;
 
 //namespace WorkflowSample
 //{

@@ -8,13 +8,13 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\..\Definition\Workflows.Analyzers\Workflows.Analyzers.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
-		<ProjectReference Include="..\..\Definition\Workflows.Definition\Workflows.Authoring.csproj" />
-		<ProjectReference Include="..\..\Hosting\Workflows.Hosting.InProcess\Workflows.Hosting.InProcess.csproj" />
-		<ProjectReference Include="..\..\Hosting\Workflows.Hosting.InProcess.Sqlite\Workflows.Hosting.InProcess.Sqlite.csproj" />
-		<ProjectReference Include="..\..\DataStore\Workflows.Storage.Sqlite\Workflows.Storage.Sqlite.csproj" />
-		<ProjectReference Include="..\..\Core\Workflows.Abstraction\Workflows.Abstraction.csproj" />
-		<ProjectReference Include="..\..\Core\Workflows.Common\Workflows.Shared.csproj" />
+		<ProjectReference Include="..\..\Authoring\ResumableFunctions.Analyzers\ResumableFunctions.Analyzers.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+		<ProjectReference Include="..\..\Authoring\ResumableFunctions.Definition\ResumableFunctions.Authoring.csproj" />
+		<ProjectReference Include="..\..\Runtime\ResumableFunctions.Hosting.InProcess\ResumableFunctions.Hosting.InProcess.csproj" />
+		<ProjectReference Include="..\..\Runtime\ResumableFunctions.Hosting.InProcess.Sqlite\ResumableFunctions.Hosting.InProcess.Sqlite.csproj" />
+		<ProjectReference Include="..\..\DataStore\ResumableFunctions.Storage.Sqlite\ResumableFunctions.Storage.Sqlite.csproj" />
+		<ProjectReference Include="..\..\Core\ResumableFunctions.Abstraction\ResumableFunctions.Abstraction.csproj" />
+		<ProjectReference Include="..\..\Core\ResumableFunctions.Common\ResumableFunctions.Shared.csproj" />
 	</ItemGroup>
 
 </Project>

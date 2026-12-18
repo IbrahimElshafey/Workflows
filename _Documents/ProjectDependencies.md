@@ -1,16 +1,16 @@
-# Workflows.sln Project Dependency Graph
+# ResumableFunctions.sln Project Dependency Graph
 
-This diagram shows the direct project-to-project references inside `Workflows.sln`. Arrows point from a project to the projects it directly references.
+This diagram shows the direct project-to-project references inside `ResumableFunctions.sln`. Arrows point from a project to the projects it directly references.
 
 ```mermaid
 graph TD
     %% Foundation / Core libraries
-    Primitives["Workflows.Primitives"]
-    Abstraction["Workflows.Abstraction"]
-    Communication["Workflows.Communication.Abstraction"]
-    Definition["Workflows.Definition"]
-    Serialization["Workflows.Serialization"]
-    CommonShared["Workflows.Common (Workflows.Shared)"]
+    Primitives["ResumableFunctions.Primitives"]
+    Abstraction["ResumableFunctions.Abstraction"]
+    Communication["ResumableFunctions.Communication.Abstraction"]
+    Definition["ResumableFunctions.Definition"]
+    Serialization["ResumableFunctions.Serialization"]
+    CommonShared["ResumableFunctions.Common (ResumableFunctions.Shared)"]
 
     Abstraction --> Primitives
     Definition --> Primitives
@@ -20,9 +20,9 @@ graph TD
     CommonShared --> Serialization
 
     %% Runtime
-    Runner["Workflows.Runner"]
-    Orchestrator["Workflows.Orchestrator"]
-    RunnerTestShell["Workflows.Runner.TestShell"]
+    Runner["ResumableFunctions.Runner"]
+    Orchestrator["ResumableFunctions.Orchestrator"]
+    RunnerTestShell["ResumableFunctions.Runner.TestShell"]
 
     Runner --> Abstraction
     Runner --> CommonShared
@@ -33,10 +33,10 @@ graph TD
     RunnerTestShell --> Runner
 
     %% Storage
-    StorageEF["Workflows.Storage.EntityFrameworkCore"]
-    StorageSqlite["Workflows.Storage.Sqlite"]
-    StoragePostgres["Workflows.Storage.Postgres"]
-    StorageSqlServer["Workflows.Storage.SqlServer"]
+    StorageEF["ResumableFunctions.Storage.EntityFrameworkCore"]
+    StorageSqlite["ResumableFunctions.Storage.Sqlite"]
+    StoragePostgres["ResumableFunctions.Storage.Postgres"]
+    StorageSqlServer["ResumableFunctions.Storage.SqlServer"]
 
     StorageEF --> Abstraction
     StorageEF --> Serialization
@@ -45,9 +45,9 @@ graph TD
     StorageSqlServer --> StorageEF
 
     %% Clients
-    Client["Workflows.SignalSender"]
-    ClientWebApi["Workflows.Client.WebApi"]
-    ClientGrpc["Workflows.Client.gRPC"]
+    Client["ResumableFunctions.SignalSender"]
+    ClientWebApi["ResumableFunctions.Client.WebApi"]
+    ClientGrpc["ResumableFunctions.Client.gRPC"]
 
     Client --> Abstraction
     Client --> Communication
@@ -55,9 +55,9 @@ graph TD
     ClientGrpc --> Client
 
     %% Admin UI & Tools
-    AdminUI["Workflows.Admin.UI"]
-    ToolsCLI["Workflows.Tools.CLI"]
-    Analyzers["Workflows.Analyzers"]
+    AdminUI["ResumableFunctions.Admin.UI"]
+    ToolsCLI["ResumableFunctions.Tools.CLI"]
+    Analyzers["ResumableFunctions.Analyzers"]
 
     AdminUI --> Abstraction
     AdminUI --> StorageEF
@@ -69,8 +69,8 @@ graph TD
     ToolsCLI --> Definition
 
     %% Hosting
-    HostingInProcess["Workflows.Hosting.InProcess"]
-    HostingInProcessSqlite["Workflows.Hosting.InProcess.Sqlite"]
+    HostingInProcess["ResumableFunctions.Hosting.InProcess"]
+    HostingInProcessSqlite["ResumableFunctions.Hosting.InProcess.Sqlite"]
 
     HostingInProcess --> Orchestrator
     HostingInProcess --> Runner
@@ -80,7 +80,7 @@ graph TD
 
     %% Samples
     SampleInProcessSqlite["InProcessSqliteSample"]
-    SampleAdminUI["Workflows.Admin.UI.Sample"]
+    SampleAdminUI["ResumableFunctions.Admin.UI.Sample"]
     SampleOutOfProcess["OutOfProcessWorkerSample"]
     SampleWorkflow["WorkflowSample"]
 
@@ -112,7 +112,7 @@ graph TD
 
     %% Tests
     TestSomething["TestSomething"]
-    TestRunner["Workflows.Runner.Tests"]
+    TestRunner["ResumableFunctions.Runner.Tests"]
 
     TestSomething --> Abstraction
     TestSomething --> CommonShared
@@ -135,12 +135,12 @@ graph TD
 
 ## Key Observations
 
-- **Foundational layer**: `Workflows.Primitives` is referenced by `Workflows.Abstraction` and `Workflows.Definition`.
-- Workflow state and wait DTOs live in `Workflows.Abstraction`. The JSON converters in `Workflows.Serialization` use these contracts. `Workflows.Shared` provides expression serialization and registers the serializers and transport factory.
-- **Storage providers**: `Workflows.Storage.Sqlite`, `Workflows.Storage.Postgres`, and `Workflows.Storage.SqlServer` all depend on `Workflows.Storage.EntityFrameworkCore`, which in turn references `Workflows.Abstraction` and `Workflows.Serialization`.
-- **Client stack**: `Workflows.Client.WebApi` and `Workflows.Client.gRPC` both depend on the shared `Workflows.SignalSender` project.
-- **CLI & Tools**: `Workflows.Tools.CLI` brings together Roslyn `Workflows.Analyzers` and `Workflows.Definition` to offer schema extraction, verification, manifest generation, and migration boilerplate creation.
-- **Hosting providers**: `Workflows.Hosting.InProcess` is provider-neutral and depends on `Workflows.Storage.EntityFrameworkCore` for the store contracts only. The SQLite convenience overloads live in `Workflows.Hosting.InProcess.Sqlite`, which references both the host and `Workflows.Storage.Sqlite`. A PostgreSQL consumer can reference the host and `Workflows.Storage.Postgres` without pulling in SQLite.
-- **Out-of-Process Worker Supervision**: `Samples/OutOfProcessWorkerSample` references `Workflows.Hosting.InProcess` (which contains `WorkerProcessSupervisor`), `Workflows.Tools.CLI`, and `Workflows.Runner` for managing dynamic out-of-process worker execution over IPC.
-- **Admin Dashboard UI**: `Workflows.Admin.UI` integrates directly with all EF Core storage providers (`Sqlite`, `SqlServer`, `Postgres`) to render live database metrics, DAG topology networks, and instance execution traces.
-- **Leaf analyzer**: `Workflows.Analyzers` has no project references of its own and targets `netstandard2.0` for Roslyn compiler integration.
+- **Foundational layer**: `ResumableFunctions.Primitives` is referenced by `ResumableFunctions.Abstraction` and `ResumableFunctions.Definition`.
+- Workflow state and wait DTOs live in `ResumableFunctions.Abstraction`. The JSON converters in `ResumableFunctions.Serialization` use these contracts. `ResumableFunctions.Shared` provides expression serialization and registers the serializers and transport factory.
+- **Storage providers**: `ResumableFunctions.Storage.Sqlite`, `ResumableFunctions.Storage.Postgres`, and `ResumableFunctions.Storage.SqlServer` all depend on `ResumableFunctions.Storage.EntityFrameworkCore`, which in turn references `ResumableFunctions.Abstraction` and `ResumableFunctions.Serialization`.
+- **Client stack**: `ResumableFunctions.Client.WebApi` and `ResumableFunctions.Client.gRPC` both depend on the shared `ResumableFunctions.SignalSender` project.
+- **CLI & Tools**: `ResumableFunctions.Tools.CLI` brings together Roslyn `ResumableFunctions.Analyzers` and `ResumableFunctions.Definition` to offer schema extraction, verification, manifest generation, and migration boilerplate creation.
+- **Hosting providers**: `ResumableFunctions.Hosting.InProcess` is provider-neutral and depends on `ResumableFunctions.Storage.EntityFrameworkCore` for the store contracts only. The SQLite convenience overloads live in `ResumableFunctions.Hosting.InProcess.Sqlite`, which references both the host and `ResumableFunctions.Storage.Sqlite`. A PostgreSQL consumer can reference the host and `ResumableFunctions.Storage.Postgres` without pulling in SQLite.
+- **Out-of-Process Worker Supervision**: `Samples/OutOfProcessWorkerSample` references `ResumableFunctions.Hosting.InProcess` (which contains `WorkerProcessSupervisor`), `ResumableFunctions.Tools.CLI`, and `ResumableFunctions.Runner` for managing dynamic out-of-process worker execution over IPC.
+- **Admin Dashboard UI**: `ResumableFunctions.Admin.UI` integrates directly with all EF Core storage providers (`Sqlite`, `SqlServer`, `Postgres`) to render live database metrics, DAG topology networks, and instance execution traces.
+- **Leaf analyzer**: `ResumableFunctions.Analyzers` has no project references of its own and targets `netstandard2.0` for Roslyn compiler integration.

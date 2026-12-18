@@ -1,0 +1,51 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <NoWarn>$(NoWarn);ASPDEPR004</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.Common" Version="4.8.0" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.8.0" />
+    <PackageReference Include="Microsoft.CodeAnalysis.Workspaces.Common" Version="4.8.0" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" Version="4.8.0" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="FluentAssertions" Version="7.0.0" />
+    <PackageReference Include="Microsoft.AspNetCore.TestHost" Version="9.0.0" />
+    <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="3.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Authoring\ResumableFunctions.Analyzers\ResumableFunctions.Analyzers.csproj" />
+    <ProjectReference Include="..\..\Core\ResumableFunctions.Common\ResumableFunctions.Shared.csproj" />
+    <ProjectReference Include="..\..\Runtime\ResumableFunctions.Runner\ResumableFunctions.Runner.csproj" />
+    <ProjectReference Include="..\..\Authoring\ResumableFunctions.Definition\ResumableFunctions.Authoring.csproj" />
+    <ProjectReference Include="..\..\Core\ResumableFunctions.Abstraction\ResumableFunctions.Abstraction.csproj" />
+    <ProjectReference Include="..\..\Runtime\ResumableFunctions.Hosting.InProcess\ResumableFunctions.Hosting.InProcess.csproj" />
+    <ProjectReference Include="..\..\Runtime\ResumableFunctions.Hosting.InProcess.Sqlite\ResumableFunctions.Hosting.InProcess.Sqlite.csproj" />
+    <ProjectReference Include="..\ResumableFunctions.Runner.TestShell\ResumableFunctions.Runner.TestShell.csproj" />
+    <ProjectReference Include="..\..\SignalSender\ResumableFunctions.SignalSender\ResumableFunctions.SignalSender.csproj" />
+    <ProjectReference Include="..\..\SignalSender\ResumableFunctions.Client.WebApi\ResumableFunctions.SignalSender.HTTP.csproj" />
+    <ProjectReference Include="..\..\SignalSender\ResumableFunctions.Client.gRPC\ResumableFunctions.SignalSender.gRPC.csproj" />
+    <ProjectReference Include="..\..\DataStore\ResumableFunctions.Storage.EntityFrameworkCore\ResumableFunctions.Storage.EntityFrameworkCore.csproj" />
+    <ProjectReference Include="..\..\DataStore\ResumableFunctions.Storage.Sqlite\ResumableFunctions.Storage.Sqlite.csproj" />
+    <ProjectReference Include="..\..\Operations\ResumableFunctions.Tools.CLI\ResumableFunctions.Tools.CLI.csproj" />
+    <ProjectReference Include="..\..\Operations\ResumableFunctions.Admin.UI\ResumableFunctions.Admin.UI.csproj" />
+    <ProjectReference Include="..\..\Runtime\ResumableFunctions.Hosting.CommandExecution\ResumableFunctions.Hosting.CommandExecution.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,6 +1,6 @@
 # InProcessSqliteSample
 
-An interactive console sample application showing the real-world usage of `Workflows.Hosting.InProcess` with a SQLite database provider.
+An interactive console sample application showing the real-world usage of `ResumableFunctions.Hosting.InProcess` with a SQLite database provider.
 
 ## What is this?
 This sample runs the workflow orchestrator, background scheduler, loopback message transport, and execution runner entirely in-process. It persists workflow state and indexes active waits using SQLite.

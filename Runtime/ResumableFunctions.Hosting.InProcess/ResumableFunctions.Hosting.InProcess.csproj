@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\SignalSender\ResumableFunctions.SignalSender\ResumableFunctions.SignalSender.csproj" />
+    <ProjectReference Include="..\..\Runtime\ResumableFunctions.Orchestrator\ResumableFunctions.Orchestrator.csproj" />
+    <ProjectReference Include="..\..\Runtime\ResumableFunctions.Runner\ResumableFunctions.Runner.csproj" />
+    <ProjectReference Include="..\..\DataStore\ResumableFunctions.Storage.EntityFrameworkCore\ResumableFunctions.Storage.EntityFrameworkCore.csproj" />
+  </ItemGroup>
+
+</Project>

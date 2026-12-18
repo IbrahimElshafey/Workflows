@@ -1,9 +1,9 @@
 using System;
-using Workflows.Abstraction.DTOs.Waits;
-using Workflows.Abstraction.Migration;
-using Workflows.Definition;
+using ResumableFunctions.Abstraction.DTOs.Waits;
+using ResumableFunctions.Abstraction.Migration;
+using ResumableFunctions.Definition;
 
-namespace MyCompany.Workflows.Billing.Migrations
+namespace MyCompany.ResumableFunctions.Billing.Migrations
 {
     // =============================================================================
     // CONTEXT: What changed from V1 to V2?

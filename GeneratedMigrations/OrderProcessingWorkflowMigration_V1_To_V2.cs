@@ -1,9 +1,9 @@
 using System;
-using Workflows.Abstraction.DTOs.Waits;
-using Workflows.Definition;
-using Workflows.Runner.Migration;
+using ResumableFunctions.Abstraction.DTOs.Waits;
+using ResumableFunctions.Definition;
+using ResumableFunctions.Runner.Migration;
 
-namespace Workflows.Migrations
+namespace ResumableFunctions.Migrations
 {
     [WorkflowMigration("OrderProcessingWorkflow", fromVersion: 1, toVersion: 2)]
     public class OrderProcessingWorkflowMigration_V1_To_V2 : WorkflowMigration

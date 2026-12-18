@@ -8,11 +8,11 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\Hosting\Workflows.Hosting.InProcess\Workflows.Hosting.InProcess.csproj" />
-    <ProjectReference Include="..\..\Tools\Workflows.Tools.CLI\Workflows.Tools.CLI.csproj" />
-    <ProjectReference Include="..\..\Runtime\Workflows.Runner\Workflows.Runner.csproj" />
-    <ProjectReference Include="..\..\Core\Workflows.Abstraction\Workflows.Abstraction.csproj" />
-    <ProjectReference Include="..\..\Core\Workflows.Common\Workflows.Shared.csproj" />
+    <ProjectReference Include="..\..\Runtime\ResumableFunctions.Hosting.InProcess\ResumableFunctions.Hosting.InProcess.csproj" />
+    <ProjectReference Include="..\..\Operations\ResumableFunctions.Tools.CLI\ResumableFunctions.Tools.CLI.csproj" />
+    <ProjectReference Include="..\..\Runtime\ResumableFunctions.Runner\ResumableFunctions.Runner.csproj" />
+    <ProjectReference Include="..\..\Core\ResumableFunctions.Abstraction\ResumableFunctions.Abstraction.csproj" />
+    <ProjectReference Include="..\..\Core\ResumableFunctions.Common\ResumableFunctions.Shared.csproj" />
   </ItemGroup>
 
 </Project>

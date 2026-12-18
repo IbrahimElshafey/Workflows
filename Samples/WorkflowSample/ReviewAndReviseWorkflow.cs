@@ -1,4 +1,4 @@
-using Workflows.Authoring;
+using ResumableFunctions.Authoring;
 
 namespace WorkflowSample
 {

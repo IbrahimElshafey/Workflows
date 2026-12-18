@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
 		<OutputType>Exe</OutputType>
@@ -8,10 +8,10 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\..\Definition\Workflows.Analyzers\Workflows.Analyzers.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
-		<ProjectReference Include="..\..\Definition\Workflows.Definition\Workflows.Authoring.csproj" />
-		<ProjectReference Include="..\..\Runtime\Workflows.Runner\Workflows.Runner.csproj" />
-		<ProjectReference Include="..\..\Core\Workflows.Abstraction\Workflows.Abstraction.csproj" />
+		<ProjectReference Include="..\..\Authoring\ResumableFunctions.Analyzers\ResumableFunctions.Analyzers.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+		<ProjectReference Include="..\..\Authoring\ResumableFunctions.Definition\ResumableFunctions.Authoring.csproj" />
+		<ProjectReference Include="..\..\Runtime\ResumableFunctions.Runner\ResumableFunctions.Runner.csproj" />
+		<ProjectReference Include="..\..\Core\ResumableFunctions.Abstraction\ResumableFunctions.Abstraction.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>

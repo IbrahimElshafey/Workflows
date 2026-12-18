@@ -1,10 +1,10 @@
-# Workflows Engine: features and how it works
+# ResumableFunctions Engine: features and how it works
 
 Reviewed 2026-12-14 against the working tree at commit `8b58a8c`.
 
 ## Overview
 
-The Workflows Engine is a durable workflow engine for .NET 11. Workflows are C# async iterators (`IAsyncEnumerable<Wait>` with `yield return`). At a durable suspension, the engine saves a JSON execution snapshot. When a signal, timer or command result arrives, the Runner restores the snapshot and continues from the saved step.
+The ResumableFunctions Engine is a durable workflow engine for .NET 11. ResumableFunctions are C# async iterators (`IAsyncEnumerable<Wait>` with `yield return`). At a durable suspension, the engine saves a JSON execution snapshot. When a signal, timer or command result arrives, the Runner restores the snapshot and continues from the saved step.
 
 Archived schema checks and side-by-side deployment help keep saved snapshots usable across deployments.
 
@@ -131,7 +131,7 @@ The same engine runs embedded in one process or distributed across workers.
 
 - **Stores.** EF Core-backed SQLite, PostgreSQL (with JSONB) and SQL Server providers.
 - **Hosting.** An in-process host combines the Orchestrator, SQLite and the Runner. For side-by-side versions, the Runner runs in supervised worker processes. Transports include in-memory channels, Named Pipe IPC, gRPC streaming and an HTTP Web API.
-- **Timers.** The default host uses the database-backed scheduler in `Runtime/Workflows.Timers`. The standalone Windows timer service records due requests in the shared database while the workflow host is offline. Configure the host with `runScheduler: false` to consume those requests. Existing databases need the timer dispatch columns described in the [timer service setup](../Hosting/Workflows.Hosting.TimerService/README.md).
+- **Timers.** The default host uses the database-backed scheduler in `Runtime/ResumableFunctions.Timers`. The standalone Windows timer service records due requests in the shared database while the workflow host is offline. Configure the host with `runScheduler: false` to consume those requests. Existing databases need the timer dispatch columns described in the [timer service setup](../Runtime/ResumableFunctions.Hosting.TimerService/README.md).
 - **Admin UI.** An ASP.NET Core dashboard shows a graph of each instance's waits, step timelines and the state JSON, and lets an operator send signals or cancel an instance. Instance details also show sub-workflow depth and the configured depth limit.
 - **Samples.** The repository includes in-process SQLite, out-of-process worker, workflow and admin UI samples.
 

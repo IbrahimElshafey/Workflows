@@ -1,9 +1,9 @@
 using System;
-using Workflows.Abstraction.DTOs.Waits;
-using Workflows.Definition;
-using Workflows.Runner.Migration;
+using ResumableFunctions.Abstraction.DTOs.Waits;
+using ResumableFunctions.Definition;
+using ResumableFunctions.Runner.Migration;
 
-namespace Workflows.Migrations
+namespace ResumableFunctions.Migrations
 {
     /// <summary>
     /// Auto-generated migration script for OrderProcessingWorkflow from V1 to V2.

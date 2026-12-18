@@ -2,8 +2,8 @@ using System;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
-using Workflows.Hosting.InProcess;
-using Workflows.Tools.CLI;
+using ResumableFunctions.Hosting.InProcess;
+using ResumableFunctions.Tools.CLI;
 
 namespace OutOfProcessWorkerSample
 {
@@ -11,10 +11,10 @@ namespace OutOfProcessWorkerSample
     {
         public static async Task Main(string[] args)
         {
-            Console.Title = "Workflows Out-of-Process Worker & WF Tools Sample";
+            Console.Title = "ResumableFunctions Out-of-Process Worker & WF Tools Sample";
 
             Console.WriteLine("==========================================================================");
-            Console.WriteLine("       Workflows Engine - Out-of-Process Worker & WF Tools Sample         ");
+            Console.WriteLine("       ResumableFunctions Engine - Out-of-Process Worker & WF Tools Sample         ");
             Console.WriteLine("==========================================================================");
 
             string sampleDir = Path.Combine(Path.GetTempPath(), "WF_Sample_Artifacts");
@@ -46,12 +46,12 @@ namespace OutOfProcessWorkerSample
             // ------------------------------------------------------------------
             Console.WriteLine("\n[2/4] Initializing WorkerProcessSupervisor & Spawning Sub-Process V1.0.0...");
             
-            // Locate Workflows.Worker.dll / Workflows.Worker.exe
+            // Locate ResumableFunctions.Worker.dll / ResumableFunctions.Worker.exe
             string baseDir = AppDomain.CurrentDomain.BaseDirectory;
-            string workerDll = Path.Combine(baseDir, "Workflows.Runner.dll");
+            string workerDll = Path.Combine(baseDir, "ResumableFunctions.Runner.dll");
             if (!File.Exists(workerDll))
             {
-                workerDll = Path.Combine(baseDir, "..", "..", "..", "..", "Workflows.Runner", "bin", "Debug", "net10.0", "Workflows.Runner.dll");
+                workerDll = Path.Combine(baseDir, "..", "..", "..", "..", "ResumableFunctions.Runner", "bin", "Debug", "net10.0", "ResumableFunctions.Runner.dll");
             }
 
             var supervisor = new WorkerProcessSupervisor(workerDll);

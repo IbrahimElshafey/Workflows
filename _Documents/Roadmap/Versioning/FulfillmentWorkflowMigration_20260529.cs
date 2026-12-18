@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
-using Workflows.Abstraction.DTOs.Waits;
-using Workflows.Abstraction.Migration;
-using Workflows.Definition;
+using ResumableFunctions.Abstraction.DTOs.Waits;
+using ResumableFunctions.Abstraction.Migration;
+using ResumableFunctions.Definition;
 
-namespace MyCompany.Workflows.Fulfillment.Migrations
+namespace MyCompany.ResumableFunctions.Fulfillment.Migrations
 {
     // =============================================================================
     // CONTEXT: What changed from V1 to V2?

@@ -1,6 +1,6 @@
 # Distributed Lock Registry: Inter-Instance Mutual Exclusion
 
-This document specifies the design for a **Distributed Lock Registry** inside the Workflows engine, enabling workflow instances to coordinate exclusive access to shared external resources.
+This document specifies the design for a **Distributed Lock Registry** inside the ResumableFunctions engine, enabling workflow instances to coordinate exclusive access to shared external resources.
 
 ---
 

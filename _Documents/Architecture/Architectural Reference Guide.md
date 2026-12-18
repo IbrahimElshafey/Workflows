@@ -1,22 +1,22 @@
 [Outdated]
-# 🏗️ Workflows Engine: Architectural Reference Guide
+# 🏗️ ResumableFunctions Engine: Architectural Reference Guide
 
 ## Core Philosophy
-The Workflows engine is built on a strict separation between **Domain Definition**, **I/O & Persistence**, and **Compute & Execution**. By leveraging the C# compiler's native state machine (`IAsyncEnumerable`), the system provides a highly scalable, snapshot-based workflow engine without the overhead of event-sourcing/replay mechanisms.
+The ResumableFunctions engine is built on a strict separation between **Domain Definition**, **I/O & Persistence**, and **Compute & Execution**. By leveraging the C# compiler's native state machine (`IAsyncEnumerable`), the system provides a highly scalable, snapshot-based workflow engine without the overhead of event-sourcing/replay mechanisms.
 
 ---
 
-### 1. Workflows.Definition (The DSL Layer)
+### 1. ResumableFunctions.Definition (The DSL Layer)
 **Responsibility:** Provide a pure, zero-dependency Domain Specific Language (DSL) for developers to author workflows.
 
 * **Zero Dependencies:** This library has no knowledge of databases, messaging queues, or execution contexts. It is purely standard C#.
-* **The State Machine:** Workflows are defined by inheriting from `WorkflowContainer` and using native C# `IAsyncEnumerable<Wait>` with `yield return` statements for control flow.
+* **The State Machine:** ResumableFunctions are defined by inheriting from `WorkflowContainer` and using native C# `IAsyncEnumerable<Wait>` with `yield return` statements for control flow.
 * **Wait Primitives:** Provides the core suspension instructions: `WaitSignal`, `WaitUntil` (Time), `WaitGroup` (MatchAny/MatchAll), `WaitSubWorkflow`, `ExecuteCommand`, and `Compensate`.
-* **Clean Abstraction:** Infrastructure-specific Data Transfer Objects (DTOs) like `WaitDto` or `WorkflowStateObject` are kept `internal`. The library uses the `[InternalsVisibleTo("Workflows.Runner")]` pattern. This ensures the workflow author's IntelliSense remains perfectly clean while still allowing the engine to extract necessary structural data.
+* **Clean Abstraction:** Infrastructure-specific Data Transfer Objects (DTOs) like `WaitDto` or `WorkflowStateObject` are kept `internal`. The library uses the `[InternalsVisibleTo("ResumableFunctions.Runner")]` pattern. This ensures the workflow author's IntelliSense remains perfectly clean while still allowing the engine to extract necessary structural data.
 
 ---
 
-### 2. Workflows.Orchestrator (The IO & Routing Layer)
+### 2. ResumableFunctions.Orchestrator (The IO & Routing Layer)
 **Responsibility:** Act as the "Traffic Cop." It handles incoming webhooks/signals, fast database queries, and payload routing. It is deliberately "dumb" regarding C# internals.
 
 * **Partial Matching:** When a signal arrives, the Orchestrator does *not* evaluate C# expressions. It performs a fast, relational database lookup (Partial Match) against flat, mandatory indexing keys (`ExactMatchPart` strings) extracted during the workflow's previous step.
@@ -28,7 +28,7 @@ The Workflows engine is built on a strict separation between **Domain Definition
 
 ---
 
-### 3. Workflows.Runner (The Compute & Execution Layer)
+### 3. ResumableFunctions.Runner (The Compute & Execution Layer)
 **Responsibility:** Act as the "Brain." It handles state machine manipulation, C# expression tree parsing, delegate compilation, and exact matching. **It is 100% stateless and never touches the database directly.**
 
 * **The Template Cache:** Memory-caches previously seen workflow step structures (`MatchExpressionTemplate`). This eliminates the performance penalty of parsing and compiling C# Expression Trees (`Reflection.Emit`) on every execution.

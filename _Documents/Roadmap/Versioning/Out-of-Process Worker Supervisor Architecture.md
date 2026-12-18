@@ -2,7 +2,7 @@
 
 ## 1. Executive Summary
 
-To eliminate cross-version dependency conflicts, shared static state leakage, and memory reference traps associated with in-process dynamic assembly loading (such as `AssemblyLoadContext`), the Workflows Engine utilizes an **Out-of-Process Worker Supervisor Architecture**.
+To eliminate cross-version dependency conflicts, shared static state leakage, and memory reference traps associated with in-process dynamic assembly loading (such as `AssemblyLoadContext`), the ResumableFunctions Engine utilizes an **Out-of-Process Worker Supervisor Architecture**.
 
 Under this model:
 - The **Main Engine Host** acts as a **Supervisor (Control Plane)**.
@@ -16,8 +16,8 @@ Under this model:
 
 ### 1. Archived Binary Respawn Guarantee
 If a Worker process for `Version N` was previously decommissioned and a late trigger (such as a delayed saga compensation 3 days later) requires executing `Version N` logic:
-- The Host Supervisor reads the exact version binary archive (`/Archive/Binaries/VN/Workflows.Worker.dll`) registered for `WorkflowVersion = N`.
-- It spawns: `dotnet Workflows.Worker.dll --version N --archive-path /Archive/Binaries/VN`.
+- The Host Supervisor reads the exact version binary archive (`/Archive/Binaries/VN/ResumableFunctions.Worker.dll`) registered for `WorkflowVersion = N`.
+- It spawns: `dotnet ResumableFunctions.Worker.dll --version N --archive-path /Archive/Binaries/VN`.
 - **Version Purity:** The Host **never** spins up latest V2 code to run a V1 instance.
 
 ### 2. Rollback & Late Compensation Concurrency Guard
@@ -43,7 +43,7 @@ During the 15-minute `DrainingGracePeriod` post-migration:
 ## 4. Implemented: worker build archive
 
 The respawn guarantee in section 2.1 is implemented by `WorkerArchiveStore`
-(`Hosting/Workflows.Hosting.InProcess/WorkerArchiveStore.cs`).
+(`Runtime/ResumableFunctions.Hosting.InProcess/WorkerArchiveStore.cs`).
 
 - **Archive root.** `{AppContext.BaseDirectory}/worker-archive` by default;
   override with the `WORKFLOWS_WORKER_ARCHIVE` environment variable or the
@@ -52,7 +52,7 @@ The respawn guarantee in section 2.1 is implemented by `WorkerArchiveStore`
   plus `worker-archive.json` (`Version`, `ExecutableName`, `RuntimeIdentifier`,
   `SourceDirectory`, `ArchivedAt`). Nesting is preserved, so a self-contained
   publish keeps its `runtimes/` and satellite folders.
-- **Entry point.** `Workflows.Runner.exe` wins over `Workflows.Runner.dll` when both
+- **Entry point.** `ResumableFunctions.Runner.exe` wins over `ResumableFunctions.Runner.dll` when both
   are present, so an archived self-contained publish is launched as an executable
   on its own runtime instead of through the host's `dotnet`.
 
@@ -63,7 +63,7 @@ The respawn guarantee in section 2.1 is implemented by `WorkerArchiveStore`
    logs a warning and does not block the drain.
 2. `WorkerProcessSupervisor.ResolveWorkerExecutable(version)` returns the archived
    executable when the version has one and only falls back to the host's
-   `Workflows.Runner.dll`/`.exe` otherwise. `EnsureWorkerAsync` spawns that path, so a
+   `ResumableFunctions.Runner.dll`/`.exe` otherwise. `EnsureWorkerAsync` spawns that path, so a
    late compensation for a retired version never runs on the host runtime.
 3. `TryArchiveWorkerAsync` is idempotent: archiving a version that is already
    archived returns `true` without copying the archive onto itself.
@@ -75,7 +75,7 @@ archive (the drain worker does this automatically for the directory the worker w
 launched from):
 
 ```powershell
-dotnet publish Runtime/Workflows.Runner/Workflows.Runner.csproj -c Release -r win-x64 --self-contained -o publish/1.4.0
+dotnet publish Runtime/ResumableFunctions.Runner/ResumableFunctions.Runner.csproj -c Release -r win-x64 --self-contained -o publish/1.4.0
 ```
 
 ```csharp

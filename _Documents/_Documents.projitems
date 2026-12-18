@@ -41,7 +41,7 @@
     <None Include="$(MSBuildThisFileDirectory)Development\Embedded Execution Engine Migration.md" />
     <None Include="$(MSBuildThisFileDirectory)Archive\Deterministic Callback Registry to Eliminate.md" />
     <None Include="$(MSBuildThisFileDirectory)HowTo\index.md" />
-    <None Include="$(MSBuildThisFileDirectory)HowTo\Migrating_Workflows_By_Sample.md" />
+    <None Include="$(MSBuildThisFileDirectory)HowTo\Migrating_ResumableFunctions_By_Sample.md" />
     <None Include="$(MSBuildThisFileDirectory)ProjectDependencies.md" />
     <None Include="$(MSBuildThisFileDirectory)PROJECT_SUMMARY.md" />
     <None Include="$(MSBuildThisFileDirectory)Roadmap\Source Generator Workflow Registration Plan.md" />
@@ -58,7 +58,7 @@
     <None Include="$(MSBuildThisFileDirectory)Roadmap\Versioning\Versioning - Why Both SxS and Migration.md" />
     <None Include="$(MSBuildThisFileDirectory)Roadmap\Versioning\Versioning - Workflow Logic.md" />
     <None Include="$(MSBuildThisFileDirectory)Roadmap\Versioning\Versioning - Workflow Migration.md" />
-    <None Include="$(MSBuildThisFileDirectory)Roadmap\Workflows_Versioning_Design.docx" />
+    <None Include="$(MSBuildThisFileDirectory)Roadmap\ResumableFunctions_Versioning_Design.docx" />
     <None Include="$(MSBuildThisFileDirectory)Todo\Chek-Refernces.md" />
     <None Include="$(MSBuildThisFileDirectory)Todo\Fix-Plan-Claude.md" />
     <None Include="$(MSBuildThisFileDirectory)Todo\Fix-Plan-Next-Steps.md" />

@@ -1,8 +1,8 @@
-# 🏗️ Workflows Engine: Runner Evaluation Logic
+# 🏗️ ResumableFunctions Engine: Runner Evaluation Logic
 
 ## Overview
 
-The Workflows engine uses a **100% stateless** execution model. The **Runner** acts purely as a logical evaluation unit. When execution resumes, it operates on a fully hydrated execution context (`WorkflowExecutionContext`) compiled from the serialized snapshot (`WorkflowStateDto`) sent by the Orchestrator.
+The ResumableFunctions engine uses a **100% stateless** execution model. The **Runner** acts purely as a logical evaluation unit. When execution resumes, it operates on a fully hydrated execution context (`WorkflowExecutionContext`) compiled from the serialized snapshot (`WorkflowStateDto`) sent by the Orchestrator.
 
 The Runner's lifecycle is structured as a **Two-Phase Pipeline**:
 1. **Incoming Phase (Completion Checkers)**: Validates incoming events (signals, timer triggers, command results) against the pending wait conditions.

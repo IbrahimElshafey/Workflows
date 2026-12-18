@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
-using Workflows.Authoring;
-using Workflows.Primitives;
+using ResumableFunctions.Authoring;
+using ResumableFunctions.Primitives;
 
 namespace InProcessSqliteSample
 {

@@ -1,6 +1,6 @@
 # UI Administration Dashboard: Planned Features
 
-This document outlines the planned features, user interface screens, and administrative operations for the **Workflows Engine Administration Dashboard**. 
+This document outlines the planned features, user interface screens, and administrative operations for the **ResumableFunctions Engine Administration Dashboard**. 
 
 The dashboard provides administrators and developers with complete visibility into the workflow cluster, execution tracing, and manual lifecycle control.
 
@@ -10,7 +10,7 @@ The dashboard provides administrators and developers with complete visibility in
 A high-level dashboard displaying cluster health, execution metrics, and throughput.
 
 * **Key Metrics**:
-  - Total Active Workflows (Running vs. Suspended).
+  - Total Active ResumableFunctions (Running vs. Suspended).
   - Failure Rate / Faulted Instances Count (with daily trend charts).
   - Average execution latency per step (seconds/milliseconds).
   - Total database size and index statistics (e.g., number of active wait rows).

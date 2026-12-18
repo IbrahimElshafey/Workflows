@@ -23,7 +23,7 @@ We replaced runtime generic and reflection-based resolution with **.NET Keyed Se
 
 ## 2. Dependency Injection API
 
-A set of clean registration extensions are provided in `Workflows.Runner` on `IServiceCollection`:
+A set of clean registration extensions are provided in `ResumableFunctions.Runner` on `IServiceCollection`:
 
 ```csharp
 // Type 1: Sync Command

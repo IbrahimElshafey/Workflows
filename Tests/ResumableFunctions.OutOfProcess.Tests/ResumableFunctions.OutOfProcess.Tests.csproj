@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="FluentAssertions" Version="7.0.0" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.9" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Core\ResumableFunctions.Abstraction\ResumableFunctions.Abstraction.csproj" />
+    <ProjectReference Include="..\..\Authoring\ResumableFunctions.Definition\ResumableFunctions.Authoring.csproj" />
+    <ProjectReference Include="..\..\Runtime\ResumableFunctions.Runner\ResumableFunctions.Runner.csproj" />
+    <ProjectReference Include="..\..\Runtime\ResumableFunctions.Hosting.InProcess\ResumableFunctions.Hosting.InProcess.csproj" />
+    <ProjectReference Include="..\..\Operations\ResumableFunctions.Tools.CLI\ResumableFunctions.Tools.CLI.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -44,7 +44,7 @@ A dedicated `FailureCount` column (default `0`) tracks consecutive unhandled fai
 
 ### 3.2 `DlqMessages`
 
-`Workflows.Storage.EntityFrameworkCore.DlqMessageEntity` maps the outbox-style DLQ table:
+`ResumableFunctions.Storage.EntityFrameworkCore.DlqMessageEntity` maps the outbox-style DLQ table:
 
 | Column | Type | Description |
 | :--- | :--- | :--- |
@@ -66,7 +66,7 @@ The schema script lives at [`DataStore/AddFailureCountAndDlqMessages.sql`](../..
 ## 4. Publisher Contract
 
 ```csharp
-namespace Workflows.Abstraction.Persistence
+namespace ResumableFunctions.Abstraction.Persistence
 {
     public class DlqMessage
     {
@@ -85,7 +85,7 @@ namespace Workflows.Abstraction.Persistence
 }
 ```
 
-`Workflows.Orchestrator` registers `NoOpDlqPublisher` by default, so no broker configuration is required out of the box. To forward entries to a real bus (RabbitMQ, Azure Service Bus, Kafka), register your own implementation:
+`ResumableFunctions.Orchestrator` registers `NoOpDlqPublisher` by default, so no broker configuration is required out of the box. To forward entries to a real bus (RabbitMQ, Azure Service Bus, Kafka), register your own implementation:
 
 ```csharp
 services.AddSingleton<IDlqPublisher, RabbitMqDlqPublisher>();
@@ -107,9 +107,9 @@ The intended order of operations is: persist the `DlqMessages` row (transactiona
 ## 6. Remaining Work
 
 1. **`WorkflowInstance.FailureCount`** — the column exists in the SQL script but is *not* mapped on the `WorkflowInstance` entity.
-2. **`DlqMessages` DbSet** — `WorkflowsDbContext` does not expose `DlqMessageEntity` yet, so the table is unused by EF Core.
+2. **`DlqMessages` DbSet** — `ResumableFunctionsDbContext` does not expose `DlqMessageEntity` yet, so the table is unused by EF Core.
 3. **Increment / reset** — nothing increments `FailureCount` on failure or resets it on success (`CoordinatorCommitWorker` / `InboxOrchestrator` are the natural call sites).
 4. **Threshold transition** — no code sets `WorkflowInstanceStatus.InError` (there is no `Suspended` status; the enum defines `New`, `InProgress`, `Completed`, `InError`, `Canceled`, `Running`).
 5. **Publisher invocation** — `IDlqPublisher.PublishAsync` is never called; wire it into the failure path after the DLQ row is committed.
 6. **Sweeper** — there is no worker that reads `Status = 0` rows and forwards them to the broker.
-7. **Administrative recovery** — there is no `Suspended` state and no `ResumeInstanceAsync` API. Recovery today means correcting the payload or workflow code and letting the instance continue; a dedicated admin action is still to be designed (`Workflows.Admin.UI` exposes cancel/compensate, not resume).
+7. **Administrative recovery** — there is no `Suspended` state and no `ResumeInstanceAsync` API. Recovery today means correcting the payload or workflow code and letting the instance continue; a dedicated admin action is still to be designed (`ResumableFunctions.Admin.UI` exposes cancel/compensate, not resume).

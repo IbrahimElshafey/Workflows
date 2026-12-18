@@ -2,7 +2,7 @@
 
 #### **Objective**
 
-Refactor how `TimeWait` expirations are checked within the `Workflows.Orchestrator` infrastructure. Instead of spinning an active background thread that periodically loops through the database table every $N$ seconds, you will implement a **proactive look-ahead timer scheduling strategy**. The orchestration engine must query the `TimeWaits` store explicitly **before the system goes to sleep waiting for its first upcoming timer**, and configure a target sleep interval dynamically tailored to that exact record.
+Refactor how `TimeWait` expirations are checked within the `ResumableFunctions.Orchestrator` infrastructure. Instead of spinning an active background thread that periodically loops through the database table every $N$ seconds, you will implement a **proactive look-ahead timer scheduling strategy**. The orchestration engine must query the `TimeWaits` store explicitly **before the system goes to sleep waiting for its first upcoming timer**, and configure a target sleep interval dynamically tailored to that exact record.
 
 ---
 
