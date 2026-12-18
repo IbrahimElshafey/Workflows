@@ -31,7 +31,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\Definition\Workflows.Analyzers\Workflows.Analyzers.csproj" />
-    <ProjectReference Include="..\..\Core\Workflows.Common.Abstraction\Workflows.Common.Abstraction.csproj" />
+    <ProjectReference Include="..\..\Core\Workflows.Common\Workflows.Shared.csproj" />
     <ProjectReference Include="..\..\Runtime\Workflows.Runner\Workflows.Runner.csproj" />
     <ProjectReference Include="..\..\Definition\Workflows.Definition\Workflows.Authoring.csproj" />
     <ProjectReference Include="..\..\Core\Workflows.Abstraction\Workflows.Abstraction.csproj" />

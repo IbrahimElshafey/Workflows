@@ -19,9 +19,20 @@ jobs:
     - name: Setup .NET
       uses: actions/setup-dotnet@v4
       with:
-        dotnet-version: 10.0.x
+        global-json-file: global.json
     - name: Restore dependencies
       run: dotnet restore
+    - name: Verify storage dependencies after restore
+      shell: pwsh
+      run: |
+        foreach ($project in Get-ChildItem DataStore/Workflows.Storage.*/*.csproj) {
+          $path = Join-Path $project.DirectoryName 'obj/project.assets.json'
+          $assets = Get-Content -LiteralPath $path -Raw -ErrorAction Stop | ConvertFrom-Json -AsHashtable
+          $forbidden = $assets.libraries.Keys -match '^Workflows\.(Authoring|Definition|Common\.Abstraction|Communication\.Abstraction|Shared)/'
+          if ($forbidden) {
+            throw "$($project.Name) pulls in $($forbidden -join ', ')"
+          }
+        }
     - name: Build
       run: dotnet build --no-restore
     - name: Verify PostgreSQL consumer excludes SQLite
@@ -56,7 +67,7 @@ jobs:
     - name: Setup .NET
       uses: actions/setup-dotnet@v4
       with:
-        dotnet-version: 10.0.x
+        global-json-file: global.json
     - name: Restore dependencies
       run: dotnet restore ${{ matrix.project }}
     - name: Test
@@ -82,7 +93,7 @@ jobs:
     - name: Setup .NET
       uses: actions/setup-dotnet@v4
       with:
-        dotnet-version: 10.0.x
+        global-json-file: global.json
     - name: Restore dependencies
       run: dotnet restore Benchmarks/Workflows.Benchmarks/Workflows.Benchmarks.csproj
     - name: Run benchmarks (quick)

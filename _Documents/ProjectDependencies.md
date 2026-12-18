@@ -9,16 +9,15 @@ graph TD
     Abstraction["Workflows.Abstraction"]
     Communication["Workflows.Communication.Abstraction"]
     Definition["Workflows.Definition"]
-    CommonAbstraction["Workflows.Common.Abstraction"]
+    Serialization["Workflows.Serialization"]
     CommonShared["Workflows.Common (Workflows.Shared)"]
 
     Abstraction --> Primitives
     Definition --> Primitives
     Definition --> Abstraction
-    CommonAbstraction --> Abstraction
-    CommonAbstraction --> Communication
-    CommonAbstraction --> Definition
-    CommonShared --> CommonAbstraction
+    Serialization --> Abstraction
+    CommonShared --> Communication
+    CommonShared --> Serialization
 
     %% Runtime
     Runner["Workflows.Runner"]
@@ -26,11 +25,10 @@ graph TD
     RunnerTestShell["Workflows.Runner.TestShell"]
 
     Runner --> Abstraction
-    Runner --> CommonAbstraction
+    Runner --> CommonShared
     Runner --> Communication
     Runner --> Definition
     Orchestrator --> Abstraction
-    Orchestrator --> CommonAbstraction
     Orchestrator --> Communication
     RunnerTestShell --> Runner
 
@@ -41,7 +39,7 @@ graph TD
     StorageSqlServer["Workflows.Storage.SqlServer"]
 
     StorageEF --> Abstraction
-    StorageEF --> CommonAbstraction
+    StorageEF --> Serialization
     StorageSqlite --> StorageEF
     StoragePostgres --> StorageEF
     StorageSqlServer --> StorageEF
@@ -69,7 +67,6 @@ graph TD
 
     ToolsCLI --> Analyzers
     ToolsCLI --> Definition
-    ToolsCLI --> CommonShared
 
     %% Hosting
     HostingInProcess["Workflows.Hosting.InProcess"]
@@ -93,7 +90,7 @@ graph TD
     SampleInProcessSqlite --> HostingInProcessSqlite
     SampleInProcessSqlite --> StorageSqlite
     SampleInProcessSqlite --> Abstraction
-    SampleInProcessSqlite --> CommonAbstraction
+    SampleInProcessSqlite --> CommonShared
 
     SampleAdminUI --> AdminUI
     SampleAdminUI --> Orchestrator
@@ -106,7 +103,7 @@ graph TD
     SampleOutOfProcess --> ToolsCLI
     SampleOutOfProcess --> Runner
     SampleOutOfProcess --> Abstraction
-    SampleOutOfProcess --> CommonAbstraction
+    SampleOutOfProcess --> CommonShared
 
     SampleWorkflow --> Analyzers
     SampleWorkflow --> Definition
@@ -118,10 +115,10 @@ graph TD
     TestRunner["Workflows.Runner.Tests"]
 
     TestSomething --> Abstraction
-    TestSomething --> CommonAbstraction
+    TestSomething --> CommonShared
 
     TestRunner --> Analyzers
-    TestRunner --> CommonAbstraction
+    TestRunner --> CommonShared
     TestRunner --> Runner
     TestRunner --> Definition
     TestRunner --> Abstraction
@@ -139,10 +136,10 @@ graph TD
 ## Key Observations
 
 - **Foundational layer**: `Workflows.Primitives` is referenced by `Workflows.Abstraction` and `Workflows.Definition`.
-- **Central hub**: `Workflows.Common.Abstraction` pulls together `Workflows.Abstraction`, `Workflows.Communication.Abstraction`, and `Workflows.Definition`, and is consumed by `Workflows.Runner`, `Workflows.Orchestrator`, tests, and samples.
-- **Storage providers**: `Workflows.Storage.Sqlite`, `Workflows.Storage.Postgres`, and `Workflows.Storage.SqlServer` all depend on `Workflows.Storage.EntityFrameworkCore`, which in turn references `Workflows.Abstraction` and `Workflows.Common.Abstraction`.
+- Workflow state and wait DTOs live in `Workflows.Abstraction`. The JSON converters in `Workflows.Serialization` use these contracts. `Workflows.Shared` provides expression serialization and registers the serializers and transport factory.
+- **Storage providers**: `Workflows.Storage.Sqlite`, `Workflows.Storage.Postgres`, and `Workflows.Storage.SqlServer` all depend on `Workflows.Storage.EntityFrameworkCore`, which in turn references `Workflows.Abstraction` and `Workflows.Serialization`.
 - **Client stack**: `Workflows.Client.WebApi` and `Workflows.Client.gRPC` both depend on the shared `Workflows.SignalSender` project.
-- **CLI & Tools**: `Workflows.Tools.CLI` brings together Roslyn `Workflows.Analyzers`, `Workflows.Definition`, and `Workflows.Common` to offer schema extraction, verification, manifest generation, and migration boilerplate creation.
+- **CLI & Tools**: `Workflows.Tools.CLI` brings together Roslyn `Workflows.Analyzers` and `Workflows.Definition` to offer schema extraction, verification, manifest generation, and migration boilerplate creation.
 - **Hosting providers**: `Workflows.Hosting.InProcess` is provider-neutral and depends on `Workflows.Storage.EntityFrameworkCore` for the store contracts only. The SQLite convenience overloads live in `Workflows.Hosting.InProcess.Sqlite`, which references both the host and `Workflows.Storage.Sqlite`. A PostgreSQL consumer can reference the host and `Workflows.Storage.Postgres` without pulling in SQLite.
 - **Out-of-Process Worker Supervision**: `Samples/OutOfProcessWorkerSample` references `Workflows.Hosting.InProcess` (which contains `WorkerProcessSupervisor`), `Workflows.Tools.CLI`, and `Workflows.Runner` for managing dynamic out-of-process worker execution over IPC.
 - **Admin Dashboard UI**: `Workflows.Admin.UI` integrates directly with all EF Core storage providers (`Sqlite`, `SqlServer`, `Postgres`) to render live database metrics, DAG topology networks, and instance execution traces.

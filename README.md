@@ -72,8 +72,8 @@ The repository contains 28 modular projects organized into clear functional laye
 | **Core** (`Core/`) | [`Workflows.Primitives`](Core/Workflows.Primitives/Workflows.Primitives.csproj) | Fundamental state and wait DTO data structures. |
 | | [`Workflows.Abstraction`](Core/Workflows.Abstraction/Workflows.Abstraction.csproj) | Core interfaces for orchestrators, runners, and storage repositories. |
 | | [`Workflows.Communication.Abstraction`](Core/Workflows.Communication.Abstraction/Workflows.Communication.Abstraction.csproj) | Decoupled message transport and subscriber contracts. |
-| | [`Workflows.Common.Abstraction`](Core/Workflows.Common.Abstraction/Workflows.Common.Abstraction.csproj) | Shared serialization and expression transformation interfaces. |
-| | [`Workflows.Common`](Core/Workflows.Common/Workflows.Shared.csproj) | Expression serialization (Nuqleon Bonsai), `System.Text.Json` helpers, DI utilities. |
+| | [`Workflows.Serialization`](Core/Workflows.Serialization/Workflows.Serialization.csproj) | Newtonsoft.Json serialization for workflow state and wait DTOs. |
+| | [`Workflows.Shared`](Core/Workflows.Common/Workflows.Shared.csproj) | Expression serialization (Nuqleon Bonsai), `System.Text.Json` helpers, DI utilities. |
 | **Definition** (`Definition/`) | [`Workflows.Definition`](Definition/Workflows.Definition/Workflows.Definition.csproj) | Authoring DSL (`WorkflowContainer`, `WaitSignal`, `WaitDelay`, `WaitGroup`). |
 | | [`Workflows.Analyzers`](Definition/Workflows.Analyzers/Workflows.Analyzers.csproj) | Roslyn static code analyzer preventing closure captures and engine rule violations. |
 | **Runtime** (`Runtime/`) | [`Workflows.Runner`](Runtime/Workflows.Runner/Workflows.Runner.csproj) | Stateless state machine advancer and dynamic matcher compiler. |
