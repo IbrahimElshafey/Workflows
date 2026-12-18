@@ -1,0 +1,1 @@
+[{"$id":"1","Id":"group","ChildWaits":[{"$id":"2","Id":"signal","StateAfterWait":3,"WaitName":"accepted"},{"$id":"3","MaxRetryAttempts":1,"Id":"command","CancelTokens":["timeout"],"WaitName":"notify","WaitType":"Command"}],"WaitName":"approval","WaitType":"GroupWaitAll"}]

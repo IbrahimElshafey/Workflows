@@ -1,5 +1,8 @@
 using System;
 using System.Collections.Generic;
+using Workflows.Abstraction.DTOs;
+using Workflows.Abstraction.Enums;
+using Workflows.Authoring.Registration;
 using Workflows.Shared.Serialization;
 using Xunit;
 
@@ -14,6 +17,22 @@ namespace Workflows.Runner.Tests
             public List<string>? Items { get; set; }
             public int[]? Array { get; set; }
             public bool Flag { get; set; }
+        }
+
+        [Fact]
+        public void StateSerializer_ResolvesRegisteredTypesAfterSerializerCreation()
+        {
+            var serializer = new JsonObjectSerializer();
+            const string name = "SerializerFixtureWorkflow";
+            WorkflowDefinitionRegistry.AddOrUpdate(name, 2, (typeof(TestTarget), typeof(object), typeof(TestTarget), "Run"));
+            WorkflowDefinitionRegistry.AddOrUpdate(name, 1, (typeof(object), typeof(object), typeof(object), "Run"));
+
+            var state = serializer.Deserialize<WorkflowStateObject>("""
+                {"WorkflowType":"SerializerFixtureWorkflow","Instance":{"Number":7},"Locals":{"state":{"Number":42}}}
+                """, SerializationScope.CompilerGeneratedStateMachine);
+
+            Assert.Equal(7, Assert.IsType<TestTarget>(state.Instance).Number);
+            Assert.Equal(42, Assert.IsType<TestTarget>(state.Locals["state"]).Number);
         }
 
         [Fact]

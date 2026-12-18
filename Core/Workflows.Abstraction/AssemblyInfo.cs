@@ -27,3 +27,5 @@ using System.Runtime.InteropServices;
 [assembly: InternalsVisibleTo("Workflows.TestShell")]
 [assembly: InternalsVisibleTo("Workflows.OutOfProcess.Tests")]
 
+[assembly: InternalsVisibleTo("Workflows.Authoring")]
+[assembly: InternalsVisibleTo("Workflows.Serialization")]

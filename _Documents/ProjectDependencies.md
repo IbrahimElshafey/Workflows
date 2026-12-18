@@ -73,10 +73,13 @@ graph TD
 
     %% Hosting
     HostingInProcess["Workflows.Hosting.InProcess"]
+    HostingInProcessSqlite["Workflows.Hosting.InProcess.Sqlite"]
 
     HostingInProcess --> Orchestrator
     HostingInProcess --> Runner
-    HostingInProcess --> StorageSqlite
+    HostingInProcess --> StorageEF
+    HostingInProcessSqlite --> HostingInProcess
+    HostingInProcessSqlite --> StorageSqlite
 
     %% Samples
     SampleInProcessSqlite["InProcessSqliteSample"]
@@ -87,6 +90,7 @@ graph TD
     SampleInProcessSqlite --> Analyzers
     SampleInProcessSqlite --> Definition
     SampleInProcessSqlite --> HostingInProcess
+    SampleInProcessSqlite --> HostingInProcessSqlite
     SampleInProcessSqlite --> StorageSqlite
     SampleInProcessSqlite --> Abstraction
     SampleInProcessSqlite --> CommonAbstraction
@@ -94,6 +98,7 @@ graph TD
     SampleAdminUI --> AdminUI
     SampleAdminUI --> Orchestrator
     SampleAdminUI --> HostingInProcess
+    SampleAdminUI --> HostingInProcessSqlite
     SampleAdminUI --> StorageSqlite
     SampleAdminUI --> StorageSqlServer
 
@@ -121,6 +126,7 @@ graph TD
     TestRunner --> Definition
     TestRunner --> Abstraction
     TestRunner --> HostingInProcess
+    TestRunner --> HostingInProcessSqlite
     TestRunner --> RunnerTestShell
     TestRunner --> Client
     TestRunner --> ClientWebApi
@@ -137,6 +143,7 @@ graph TD
 - **Storage providers**: `Workflows.Storage.Sqlite`, `Workflows.Storage.Postgres`, and `Workflows.Storage.SqlServer` all depend on `Workflows.Storage.EntityFrameworkCore`, which in turn references `Workflows.Abstraction` and `Workflows.Common.Abstraction`.
 - **Client stack**: `Workflows.Client.WebApi` and `Workflows.Client.gRPC` both depend on the shared `Workflows.SignalSender` project.
 - **CLI & Tools**: `Workflows.Tools.CLI` brings together Roslyn `Workflows.Analyzers`, `Workflows.Definition`, and `Workflows.Common` to offer schema extraction, verification, manifest generation, and migration boilerplate creation.
+- **Hosting providers**: `Workflows.Hosting.InProcess` is provider-neutral and depends on `Workflows.Storage.EntityFrameworkCore` for the store contracts only. The SQLite convenience overloads live in `Workflows.Hosting.InProcess.Sqlite`, which references both the host and `Workflows.Storage.Sqlite`. A PostgreSQL consumer can reference the host and `Workflows.Storage.Postgres` without pulling in SQLite.
 - **Out-of-Process Worker Supervision**: `Samples/OutOfProcessWorkerSample` references `Workflows.Hosting.InProcess` (which contains `WorkerProcessSupervisor`), `Workflows.Tools.CLI`, and `Workflows.Runner` for managing dynamic out-of-process worker execution over IPC.
 - **Admin Dashboard UI**: `Workflows.Admin.UI` integrates directly with all EF Core storage providers (`Sqlite`, `SqlServer`, `Postgres`) to render live database metrics, DAG topology networks, and instance execution traces.
 - **Leaf analyzer**: `Workflows.Analyzers` has no project references of its own and targets `netstandard2.0` for Roslyn compiler integration.

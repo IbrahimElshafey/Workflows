@@ -15,7 +15,7 @@ The runner is normally registered by the host. Add it next to the shared service
 ```csharp
 using Microsoft.Extensions.DependencyInjection;
 using Workflows.Runner;
-using Workflows.Shared;   // AddWorkflowsShared (Workflows.Common.Abstraction)
+using Workflows.Shared;   // AddWorkflowsShared (Workflows.Shared)
 
 var services = new ServiceCollection();
 

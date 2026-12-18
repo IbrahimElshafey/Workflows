@@ -29,7 +29,9 @@ namespace Workflows.Shared.Serialization
             Converters = { new Newtonsoft.Json.Converters.StringEnumConverter(), new ObjectIntConverter() }
         };
 
-        private static readonly JsonSerializerSettings StateSettings = new JsonSerializerSettings
+        private static readonly JsonSerializerSettings StateSettings = CreateStateSettings();
+
+        public static JsonSerializerSettings CreateStateSettings() => new JsonSerializerSettings
         {
             TypeNameHandling = TypeNameHandling.None,
             NullValueHandling = NullValueHandling.Ignore,
@@ -38,8 +40,8 @@ namespace Workflows.Shared.Serialization
             ObjectCreationHandling = ObjectCreationHandling.Replace,
             ContractResolver = new PrivateSetterContractResolver(),
             PreserveReferencesHandling = PreserveReferencesHandling.Objects,
-            Converters = { 
-                new Newtonsoft.Json.Converters.StringEnumConverter(), 
+            Converters = {
+                new Newtonsoft.Json.Converters.StringEnumConverter(),
                 new ObjectIntConverter(),
                 new WaitDtoJsonConverter(),
                 new WorkflowStateObjectJsonConverter(),
@@ -50,7 +52,7 @@ namespace Workflows.Shared.Serialization
         public class PrivateSetterContractResolver : Newtonsoft.Json.Serialization.DefaultContractResolver
         {
             protected override Newtonsoft.Json.Serialization.JsonProperty CreateProperty(
-                System.Reflection.MemberInfo member, 
+                System.Reflection.MemberInfo member,
                 Newtonsoft.Json.MemberSerialization memberSerialization)
             {
                 var prop = base.CreateProperty(member, memberSerialization);

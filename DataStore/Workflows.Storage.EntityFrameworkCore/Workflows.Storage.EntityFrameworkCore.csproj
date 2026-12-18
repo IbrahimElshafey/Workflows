@@ -8,7 +8,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\Core\Workflows.Abstraction\Workflows.Abstraction.csproj" />
-    <ProjectReference Include="..\..\Core\Workflows.Common.Abstraction\Workflows.Common.Abstraction.csproj" />
+    <ProjectReference Include="..\..\Core\Workflows.Serialization\Workflows.Serialization.csproj" />
   </ItemGroup>
 
   <ItemGroup>

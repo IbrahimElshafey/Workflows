@@ -6,8 +6,8 @@ A shared infrastructure implementation library (targeting `netstandard2.1`) for 
 
 ## 🚀 Key Features
 
-* **Expression Serialization:** integrates `Nuqleon.Linq.Expressions.Bonsai.Serialization` and `FastExpressionCompiler` to serialize/deserialize C# lambda match expressions across process boundaries.
-* **JSON Serialization Helpers:** `System.Text.Json` based `IObjectSerializer` handling state payloads and wait DTOs.
+* **Expression Serialization:** uses `Nuqleon.Linq.Expressions.Bonsai.Serialization` to serialize/deserialize C# lambda match expressions across process boundaries.
+* **JSON Serialization Helpers:** Provides `JsonElement` path helpers and registers the Newtonsoft.Json implementation of `IObjectSerializer` from [Workflows.Serialization](../Workflows.Serialization).
 * **Dependency Injection Extensions:** `AddWorkflowsShared()` registers the serializers and the default transport factory used by hosts.
 
 ---

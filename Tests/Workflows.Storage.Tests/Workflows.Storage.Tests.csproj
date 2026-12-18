@@ -21,6 +21,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Update="Fixtures\*.json" CopyToOutputDirectory="PreserveNewest" />
+
     <!-- Serializer stubs shared with the runner suite; linked rather than duplicated. -->
     <Compile Include="..\Workflows.Runner.Tests\Infrastructure\TestObjectSerializer.cs" Link="Infrastructure\TestObjectSerializer.cs" />
     <Compile Include="..\Workflows.Runner.Tests\Infrastructure\TestExpressionSerializer.cs" Link="Infrastructure\TestExpressionSerializer.cs" />
@@ -28,7 +30,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\Core\Workflows.Abstraction\Workflows.Abstraction.csproj" />
-    <ProjectReference Include="..\..\Core\Workflows.Common.Abstraction\Workflows.Common.Abstraction.csproj" />
+    <ProjectReference Include="..\..\Core\Workflows.Serialization\Workflows.Serialization.csproj" />
     <ProjectReference Include="..\..\Definition\Workflows.Definition\Workflows.Authoring.csproj" />
     <ProjectReference Include="..\..\Runtime\Workflows.Runner\Workflows.Runner.csproj" />
     <ProjectReference Include="..\..\Hosting\Workflows.Hosting.InProcess\Workflows.Hosting.InProcess.csproj" />

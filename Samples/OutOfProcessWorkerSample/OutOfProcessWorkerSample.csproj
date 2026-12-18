@@ -12,7 +12,7 @@
     <ProjectReference Include="..\..\Tools\Workflows.Tools.CLI\Workflows.Tools.CLI.csproj" />
     <ProjectReference Include="..\..\Runtime\Workflows.Runner\Workflows.Runner.csproj" />
     <ProjectReference Include="..\..\Core\Workflows.Abstraction\Workflows.Abstraction.csproj" />
-    <ProjectReference Include="..\..\Core\Workflows.Common.Abstraction\Workflows.Common.Abstraction.csproj" />
+    <ProjectReference Include="..\..\Core\Workflows.Common\Workflows.Shared.csproj" />
   </ItemGroup>
 
 </Project>

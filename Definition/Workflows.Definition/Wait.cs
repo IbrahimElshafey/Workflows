@@ -8,9 +8,21 @@ using Workflows.Primitives;
 
 namespace Workflows.Authoring
 {
+    internal sealed class DefinitionWaitTypesAttribute : WaitTypeResolverAttribute
+    {
+        public override Type Resolve(WaitType waitType) => waitType switch
+        {
+            WaitType.Command or WaitType.Compensation => typeof(CommandWait<object, object>),
+            WaitType.SubWorkflowWait => typeof(SubWorkflowWait),
+            WaitType.GroupWaitAll or WaitType.GroupWaitFirst or WaitType.GroupWaitWithExpression => typeof(GroupWait),
+            _ => typeof(SignalWait<object>)
+        };
+    }
+
     /// <summary>
     /// Base class for all wait types in the workflow engine.
     /// </summary>
+    [DefinitionWaitTypes]
     public abstract class Wait
     {
         internal Wait(WaitType waitType, string waitName, int inCodeLine, string callerName, string callerFilePath)

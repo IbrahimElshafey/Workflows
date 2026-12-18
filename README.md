@@ -78,7 +78,8 @@ The repository contains 28 modular projects organized into clear functional laye
 | | [`Workflows.Analyzers`](Definition/Workflows.Analyzers/Workflows.Analyzers.csproj) | Roslyn static code analyzer preventing closure captures and engine rule violations. |
 | **Runtime** (`Runtime/`) | [`Workflows.Runner`](Runtime/Workflows.Runner/Workflows.Runner.csproj) | Stateless state machine advancer and dynamic matcher compiler. |
 | | [`Workflows.Orchestrator`](Runtime/Workflows.Orchestrator/Workflows.Orchestrator.csproj) | Persistence coordinator, timer scheduler, and signal router. |
-| **Hosting** (`Hosting/`) | [`Workflows.Hosting.InProcess`](Hosting/Workflows.Hosting.InProcess/Workflows.Hosting.InProcess.csproj) | Mono-process bootstrapper combining Orchestrator, SQLite, and Runner. |
+| **Hosting** (`Hosting/`) | [`Workflows.Hosting.InProcess`](Hosting/Workflows.Hosting.InProcess/Workflows.Hosting.InProcess.csproj) | Provider-neutral mono-process bootstrapper combining Orchestrator, Runner, and a caller-selected store adapter. |
+| | [`Workflows.Hosting.InProcess.Sqlite`](Hosting/Workflows.Hosting.InProcess.Sqlite/Workflows.Hosting.InProcess.Sqlite.csproj) | SQLite convenience overloads for the in-process host. |
 | **Client Transports** (`Client/`) | [`Workflows.SignalSender`](Client/Workflows.SignalSender/Workflows.SignalSender.csproj) | Signal client for in-process and IPC dispatch. |
 | | [`Workflows.Client.gRPC`](Client/Workflows.Client.gRPC/Workflows.Client.gRPC.csproj) | High-performance gRPC streaming transport for distributed nodes. |
 | | [`Workflows.Client.WebApi`](Client/Workflows.Client.WebApi/Workflows.Client.WebApi.csproj) | HTTP WebAPI endpoints and transport client. |
@@ -95,10 +96,11 @@ The repository contains 28 modular projects organized into clear functional laye
 | | [`Tests/Workflows.Runner.Tests`](Tests/Workflows.Runner.Tests/Workflows.Runner.Tests.csproj) | Main unit and integration test suite. |
 | | [`Tests/Workflows.Storage.Tests`](Tests/Workflows.Storage.Tests/Workflows.Storage.Tests.csproj) | Storage provider conformance test suite. |
 | | [`Tests/Workflows.OutOfProcess.Tests`](Tests/Workflows.OutOfProcess.Tests/Workflows.OutOfProcess.Tests.csproj) | Out-of-process worker supervision test suite. |
+| | [`Tests/Workflows.ProviderIsolation.Tests`](Tests/Workflows.ProviderIsolation.Tests/Workflows.ProviderIsolation.Tests.csproj) | Verifies a PostgreSQL consumer builds without SQLite dependencies. |
 | | [`Workflows.Runner.TestShell`](Tests/Workflows.Runner.TestShell/Workflows.Runner.TestShell.csproj) | Test shell helper harness for runner verification. |
 | **Benchmarks** (`Benchmarks/`) | [`Workflows.Benchmarks`](Benchmarks/Workflows.Benchmarks/Workflows.Benchmarks.csproj) | BenchmarkDotNet performance suites for the runner and storage layers. |
 
-> **Layering rule:** projects under `Core/`, `Definition/`, and `Runtime/` never reference a concrete storage provider — they depend only on the repository contracts in `Workflows.Abstraction`. `Hosting/Workflows.Hosting.InProcess` is the composition root and the only engine-cluster project that binds a provider (SQLite), which is why it lives in its own folder rather than under `Runtime/`.
+> **Layering rule:** projects under `Core/`, `Definition/`, and `Runtime/` never reference a concrete storage provider — they depend only on the repository contracts in `Workflows.Abstraction`. `Hosting/Workflows.Hosting.InProcess` is the provider-neutral composition root and accepts a configured store adapter. Provider-specific convenience APIs live in separate extension projects such as `Hosting/Workflows.Hosting.InProcess.Sqlite`.
 
 ---
 

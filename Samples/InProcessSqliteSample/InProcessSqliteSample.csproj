@@ -11,6 +11,7 @@
 		<ProjectReference Include="..\..\Definition\Workflows.Analyzers\Workflows.Analyzers.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
 		<ProjectReference Include="..\..\Definition\Workflows.Definition\Workflows.Authoring.csproj" />
 		<ProjectReference Include="..\..\Hosting\Workflows.Hosting.InProcess\Workflows.Hosting.InProcess.csproj" />
+		<ProjectReference Include="..\..\Hosting\Workflows.Hosting.InProcess.Sqlite\Workflows.Hosting.InProcess.Sqlite.csproj" />
 		<ProjectReference Include="..\..\DataStore\Workflows.Storage.Sqlite\Workflows.Storage.Sqlite.csproj" />
 		<ProjectReference Include="..\..\Core\Workflows.Abstraction\Workflows.Abstraction.csproj" />
 		<ProjectReference Include="..\..\Core\Workflows.Common.Abstraction\Workflows.Common.Abstraction.csproj" />

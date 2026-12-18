@@ -24,6 +24,14 @@ jobs:
       run: dotnet restore
     - name: Build
       run: dotnet build --no-restore
+    - name: Verify PostgreSQL consumer excludes SQLite
+      run: |
+        assets=Tests/Workflows.ProviderIsolation.Tests/obj/project.assets.json
+        deps=Tests/Workflows.ProviderIsolation.Tests/bin/Debug/net11.0/Workflows.ProviderIsolation.Tests.deps.json
+        if grep -qi sqlite "$assets" "$deps"; then
+          echo "SQLite leaked into the PostgreSQL consumer build"
+          exit 1
+        fi
 
   test:
 
@@ -38,6 +46,8 @@ jobs:
             project: Tests/Workflows.Storage.Tests/Workflows.Storage.Tests.csproj
           - name: out-of-process
             project: Tests/Workflows.OutOfProcess.Tests/Workflows.OutOfProcess.Tests.csproj
+          - name: provider-isolation
+            project: Tests/Workflows.ProviderIsolation.Tests/Workflows.ProviderIsolation.Tests.csproj
 
     name: test (${{ matrix.name }})
 

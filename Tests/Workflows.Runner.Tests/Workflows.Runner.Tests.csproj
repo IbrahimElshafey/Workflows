@@ -36,6 +36,7 @@
     <ProjectReference Include="..\..\Definition\Workflows.Definition\Workflows.Authoring.csproj" />
     <ProjectReference Include="..\..\Core\Workflows.Abstraction\Workflows.Abstraction.csproj" />
     <ProjectReference Include="..\..\Hosting\Workflows.Hosting.InProcess\Workflows.Hosting.InProcess.csproj" />
+    <ProjectReference Include="..\..\Hosting\Workflows.Hosting.InProcess.Sqlite\Workflows.Hosting.InProcess.Sqlite.csproj" />
     <ProjectReference Include="..\Workflows.Runner.TestShell\Workflows.Runner.TestShell.csproj" />
     <ProjectReference Include="..\..\Client\Workflows.SignalSender\Workflows.SignalSender.csproj" />
     <ProjectReference Include="..\..\Client\Workflows.Client.WebApi\Workflows.SignalSender.HTTP.csproj" />

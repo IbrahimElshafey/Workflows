@@ -1,0 +1,1 @@
+{"$id":"1","WorkflowType":"LegacyOrder","StateIndex":-3,"Instance":{"$id":"2","Order":42},"Locals":{"$id":"3","state":{"$id":"4","Total":12},"child":{"$id":"5","WorkflowType":"LegacyOrder","SubWorkflowMethod":"Approve","StateIndex":2},"attempt":3}}

@@ -3,11 +3,25 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using Workflows.Abstraction.Runner;
 
 namespace Workflows.Authoring.Registration
 {
     public static class WorkflowDefinitionRegistry
     {
+        static WorkflowDefinitionRegistry()
+        {
+            WorkflowStateTypeResolver.Current = new StateTypeResolver();
+        }
+
+        private sealed class StateTypeResolver : IWorkflowStateTypeResolver
+        {
+            public WorkflowStateTypes? Resolve(string workflowName) =>
+                TryGetLatestWorkflow(workflowName, out var entry)
+                    ? new WorkflowStateTypes(entry.WorkflowContainer, entry.StateType)
+                    : null;
+        }
+
         // Key => (Workflow Name, Version), Value => (WorkflowContainer Type, StateMachine Type, StateType Type, StartMethod Name)
         private static readonly ConcurrentDictionary<(string Name, int Version), (Type WorkflowContainer, Type WorkflowStateMachine, Type StateType, string StartMethod)> _versionedWorkflows = new();
 

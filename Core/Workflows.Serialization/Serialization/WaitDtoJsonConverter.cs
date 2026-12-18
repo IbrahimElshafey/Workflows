@@ -18,7 +18,7 @@ namespace Workflows.Shared.Serialization
             if (reader.TokenType == JsonToken.Null) return null;
 
             var jsonObject = JObject.Load(reader);
-            
+
             WaitType waitType = WaitType.SignalWait;
             if (jsonObject.TryGetValue("WaitType", out var waitTypeToken))
             {

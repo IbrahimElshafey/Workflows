@@ -4,7 +4,8 @@ using Newtonsoft.Json.Serialization;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Workflows.Authoring;
+using System.Reflection;
+using Workflows.Abstraction.DTOs.Waits;
 using Workflows.Primitives;
 
 namespace Workflows.Shared.Serialization
@@ -21,15 +22,8 @@ namespace Workflows.Shared.Serialization
 
         public override bool CanConvert(Type objectType)
         {
-            var active = GetActiveTypes();
-            bool isBypassed = active.Contains(objectType);
-            bool assignable = typeof(Wait).IsAssignableFrom(objectType);
-            // Console.WriteLine($"[CanConvert] Type: {objectType.FullName}, IsBypassed: {isBypassed}, Assignable: {assignable}, Active: [{string.Join(", ", active.Select(t => t.Name))}]");
-            if (isBypassed)
-            {
-                return false;
-            }
-            return assignable;
+            return !GetActiveTypes().Contains(objectType)
+                && objectType.IsDefined(typeof(WaitTypeResolverAttribute), inherit: true);
         }
 
         public override object? ReadJson(JsonReader reader, Type objectType, object? existingValue, JsonSerializer serializer)
@@ -37,7 +31,7 @@ namespace Workflows.Shared.Serialization
             if (reader.TokenType == JsonToken.Null) return null;
 
             var jsonObject = JObject.Load(reader);
-            
+
             WaitType waitType = WaitType.SignalWait;
             if (jsonObject.TryGetValue("WaitType", out var waitTypeToken))
             {
@@ -51,44 +45,17 @@ namespace Workflows.Shared.Serialization
                 }
             }
 
-            Type targetType;
-            if (objectType != typeof(Wait) && !objectType.IsAbstract)
-            {
-                targetType = objectType;
-            }
-            else
-            {
-                switch (waitType)
-                {
-                    case WaitType.Command:
-                    case WaitType.Compensation:
-                        targetType = typeof(CommandWait<object, object>);
-                        break;
-                    case WaitType.SubWorkflowWait:
-                        targetType = typeof(SubWorkflowWait);
-                        break;
-                    case WaitType.GroupWaitAll:
-                    case WaitType.GroupWaitFirst:
-                    case WaitType.GroupWaitWithExpression:
-                        targetType = typeof(GroupWait);
-                        break;
-                    case WaitType.SignalWait:
-                    default:
-                        targetType = typeof(SignalWait<object>);
-                        break;
-                }
-            }
+            var targetType = objectType.IsAbstract
+                ? objectType.GetCustomAttribute<WaitTypeResolverAttribute>()!.Resolve(waitType)
+                : objectType;
 
             var activeTypes = GetActiveTypes();
             bool added = activeTypes.Add(targetType);
-            // Console.WriteLine($"[ReadJson] Start.ObjectType: {objectType.FullName}, TargetType: {targetType.FullName}, Added to active: {added}");
             try
             {
                 using (var subReader = jsonObject.CreateReader())
                 {
-                    var res = ContractBypassingSerializer(serializer).Deserialize(subReader, targetType);
-                    // Console.WriteLine($"[ReadJson] End. ObjectType: {objectType.FullName}, ResultType: {res?.GetType().FullName}");
-                    return res;
+                    return ContractBypassingSerializer(serializer).Deserialize(subReader, targetType);
                 }
             }
             finally
@@ -111,11 +78,9 @@ namespace Workflows.Shared.Serialization
             var type = value.GetType();
             var activeTypes = GetActiveTypes();
             bool added = activeTypes.Add(type);
-            // Console.WriteLine($"[WriteJson] Start. ValueType: {type.FullName}, Added to active: {added}");
             try
             {
                 ContractBypassingSerializer(serializer).Serialize(writer, value);
-                // Console.WriteLine($"[WriteJson] End. ValueType: {type.FullName}");
             }
             finally
             {
@@ -168,7 +133,7 @@ namespace Workflows.Shared.Serialization
             {
                 var props = base.CreateProperties(type, memberSerialization);
 
-                if (typeof(Wait).IsAssignableFrom(type))
+                if (type.IsDefined(typeof(WaitTypeResolverAttribute), inherit: true))
                 {
                     props = props.Where(p =>
                     {
@@ -194,12 +159,12 @@ namespace Workflows.Shared.Serialization
                         {
                             continue;
                         }
-                        
+
                         var jsonProp = CreateProperty(propInfo, memberSerialization);
                         var hasSetter = propInfo.GetSetMethod(true) != null;
                         jsonProp.Writable = hasSetter;
                         jsonProp.Readable = true;
-                        
+
                         if (!props.Any(p => p.PropertyName == jsonProp.PropertyName))
                         {
                             props.Add(jsonProp);

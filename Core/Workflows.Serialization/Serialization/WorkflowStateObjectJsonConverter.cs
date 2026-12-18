@@ -2,11 +2,9 @@ using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Reflection;
 using Workflows.Abstraction.DTOs;
 using Workflows.Abstraction.Runner;
-using Workflows.Authoring.Registration;
 
 namespace Workflows.Shared.Serialization
 {
@@ -45,18 +43,13 @@ namespace Workflows.Shared.Serialization
             }
 
             // 2. Deserialize Instance if present
-            Type? containerType = null;
+            var types = string.IsNullOrEmpty(stateObj.WorkflowType)
+                ? null
+                : WorkflowStateTypeResolver.Current?.Resolve(stateObj.WorkflowType);
+            var containerType = types?.Container;
             var instanceToken = jsonObject.GetValue("Instance", StringComparison.OrdinalIgnoreCase);
             if (instanceToken != null && instanceToken.Type != JTokenType.Null)
             {
-                if (!string.IsNullOrEmpty(stateObj.WorkflowType))
-                {
-                    if (WorkflowDefinitionRegistry.Workflows.TryGetValue(stateObj.WorkflowType, out var tuple))
-                    {
-                        containerType = tuple.WorkflowContainer;
-                    }
-                }
-
                 if (containerType != null)
                 {
                     using (var subReader = instanceToken.CreateReader())
@@ -81,27 +74,16 @@ namespace Workflows.Shared.Serialization
                 var stateToken = localsJson.GetValue("state", StringComparison.OrdinalIgnoreCase);
                 if (stateToken != null && stateToken.Type != JTokenType.Null)
                 {
-                    Type? stateType = null;
-                    if (!string.IsNullOrEmpty(stateObj.WorkflowType))
+                    var stateType = types?.State;
+                    if (containerType != null && !string.IsNullOrEmpty(stateObj.SubWorkflowMethod))
                     {
-                        if (WorkflowDefinitionRegistry.Workflows.TryGetValue(stateObj.WorkflowType, out var tuple))
+                        var subMethod = containerType.GetMethod(stateObj.SubWorkflowMethod,
+                            BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+                        if (subMethod == null)
                         {
-                            if (string.IsNullOrEmpty(stateObj.SubWorkflowMethod))
-                            {
-                                stateType = tuple.StateType;
-                            }
-                            else
-                            {
-                                var subMethod = tuple.WorkflowContainer.GetMethod(
-                                    stateObj.SubWorkflowMethod,
-                                    BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-                                if (subMethod == null)
-                                {
-                                    throw new InvalidOperationException($"Sub-workflow method '{stateObj.SubWorkflowMethod}' not found on '{tuple.WorkflowContainer.FullName}'.");
-                                }
-                                stateType = subMethod.GetParameters()[0].ParameterType;
-                            }
+                            throw new InvalidOperationException($"Sub-workflow method '{stateObj.SubWorkflowMethod}' not found on '{containerType.FullName}'.");
                         }
+                        stateType = subMethod.GetParameters()[0].ParameterType;
                     }
 
                     if (stateType != null && stateType != typeof(object))
@@ -130,52 +112,6 @@ namespace Workflows.Shared.Serialization
 
                     if (prop.Name == "root")
                     {
-                        Type? stateMachineType = null;
-                        if (!string.IsNullOrEmpty(stateObj.WorkflowType))
-                        {
-                            if (string.IsNullOrEmpty(stateObj.SubWorkflowMethod))
-                            {
-                                if (WorkflowDefinitionRegistry.Workflows.TryGetValue(stateObj.WorkflowType, out var tuple))
-                                {
-                                    stateMachineType = tuple.WorkflowStateMachine;
-                                }
-                            }
-                            else
-                            {
-                                // Resolve sub-workflow method
-                                MethodInfo? methodInfo = null;
-                                if (WorkflowDefinitionRegistry.Workflows.TryGetValue(stateObj.WorkflowType, out var tuple))
-                                {
-                                    methodInfo = tuple.WorkflowContainer.GetMethod(
-                                        stateObj.SubWorkflowMethod,
-                                        BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-                                }
-
-                                if (methodInfo == null)
-                                {
-                                    // Fallback: search assemblies
-                                    methodInfo = ResolveMethod($"{stateObj.WorkflowType}.{stateObj.SubWorkflowMethod}");
-                                }
-
-                                if (methodInfo != null)
-                                {
-                                    var stateMachineAttribute = methodInfo.GetCustomAttribute<System.Runtime.CompilerServices.AsyncStateMachineAttribute>();
-                                    if (stateMachineAttribute != null)
-                                    {
-                                        stateMachineType = stateMachineAttribute.StateMachineType;
-                                    }
-                                    else
-                                    {
-                                        var asyncIteratorAttribute = methodInfo.GetCustomAttribute<System.Runtime.CompilerServices.AsyncIteratorStateMachineAttribute>();
-                                        if (asyncIteratorAttribute != null)
-                                        {
-                                            stateMachineType = asyncIteratorAttribute.StateMachineType;
-                                        }
-                                    }
-                                }
-                            }
-                        }
-
                         var stateMachineObj = new StateMachineObject();
                         if (prop.Value is JObject propJson)
                         {
@@ -203,9 +139,9 @@ namespace Workflows.Shared.Serialization
 
                         dict[prop.Name] = stateMachineObj;
                     }
-                    else if (prop.Value is JObject propObj && 
-                             (propObj.GetValue("WorkflowType", StringComparison.OrdinalIgnoreCase) != null || 
-                              propObj.GetValue("Locals", StringComparison.OrdinalIgnoreCase) != null || 
+                    else if (prop.Value is JObject propObj &&
+                             (propObj.GetValue("WorkflowType", StringComparison.OrdinalIgnoreCase) != null ||
+                              propObj.GetValue("Locals", StringComparison.OrdinalIgnoreCase) != null ||
                               propObj.GetValue("SubWorkflowMethod", StringComparison.OrdinalIgnoreCase) != null))
                     {
                         using (var subReader = prop.Value.CreateReader())
@@ -262,48 +198,6 @@ namespace Workflows.Shared.Serialization
                 }
                 return _bypassSerializer;
             }
-        }
-
-        private static string GetCleanFieldName(string fieldName)
-        {
-            if (fieldName.StartsWith('<') && fieldName.Contains(">5__"))
-            {
-                int endIdx = fieldName.IndexOf('>');
-                if (endIdx > 1)
-                {
-                    return fieldName.Substring(1, endIdx - 1);
-                }
-            }
-            return fieldName;
-        }
-
-        private static MethodInfo? ResolveMethod(string methodFullPath)
-        {
-            if (string.IsNullOrWhiteSpace(methodFullPath))
-                return null;
-
-            int lastDot = methodFullPath.LastIndexOf('.');
-            if (lastDot == -1)
-                return null;
-
-            string typeName = methodFullPath.Substring(0, lastDot);
-            string methodName = methodFullPath.Substring(lastDot + 1);
-
-            Type? type = Type.GetType(typeName);
-            if (type == null)
-            {
-                foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
-                {
-                    type = assembly.GetType(typeName);
-                    if (type != null)
-                        break;
-                }
-            }
-
-            if (type == null)
-                return null;
-
-            return type.GetMethod(methodName, BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance);
         }
     }
 }
