@@ -358,3 +358,5 @@ MigrationBackup/
 # AI assistant scratch folders
 /.jules/
 /.qwen/
+/Samples/Workflows.Admin.UI.Sample/workflows-admin-sample.db-shm
+/Samples/Workflows.Admin.UI.Sample/workflows-admin-sample.db-wal
