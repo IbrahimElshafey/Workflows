@@ -224,7 +224,7 @@ namespace Workflows.Runner
             // by the stable HandlerKey (= command name) without any reflection.
             if (commandWait.OnResultAction != null)
             {
-                var key = commandWait.HandlerKey + ":OnResult";
+                var key = GetFullMethodName(commandWait.OnResultAction)!;
                 _callbackRegistry.Register(key, commandWait.OnResultAction);
                 if (_templateRepository != null)
                 {
@@ -237,7 +237,7 @@ namespace Workflows.Runner
             }
             if (commandWait.OnFailureAction != null)
             {
-                var key = commandWait.HandlerKey + ":OnFailure";
+                var key = GetFullMethodName(commandWait.OnFailureAction)!;
                 _callbackRegistry.Register(key, commandWait.OnFailureAction);
                 if (_templateRepository != null)
                 {
@@ -350,7 +350,9 @@ namespace Workflows.Runner
             {
                 var compiler = new ExpressionCompiler();
                 var exactMatchFunc = compiler.CompiledInstanceExactMatchExpression(instanceExactMatchExpr);
-                var exactMatchParts = exactMatchFunc(commandWait.WorkflowContainer, commandWait.ExplicitState);
+                // Command match normalization maps the instance slot to explicit state
+                // and the state slot to the original command input.
+                var exactMatchParts = exactMatchFunc(commandWait.ExplicitState, commandWait.CommandData);
                 if (exactMatchParts != null && exactMatchParts.Length > 0)
                 {
                     matchExactMatchPart = System.Text.Json.JsonSerializer.Serialize(exactMatchParts);
@@ -425,7 +427,8 @@ namespace Workflows.Runner
                 RetryBackoff = commandWait.RetryBackoff,
                 CompensationMethodName = commandWait.CompensationAction?.Method?.Name,
                 CancelAction = cancelActionKey,
-                ResultAction = commandWait.HandlerKey + ":OnResult",
+                ResultAction = GetFullMethodName(commandWait.OnResultAction),
+                FailureAction = GetFullMethodName(commandWait.OnFailureAction),
                 HandlerKey = commandWait.HandlerKey,
                 ExecutionMode = commandWait.ExecutionMode,
                 CompensationTokens = commandWait.CompensationTokens ?? Array.Empty<string>(),

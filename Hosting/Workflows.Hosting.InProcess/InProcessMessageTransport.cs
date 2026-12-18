@@ -22,7 +22,10 @@ namespace Workflows.Hosting.InProcess
             {
                 var context = new WorkflowRunContext(message, null);
                 await _channel.IngressWriter.WriteAsync(context);
+                return;
             }
+
+            throw new NotSupportedException($"No in-process route for {typeof(T).Name}.");
         }
 
         public async Task<TResponse> SendAndReceiveAsync<TRequest, TResponse>(string destination, TRequest message)

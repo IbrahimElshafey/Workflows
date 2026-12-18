@@ -348,7 +348,7 @@ namespace Workflows.Analyzers
         {
             while (typeSymbol != null)
             {
-                if (typeSymbol.ToDisplayString() == "Workflows.Definition.WorkflowContainer" ||
+                if (typeSymbol.ToDisplayString() == "Workflows.Authoring.WorkflowContainer" ||
                     typeSymbol.Name == "WorkflowContainer")
                 {
                     return true;
@@ -364,7 +364,7 @@ namespace Workflows.Analyzers
             
             // Check [Workflow] attribute first if present
             var workflowAttr = typeSymbol.GetAttributes().FirstOrDefault(a => 
-                a.AttributeClass?.ToDisplayString() == "Workflows.Definition.WorkflowAttribute" ||
+                a.AttributeClass?.ToDisplayString() == "Workflows.Authoring.WorkflowAttribute" ||
                 a.AttributeClass?.Name == "WorkflowAttribute");
 
             string startMethodName = "Run";
@@ -401,7 +401,7 @@ namespace Workflows.Analyzers
         {
             while (typeSymbol != null)
             {
-                if (typeSymbol.ToDisplayString() == "Workflows.Definition.Wait" ||
+                if (typeSymbol.ToDisplayString() == "Workflows.Authoring.Wait" ||
                     typeSymbol.Name == "Wait")
                 {
                     return true;

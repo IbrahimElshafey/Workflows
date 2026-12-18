@@ -1,9 +1,8 @@
 namespace Workflows.Abstraction.Runner
 {
     /// <summary>
-    /// Marker interface for a command whose handler runs inside the Runner process
-    /// and returns a result synchronously. The runner awaits and continues without
-    /// suspending the workflow.
+    /// The local executor returns a result directly after the command wait commits.
+    /// The inbox resumes the workflow.
     /// </summary>
     public interface IImmediateCommand<TInput, TResult>
     {

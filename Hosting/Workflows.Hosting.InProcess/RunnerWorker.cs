@@ -56,14 +56,17 @@ namespace Workflows.Hosting.InProcess
                                 var result = await runner.RunWorkflowAsync(req);
                                 // If the egress client was skipped or bypassed (e.g. Unmatched signal), 
                                 // set result here directly so it does not hang
-                                if (result.Status == "Unmatched" && context.CompletionSource != null)
+                                if (result.Status is "Unmatched" or "Error" && context.CompletionSource != null)
                                 {
                                     context.CompletionSource.TrySetResult(result);
                                 }
                             }
                             else if (context.Message is StartWorkflowRequest startReq)
                             {
-                                var result = await runner.StartWorkflow(startReq.WorkflowName, startReq.Version, startReq.Input);
+                                if (startReq.IsRegistration)
+                                    await runner.StartRegistrationAsync(startReq.WorkflowName, startReq.Version);
+                                else
+                                    await runner.StartWorkflow(startReq.WorkflowName, startReq.Version, startReq.Input);
                                 // Set result directly if it was synchronous starting with no wait
                                 // Wait, starting a workflow always yields the start result.
                                 // In the case of StartWorkflow, does the Egress Channel client get called?

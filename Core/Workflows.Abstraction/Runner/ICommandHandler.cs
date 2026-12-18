@@ -5,8 +5,7 @@ using System.Threading.Tasks;
 namespace Workflows.Abstraction.Runner
 {
     /// <summary>
-    /// Executes fast, in-memory operations synchronously or via quick I/O.
-    /// The workflow Runner awaits this and immediately continues execution.
+    /// Returns a result to the local executor for durable inbox delivery.
     /// </summary>
     public interface IImmediateCommandHandler<in TCommand, TResult>
     {
@@ -41,7 +40,7 @@ namespace Workflows.Abstraction.Runner
         Guid WorkflowInstanceId { get; }
         string CommandId { get; }
 
-        // Used by the Runner to set the context before execution
+        // Used by the executor to set the context before execution
         void SetContext(Guid workflowInstanceId, string commandId);
     }
 

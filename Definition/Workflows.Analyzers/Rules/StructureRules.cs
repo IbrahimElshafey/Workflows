@@ -34,7 +34,7 @@ namespace Workflows.Analyzers.Rules
                 if (!typeSymbol.IsAbstract && typeSymbol.Name != "TestWorkflow")
                 {
                     var hasWorkflowAttr = typeSymbol.GetAttributes()
-                        .Any(attr => attr.AttributeClass?.ToDisplayString() == "Workflows.Definition.WorkflowAttribute" ||
+                        .Any(attr => attr.AttributeClass?.ToDisplayString() == "Workflows.Authoring.WorkflowAttribute" ||
                                     attr.AttributeClass?.Name == "WorkflowAttribute");
                     if (!hasWorkflowAttr)
                     {
@@ -51,7 +51,7 @@ namespace Workflows.Analyzers.Rules
                 if (inherits && !typeSymbol.IsAbstract && typeSymbol.Name != "TestWorkflow")
                 {
                     var workflowAttr = typeSymbol.GetAttributes().FirstOrDefault(a => 
-                        a.AttributeClass?.ToDisplayString() == "Workflows.Definition.WorkflowAttribute" ||
+                        a.AttributeClass?.ToDisplayString() == "Workflows.Authoring.WorkflowAttribute" ||
                         a.AttributeClass?.Name == "WorkflowAttribute");
 
                     string startMethodName = "Run";

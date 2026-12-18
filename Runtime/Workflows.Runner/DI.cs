@@ -83,6 +83,9 @@ namespace Workflows.Runner
             where THandler : class, IImmediateCommandHandler<TCommand, TResult>
         {
             services.AddTransient<IImmediateCommandHandler<TCommand, TResult>, THandler>();
+            services.AddKeyedTransient<IImmediateCommandHandler<TCommand, TResult>, THandler>(handlerKey);
+            services.AddOrUpdateCommandRegistry(handlerKey,
+                new CommandMetadata(typeof(TCommand), typeof(TResult), false, false, null));
             services.AddSingleton(new HandlerKeyEntry(handlerKey, typeof(TCommand), typeof(TResult)));
             return services;
         }

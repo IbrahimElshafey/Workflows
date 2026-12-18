@@ -30,7 +30,7 @@ namespace Workflows.Runner.Tests
         private const string RecursiveWorkflow = @"
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Workflows.Definition;
+using Workflows.Authoring;
 
 namespace TestWorkflows
 {
@@ -88,7 +88,7 @@ namespace TestWorkflows
             var source = @"
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Workflows.Definition;
+using Workflows.Authoring;
 
 namespace TestWorkflows
 {

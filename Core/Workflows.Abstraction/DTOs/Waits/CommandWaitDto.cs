@@ -41,6 +41,7 @@ namespace Workflows.Abstraction.DTOs.Waits
         /// Serialized representation of the result action callback.
         /// </summary>
         public string ResultAction { get; set; }
+        public string? FailureAction { get; set; }
 
         /// <summary>
         /// The key used to resolve the command handler from ICommandHandlerFactory.
@@ -48,7 +49,7 @@ namespace Workflows.Abstraction.DTOs.Waits
         public string HandlerKey { get; set; }
 
         /// <summary>
-        /// Determines whether the command is processed as a direct (runner-handled) or indirect (orchestrator-signalled) operation.
+        /// Selects a local result-returning handler or deferred dispatch with a callback.
         /// </summary>
         public CommandExecutionMode ExecutionMode { get; set; } = CommandExecutionMode.Immediate;
 

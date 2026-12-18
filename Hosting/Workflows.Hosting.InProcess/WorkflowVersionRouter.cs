@@ -1,5 +1,7 @@
 using System;
 using System.IO;
+using Workflows.Authoring;
+using Workflows.Authoring.Registration;
 using System.Diagnostics;
 using System.Runtime.Loader;
 using System.Collections.Concurrent;

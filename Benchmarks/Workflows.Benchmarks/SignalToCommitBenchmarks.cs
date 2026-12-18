@@ -1,3 +1,4 @@
+using Workflows.Authoring.Registration;
 using System.Diagnostics;
 using System.Reflection;
 using BenchmarkDotNet.Attributes;

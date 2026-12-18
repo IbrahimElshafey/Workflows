@@ -348,6 +348,8 @@ namespace Workflows.Authoring
             {
                 throw new ArgumentException("Max attempts must be at least 1", nameof(maxAttempts));
             }
+            if (backoff < TimeSpan.Zero)
+                throw new ArgumentOutOfRangeException(nameof(backoff));
             MaxRetryAttempts = maxAttempts;
             RetryBackoff = backoff;
             return this;

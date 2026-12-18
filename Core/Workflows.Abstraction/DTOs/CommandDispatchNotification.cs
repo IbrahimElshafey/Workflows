@@ -3,13 +3,18 @@ using System;
 namespace Workflows.Abstraction.DTOs
 {
     /// <summary>
-    /// Message dispatched by the Orchestrator to an external command-handler service
-    /// when a workflow reaches a Deferred command wait.
+    /// Durable request for either a local handler or a deferred dispatcher.
     /// The receiving service is expected to execute the command and post a
     /// <see cref="CommandResultDto"/> back to the Orchestrator.
     /// </summary>
     public class CommandDispatchNotification
     {
+        // Older payloads only supported deferred dispatch.
+        public Workflows.Primitives.CommandExecutionMode ExecutionMode { get; set; } = Workflows.Primitives.CommandExecutionMode.Deferred;
+        public bool HasFailureAction { get; set; }
+        public int MaxAttempts { get; set; } = 1;
+        public TimeSpan? RetryBackoff { get; set; }
+
         /// <summary>
         /// Correlates the result back to the persisted wait record.
         /// Must be forwarded unchanged in the <see cref="CommandResultDto"/>.

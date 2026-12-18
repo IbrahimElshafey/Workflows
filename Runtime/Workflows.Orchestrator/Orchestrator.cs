@@ -80,7 +80,8 @@ namespace Workflows.Orchestrator
 
             object rawResult = commandResultDto.Result;
             var commandWait = WaitFinder.FindWaitingRecordForCommand(state.Waits, commandResultDto.CommandWaitId);
-            if (commandWait != null && !string.IsNullOrEmpty(commandWait.HandlerKey))
+            if (commandWait?.Status != Workflows.Abstraction.Enums.WaitStatus.Waiting) return;
+            if (rawResult is not Exception && !string.IsNullOrEmpty(commandWait.HandlerKey))
             {
                 (Type CommandPayloadType, Type CommandResultType) types = default;
                 if (_workflowRegistry.CommandTypes.TryGetValue(commandWait.HandlerKey, out var directTypes))
@@ -149,7 +150,11 @@ namespace Workflows.Orchestrator
                         CommandResult = commandResultDto.Result
                     };
 
-                    await _runner.RunWorkflowAsync(request);
+                    var response = await _runner.RunWorkflowAsync(request);
+                    if (response?.Status == "Unmatched")
+                        throw new UnmatchedCommandResultException(commandResultDto.CommandWaitId);
+                    if (response?.Status == "Error")
+                        throw new InvalidOperationException(response.Message);
                     break;
                 }
                 catch (DbUpdateConcurrencyException)
@@ -171,7 +176,7 @@ namespace Workflows.Orchestrator
 
                     // Verify the command wait is still active (Waiting status)
                     var freshCommandWait = WaitFinder.FindWaitingRecordForCommand(freshState.Waits, commandResultDto.CommandWaitId);
-                    if (freshCommandWait == null)
+                    if (freshCommandWait?.Status != Workflows.Abstraction.Enums.WaitStatus.Waiting)
                     {
                         break; // Already completed/progressed
                     }

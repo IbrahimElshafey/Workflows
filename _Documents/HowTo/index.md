@@ -21,7 +21,7 @@ Welcome to the Workflows developer guide index. This central hub outlines how to
 ### 3. Hosting, Administration & Command Execution
 * **[In-Process Hosting Guide](../../Workflows.wiki/In-Process-Hosting.md):** How to host the workflow engine in-process inside your application, configure DI, and start runner workers.
 * **[Embedded Admin Web UI Guide](../../Administration/Workflows.Admin.UI/README.md):** Embed the ASP.NET Core MVC Admin Dashboard, visualize DAG topologies (vis-network), and inspect traces.
-* **[Command Execution Modes](../Architecture/Command%20Execution%20Modes.md):** Understand the difference between Immediate, Standard Async, and Deferred Async command dispatching.
+* [Command execution and scaling](../Architecture/Command%20Execution%20Modes.md) covers the outbox, result handling, replica behavior and proposed distributed design.
 
 ### 4. CLI Tooling, Versioning & State Migrations
 * **[CLI Tooling (`dotnet-wf`) Guide](../../Tools/Workflows.Tools.CLI/README.md):** Command reference for schema extraction, pre-publish verification gates, impact manifests, and C# migration boilerplate.

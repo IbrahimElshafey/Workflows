@@ -23,7 +23,6 @@ using Workflows.Storage.EntityFrameworkCore;
 using Workflows.Shared;
 using Workflows.Runner;
 using Workflows.Orchestrator;
-using Workflows.Timers;
 using Workflows.SignalSender;
 
 namespace InProcessSqliteSample
@@ -80,7 +79,9 @@ namespace InProcessSqliteSample
                 return routingBuilder;
             });
 
-            _serviceProvider = services.BuildServiceProvider();
+            await using var provider = services.BuildServiceProvider();
+            _serviceProvider = provider;
+            var workers = provider.GetServices<IHostedService>().ToList();
 
             // 2. Initialize DB Schema
             using (var scope = _serviceProvider.CreateScope())
@@ -119,6 +120,8 @@ namespace InProcessSqliteSample
                 }
                 var package = (BulkRegistrationPackage)packageField.GetValue(builder)!;
 
+                // Definition sync uses the runner and commit channels.
+                foreach (var worker in workers) await worker.StartAsync(default);
                 var syncResult = await definitionRepository.SyncDefinitionsAsync(package);
                 if (!syncResult.Success)
                 {
@@ -136,6 +139,9 @@ namespace InProcessSqliteSample
             {
                 var dbContext = scope.ServiceProvider.GetRequiredService<WorkflowsDbContext>();
                 var activeInstances = await dbContext.WorkflowInstances.ToListAsync();
+                var sent = (await dbContext.OutboxMessages
+                    .Where(x => x.Status == 1 && !dbContext.CommandResults.Any(r => r.CommandWaitId == x.CommandWaitId))
+                    .Select(x => x.CommandWaitId).ToListAsync()).ToHashSet();
 
                 var restoredNotifications = new List<CommandDispatchNotification>();
 
@@ -165,7 +171,7 @@ namespace InProcessSqliteSample
 
                     foreach (var cw in commandWaits)
                     {
-                        if (cw.Status == WaitStatus.Waiting && cw.ExecutionMode == CommandExecutionMode.Deferred)
+                        if (sent.Contains(cw.Id) && cw.Status == WaitStatus.Waiting && cw.ExecutionMode == CommandExecutionMode.Deferred)
                         {
                             restoredNotifications.Add(new CommandDispatchNotification
                             {
@@ -177,18 +183,11 @@ namespace InProcessSqliteSample
                     }
                 }
 
-                lock (ConsoleMessageTransport.DispatchedCommands)
-                {
-                    ConsoleMessageTransport.DispatchedCommands.Clear();
-                    ConsoleMessageTransport.DispatchedCommands.AddRange(restoredNotifications);
-                }
+                foreach (var item in restoredNotifications)
+                    ConsoleMessageTransport.Record(item);
             }
 
-            // 4. Start the background scheduler
-            var scheduler = _serviceProvider.GetRequiredService<Scheduler>();
-            await scheduler.StartAsync(default);
-
-            // 5. Run Interactive Menu loop
+            // 4. Run Interactive Menu loop
             bool running = true;
             while (running)
             {
@@ -211,6 +210,7 @@ namespace InProcessSqliteSample
                     case "5":
                         await ViewWorkflowDetailsOption();
                         break;
+                    case null:
                     case "6":
                         running = false;
                         break;
@@ -222,7 +222,7 @@ namespace InProcessSqliteSample
                 }
             }
 
-            await scheduler.StopAsync(default);
+            foreach (var worker in workers.AsEnumerable().Reverse()) await worker.StopAsync(default);
             Console.WriteLine("Goodbye!");
         }
 
@@ -562,14 +562,20 @@ namespace InProcessSqliteSample
     {
         public static readonly List<CommandDispatchNotification> DispatchedCommands = new();
 
+        public static void Record(CommandDispatchNotification message)
+        {
+            lock (DispatchedCommands)
+            {
+                if (!DispatchedCommands.Any(x => x.CommandWaitId == message.CommandWaitId))
+                    DispatchedCommands.Add(message);
+            }
+        }
+
         public Task SendAsync<T>(string destination, T message)
         {
             if (message is CommandDispatchNotification notification)
             {
-                lock (DispatchedCommands)
-                {
-                    DispatchedCommands.Add(notification);
-                }
+                Record(notification);
 
                 Console.ForegroundColor = ConsoleColor.Yellow;
                 Console.WriteLine($"\n[Notification] Intercepted Deferred Command!");

@@ -1,7 +1,7 @@
 using System;
 using System.Threading.Tasks;
-using Workflows.Abstraction.DTOs.Waits;
 using Workflows.Primitives;
+using Workflows.Abstraction.DTOs.Waits;
 
 namespace Workflows.Runner.Pipeline.Serializers
 {
@@ -9,7 +9,7 @@ namespace Workflows.Runner.Pipeline.Serializers
     /// Handles CommandWaitDto objects after state machine advancement.
     /// The DTO is already enriched by the Wait -> DTO conversion; this serializer
     /// persists explicit state and appends the wait to the context.
-    /// Returns true for immediate commands to keep in cache, false otherwise.
+    /// Both modes suspend until a durable result arrives.
     /// </summary>
     internal class CommandSerializer : WaitSerializer
     {
@@ -36,11 +36,7 @@ namespace Workflows.Runner.Pipeline.Serializers
             // Add to waits collection
             context.WorkflowState.Waits.Add(commandWaitDto);
 
-            // Determine if this is a synchronous (immediate) command to keep in cache
-            bool isImmediate = commandWaitDto.ExecutionMode == CommandExecutionMode.Immediate;
-
-            return Task.FromResult(isImmediate);
+            return Task.FromResult(false);
         }
     }
 }
-

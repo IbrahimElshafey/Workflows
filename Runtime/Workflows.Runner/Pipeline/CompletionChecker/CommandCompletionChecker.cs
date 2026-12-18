@@ -67,7 +67,7 @@ namespace Workflows.Runner.Pipeline.CompletionChecker
             }
 
             // Check if there is a match function defined for the command
-            if (!string.IsNullOrEmpty(commandWaitDto.MatchTemplateHashKey))
+            if (result is not Exception && !string.IsNullOrEmpty(commandWaitDto.MatchTemplateHashKey))
             {
                 var compiledMatch = GetOrBuildCompiledMatch(commandWaitDto);
                 if (compiledMatch != null)
@@ -132,35 +132,23 @@ namespace Workflows.Runner.Pipeline.CompletionChecker
                 }
             }
 
-            // Handle failure scenarios
+            object state = null;
+            var locals = _context.WorkflowState?.StateObject?.Locals;
+            if (locals != null && !locals.TryGetValue(commandWaitDto.StateKey.ToString(), out state))
+                locals.TryGetValue(commandWaitDto.Id, out state);
+
             if (result is Exception exception)
             {
-                // Result is an exception - log or handle failure
-                if (_context.WorkflowInstance != null)
-                {
-                    await _context.WorkflowInstance.OnError(
-                        $"Deferred command failed: {exception.Message}", exception);
-                }
-
-                // TODO: Invoke OnFailureAction if we store it in DTO
+                if (commandWaitDto.FailureAction is { } key)
+                    await ExecuteFailureAsync(key, exception, state);
+                else if (_context.WorkflowInstance != null)
+                    await _context.WorkflowInstance.OnError($"Command failed: {exception.Message}", exception);
             }
             else
             {
-                // Success - invoke OnResultAction if we store it in DTO
+                commandWaitDto.CommandResult = result;
                 if (!string.IsNullOrWhiteSpace(commandWaitDto.ResultAction))
-                {
-                    // Retrieve explicitState
-                    object explicitState = null;
-                    if (_context.WorkflowState?.StateObject?.Locals != null)
-                    {
-                        if (!_context.WorkflowState.StateObject.Locals.TryGetValue(commandWaitDto.StateKey.ToString(), out explicitState))
-                        {
-                            _context.WorkflowState.StateObject.Locals.TryGetValue(commandWaitDto.Id.ToString(), out explicitState);
-                        }
-                    }
-
-                    ExecuteOnResultAction(commandWaitDto.ResultAction, result, explicitState);
-                }
+                    ExecuteOnResultAction(commandWaitDto.ResultAction, result, state);
             }
 
             // Mark this wait as completed
@@ -205,6 +193,21 @@ namespace Workflows.Runner.Pipeline.CompletionChecker
             }
 
             return null;
+        }
+
+        private async ValueTask ExecuteFailureAsync(string key, Exception error, object state)
+        {
+            _callbackRegistry.TryGet(key, out var callback);
+            var method = callback?.Method ?? Helpers.MethodResolver.ResolveMethod(GetDeferredCommandAction(key) ?? key)
+                ?? throw new InvalidOperationException($"Cannot resolve failure callback '{key}'.");
+            var target = method.IsStatic ? null : method.DeclaringType!.IsInstanceOfType(_context.WorkflowInstance)
+                ? _context.WorkflowInstance
+                : callback?.Target ?? Activator.CreateInstance(method.DeclaringType!, nonPublic: true);
+            var parameters = method.GetParameters();
+            object[] args = parameters.Length == 1
+                ? new object[] { error }
+                : new[] { error, StateConverter.ConvertState(state, parameters[1].ParameterType) };
+            await (ValueTask)method.Invoke(target, args)!;
         }
 
         private string? GetDeferredCommandAction(string key)

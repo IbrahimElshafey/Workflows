@@ -54,7 +54,7 @@ namespace Workflows.Runner.Tests
             var source = @"
 using System;
 using System.Collections.Generic;
-using Workflows.Definition;
+using Workflows.Authoring;
 
 namespace TestWorkflows
 {
@@ -80,7 +80,7 @@ namespace TestWorkflows
             var source = @"
 using System;
 using System.Collections.Generic;
-using Workflows.Definition;
+using Workflows.Authoring;
 
 namespace TestWorkflows
 {
@@ -105,7 +105,7 @@ namespace TestWorkflows
             var source = @"
 using System;
 using System.Collections.Generic;
-using Workflows.Definition;
+using Workflows.Authoring;
 
 namespace TestWorkflows
 {
@@ -137,7 +137,7 @@ namespace TestWorkflows
 using System;
 using System.Collections.Generic;
 using System.IO;
-using Workflows.Definition;
+using Workflows.Authoring;
 
 namespace TestWorkflows
 {
@@ -162,7 +162,7 @@ namespace TestWorkflows
             var source = @"
 using System;
 using System.Collections.Generic;
-using Workflows.Definition;
+using Workflows.Authoring;
 
 namespace System.Data.SqlClient
 {
@@ -197,7 +197,7 @@ namespace TestWorkflows
             var source = @"
 using System;
 using System.Collections.Generic;
-using Workflows.Definition;
+using Workflows.Authoring;
 
 namespace TestWorkflows
 {
@@ -224,7 +224,7 @@ namespace TestWorkflows
             var source = @"
 using System;
 using System.Collections.Generic;
-using Workflows.Definition;
+using Workflows.Authoring;
 
 namespace TestWorkflows
 {
@@ -248,7 +248,7 @@ namespace TestWorkflows
             var source = @"
 using System;
 using System.Collections.Generic;
-using Workflows.Definition;
+using Workflows.Authoring;
 
 namespace TestWorkflows
 {
@@ -273,7 +273,7 @@ namespace TestWorkflows
             var source = @"
 using System;
 using System.Collections.Generic;
-using Workflows.Definition;
+using Workflows.Authoring;
 
 namespace TestWorkflows
 {
@@ -303,7 +303,7 @@ namespace TestWorkflows
             var source = @"
 using System;
 using System.Collections.Generic;
-using Workflows.Definition;
+using Workflows.Authoring;
 
 namespace TestWorkflows
 {
@@ -328,7 +328,7 @@ namespace TestWorkflows
             var source = @"
 using System;
 using System.Collections.Generic;
-using Workflows.Definition;
+using Workflows.Authoring;
 
 namespace TestWorkflows
 {
@@ -357,7 +357,7 @@ namespace TestWorkflows
             var source = @"
 using System;
 using System.Collections.Generic;
-using Workflows.Definition;
+using Workflows.Authoring;
 
 namespace TestWorkflows
 {
@@ -381,7 +381,7 @@ namespace TestWorkflows
             var source = @"
 using System;
 using System.Collections.Generic;
-using Workflows.Definition;
+using Workflows.Authoring;
 
 namespace TestWorkflows
 {
@@ -405,7 +405,7 @@ namespace TestWorkflows
             var source = @"
 using System;
 using System.Collections.Generic;
-using Workflows.Definition;
+using Workflows.Authoring;
 
 namespace TestWorkflows
 {
@@ -431,7 +431,7 @@ namespace TestWorkflows
             var source = @"
 using System;
 using System.Collections.Generic;
-using Workflows.Definition;
+using Workflows.Authoring;
 
 namespace TestWorkflows
 {
@@ -457,7 +457,7 @@ namespace TestWorkflows
             var source = @"
 using System;
 using System.Collections.Generic;
-using Workflows.Definition;
+using Workflows.Authoring;
 
 namespace TestWorkflows
 {
@@ -477,7 +477,7 @@ namespace TestWorkflows
             var source = @"
 using System;
 using System.Collections.Generic;
-using Workflows.Definition;
+using Workflows.Authoring;
 
 namespace TestWorkflows
 {
@@ -501,7 +501,7 @@ namespace TestWorkflows
             var source = @"
 using System;
 using System.Collections.Generic;
-using Workflows.Definition;
+using Workflows.Authoring;
 
 namespace TestWorkflows
 {
@@ -573,7 +573,7 @@ namespace TestWorkflows
             var source = @"
 using System;
 using System.Collections.Generic;
-using Workflows.Definition;
+using Workflows.Authoring;
 
 namespace TestWorkflows
 {
@@ -605,7 +605,7 @@ namespace TestWorkflows
             var source = @"
 using System;
 using System.Collections.Generic;
-using Workflows.Definition;
+using Workflows.Authoring;
 
 namespace TestWorkflows
 {
@@ -640,7 +640,7 @@ namespace TestWorkflows
             var source = @"
 using System;
 using System.Collections.Generic;
-using Workflows.Definition;
+using Workflows.Authoring;
 
 namespace TestWorkflows
 {
@@ -674,7 +674,7 @@ namespace TestWorkflows
             var source = @"
 using System;
 using System.Collections.Generic;
-using Workflows.Definition;
+using Workflows.Authoring;
 
 namespace TestWorkflows
 {
@@ -724,7 +724,7 @@ namespace TestWorkflows
             var source = @"
 using System;
 using System.Collections.Generic;
-using Workflows.Definition;
+using Workflows.Authoring;
 
 namespace TestWorkflows.Archive.MyWorkflow.V1
 {
@@ -774,7 +774,7 @@ namespace TestWorkflows.Archive.MyWorkflow.V1
         {
             var source = @"
 using System.Collections.Generic;
-using Workflows.Definition;
+using Workflows.Authoring;
 
 namespace TestWorkflows.Archive.MyWorkflow.V1
 {
@@ -811,7 +811,7 @@ namespace TestWorkflows.Archive.MyWorkflow.V1
         public async Task WF301_WithStateTypeArguments_ShouldNotTriggerError()
         {
             var source = @"
-using Workflows.Definition;
+using Workflows.Authoring;
 
 namespace TestWorkflows.Archive.MyWorkflow.V1
 {
@@ -850,7 +850,7 @@ namespace TestWorkflows.Archive.MyWorkflow.V1
         public async Task WF301_DeletedNestedMember_ShouldStillTriggerError()
         {
             var source = @"
-using Workflows.Definition;
+using Workflows.Authoring;
 
 namespace TestWorkflows.Archive.MyWorkflow.V1
 {
@@ -977,7 +977,7 @@ namespace TestWorkflows.Archive.MyWorkflow.V1
             var source = @"
 using System;
 using System.Collections.Generic;
-using Workflows.Definition;
+using Workflows.Authoring;
 
 namespace TestWorkflows
 {
@@ -1001,7 +1001,7 @@ namespace TestWorkflows
             var source = @"
 using System;
 using System.Collections.Generic;
-using Workflows.Definition;
+using Workflows.Authoring;
 
 namespace TestWorkflows
 {
@@ -1026,7 +1026,7 @@ namespace TestWorkflows
             var source = @"
 using System;
 using System.Collections.Generic;
-using Workflows.Definition;
+using Workflows.Authoring;
 
 namespace TestWorkflows
 {
@@ -1053,7 +1053,7 @@ namespace TestWorkflows
             var source = @"
 using System;
 using System.Collections.Generic;
-using Workflows.Definition;
+using Workflows.Authoring;
 
 namespace TestWorkflows
 {
@@ -1079,7 +1079,7 @@ namespace TestWorkflows
             var source = @"
 using System;
 using System.Collections.Generic;
-using Workflows.Definition;
+using Workflows.Authoring;
 
 namespace TestWorkflows
 {
@@ -1112,7 +1112,7 @@ namespace TestWorkflows
             var source = @"
 using System;
 using System.Collections.Generic;
-using Workflows.Definition;
+using Workflows.Authoring;
 
 namespace TestWorkflows
 {
@@ -1143,7 +1143,7 @@ namespace TestWorkflows
             var source = @"
 using System;
 using System.Collections.Generic;
-using Workflows.Definition;
+using Workflows.Authoring;
 
 namespace TestWorkflows
 {
@@ -1177,7 +1177,7 @@ namespace TestWorkflows
             var source = @"
 using System;
 using System.Collections.Generic;
-using Workflows.Definition;
+using Workflows.Authoring;
 
 namespace TestWorkflows
 {
@@ -1210,7 +1210,7 @@ namespace TestWorkflows
             var source = @"
 using System;
 using System.Collections.Generic;
-using Workflows.Definition;
+using Workflows.Authoring;
 
 namespace TestWorkflows
 {
@@ -1242,7 +1242,7 @@ namespace TestWorkflows
             // explicit hand-off is the only way to make it reachable after a resume.
             var source = @"
 using System.Collections.Generic;
-using Workflows.Definition;
+using Workflows.Authoring;
 
 namespace TestWorkflows
 {
@@ -1274,7 +1274,7 @@ namespace TestWorkflows
         {
             var source = @"
 using System.Collections.Generic;
-using Workflows.Definition;
+using Workflows.Authoring;
 
 namespace TestWorkflows
 {
@@ -1308,7 +1308,7 @@ namespace TestWorkflows
         {
             var source = @"
 using System.Collections.Generic;
-using Workflows.Definition;
+using Workflows.Authoring;
 
 namespace TestWorkflows
 {
@@ -1341,7 +1341,7 @@ namespace TestWorkflows
             var source = @"
 using System.Collections.Generic;
 using Newtonsoft.Json;
-using Workflows.Definition;
+using Workflows.Authoring;
 
 namespace TestWorkflows
 {
@@ -1373,7 +1373,7 @@ namespace TestWorkflows
         {
             var source = @"
 using System.Collections.Generic;
-using Workflows.Definition;
+using Workflows.Authoring;
 
 namespace TestWorkflows
 {
@@ -1402,7 +1402,7 @@ namespace TestWorkflows
         {
             var source = @"
 using System.Collections.Generic;
-using Workflows.Definition;
+using Workflows.Authoring;
 
 namespace TestWorkflows
 {
@@ -1437,7 +1437,7 @@ namespace TestWorkflows
         {
             var source = @"
 using System.Collections.Generic;
-using Workflows.Definition;
+using Workflows.Authoring;
 
 namespace TestWorkflows
 {

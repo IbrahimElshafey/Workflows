@@ -7,6 +7,7 @@ namespace Workflows.Abstraction.DTOs
     /// </summary>
     public class StartWorkflowRequest
     {
+        public bool IsRegistration { get; set; }
         /// <summary>
         /// The name of the workflow definition to start.
         /// </summary>

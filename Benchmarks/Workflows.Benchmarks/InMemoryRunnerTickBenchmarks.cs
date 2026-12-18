@@ -1,3 +1,4 @@
+using Workflows.Authoring.Registration;
 using BenchmarkDotNet.Attributes;
 using Microsoft.Extensions.DependencyInjection;
 using Newtonsoft.Json.Schema.Generation;

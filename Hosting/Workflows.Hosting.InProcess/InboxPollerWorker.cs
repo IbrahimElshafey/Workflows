@@ -40,51 +40,27 @@ namespace Workflows.Hosting.InProcess
 
         private async Task PollInboxAsync(CancellationToken stoppingToken)
         {
-            using (var scope = _serviceProvider.CreateScope())
+            await using var scope = _serviceProvider.CreateAsyncScope();
+            var db = scope.ServiceProvider.GetRequiredService<WorkflowsDbContext>();
+            var ids = await CommandDelivery<CommandResultEntity>.Ready(db)
+                .OrderBy(x => x.ReceivedAt).Take(20).Select(x => x.Id).ToListAsync(stoppingToken);
+            foreach (var id in ids)
             {
-                var dbContext = scope.ServiceProvider.GetRequiredService<WorkflowsDbContext>();
-                var orchestrator = scope.ServiceProvider.GetRequiredService<Workflows.Orchestrator.Orchestrator>();
-
-                var pendingResults = await dbContext.CommandResults
-                    .Where(r => r.Status == 0) // 0 = Pending
-                    .OrderBy(r => r.ReceivedAt)
-                    .Take(20)
-                    .ToListAsync(stoppingToken);
-
-                if (pendingResults.Count == 0) return;
-
-                foreach (var result in pendingResults)
+                var delivery = new CommandDelivery<CommandResultEntity>(_serviceProvider, id);
+                await delivery.RunAsync(async (services, row, token) =>
                 {
-                    try
+                    var orchestrator = services.GetRequiredService<Workflows.Orchestrator.Orchestrator>();
+                    await orchestrator.ProcessCommandResultAsync(new CommandResultDto
                     {
-                        var dto = new CommandResultDto
-                        {
-                            CommandWaitId = result.CommandWaitId,
-                            Result = string.IsNullOrEmpty(result.ResultJson) 
-                                ? null! 
-                                : JsonConvert.DeserializeObject<object>(result.ResultJson)!,
-                            ClientSentTime = result.ReceivedAt,
-                            OrchestratorReceiveTime = DateTime.UtcNow
-                        };
-
-                        using (var execScope = _serviceProvider.CreateScope())
-                        {
-                            var execOrchestrator = execScope.ServiceProvider.GetRequiredService<Workflows.Orchestrator.Orchestrator>();
-                            await execOrchestrator.ProcessCommandResultAsync(dto);
-                        }
-
-                        result.Status = 1; // Processed
-                        result.ProcessedAt = DateTime.UtcNow;
-                    }
-                    catch (Exception ex)
-                    {
-                        Console.WriteLine($"[INBOX POLLER LOOP ERROR]: {ex}");
-                        result.Status = 2; // Failed
-                        result.ProcessedAt = DateTime.UtcNow;
-                    }
-                }
-
-                await dbContext.SaveChangesAsync(stoppingToken);
+                        CommandWaitId = row.CommandWaitId,
+                        Result = row.IsSuccess
+                            ? JsonConvert.DeserializeObject<object>(row.ResultJson)!
+                            : new InvalidOperationException(JsonConvert.DeserializeObject<string>(row.ResultJson)),
+                        ClientSentTime = row.ReceivedAt,
+                        OrchestratorReceiveTime = DateTime.UtcNow
+                    });
+                    return null;
+                }, stoppingToken);
             }
         }
     }

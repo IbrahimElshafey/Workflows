@@ -11,6 +11,7 @@ namespace InProcessSqliteSample
             bool success = Console.ReadLine()?.Trim().ToLower() == "y";
             var result = new PaymentResult
             {
+                OrderId = request.OrderId,
                 Success = success,
                 TransactionId = success ? $"TXN_{Guid.NewGuid().ToString()[..8].ToUpper()}" : string.Empty
             };

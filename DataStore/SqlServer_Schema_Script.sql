@@ -13,6 +13,10 @@ GO
 
 
 CREATE TABLE [CommandResults] (
+    [LeaseOwner] uniqueidentifier NULL,
+    [AvailableAt] datetime2 NULL,
+    [Attempts] int NOT NULL DEFAULT 0,
+    [LastError] nvarchar(max) NULL,
     [Id] int NOT NULL IDENTITY,
     [GlobalId] uniqueidentifier NOT NULL,
     [ReceivedAt] datetime2 NOT NULL,
@@ -27,6 +31,10 @@ GO
 
 
 CREATE TABLE [OutboxMessages] (
+    [LeaseOwner] uniqueidentifier NULL,
+    [AvailableAt] datetime2 NULL,
+    [Attempts] int NOT NULL DEFAULT 0,
+    [LastError] nvarchar(max) NULL,
     [Id] int NOT NULL IDENTITY,
     [GlobalId] uniqueidentifier NOT NULL,
     [CreatedAt] datetime2 NOT NULL,
@@ -35,7 +43,7 @@ CREATE TABLE [OutboxMessages] (
     [MessageType] nvarchar(max) NOT NULL,
     [Payload] nvarchar(max) NOT NULL,
     [WorkflowInstanceId] uniqueidentifier NOT NULL,
-    [CommandWaitId] nvarchar(max) NOT NULL,
+    [CommandWaitId] nvarchar(450) NOT NULL,
     CONSTRAINT [PK_OutboxMessages] PRIMARY KEY ([Id])
 );
 GO
@@ -266,6 +274,9 @@ GO
 CREATE INDEX [IX_ExternalChildWaits_WorkflowInstanceId] ON [ExternalChildWaits] ([WorkflowInstanceId]);
 GO
 
+
+CREATE UNIQUE INDEX [IX_OutboxMessages_CommandWaitId] ON [OutboxMessages] ([CommandWaitId]);
+GO
 
 CREATE UNIQUE INDEX [IX_OutboxMessages_GlobalId] ON [OutboxMessages] ([GlobalId]);
 GO

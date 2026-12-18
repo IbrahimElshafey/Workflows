@@ -11,6 +11,8 @@ namespace Workflows.Abstraction.DTOs
     /// </summary>
     public class WorkflowStateDto
     {
+        // Transient marker for the first-wait template. Never copy to a live instance.
+        public bool IsRegistration { get; set; }
         /// <summary>
         /// Unique identifier for this workflow state.
         /// </summary>

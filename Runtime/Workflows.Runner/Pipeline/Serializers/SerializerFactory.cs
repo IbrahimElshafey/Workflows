@@ -17,7 +17,7 @@ namespace Workflows.Runner.Pipeline.Serializers
         private readonly MatchExpressionTransformer _matchExpressionTransformer;
         private readonly SignalWaitSerializer _signalWaitSerializer;
         private readonly TimeWaitSerializer _timeWaitSerializer;
-        private readonly CommandSerializer _deferredCommandSerializer;
+        private readonly CommandSerializer _commandSerializer;
         private readonly GroupWaitSerializer _groupWaitSerializer;
         private readonly ExternalGroupWaitSerializer _externalGroupWaitSerializer;
         private readonly CompensationWaitSerializer _compensationSerializer;
@@ -36,7 +36,7 @@ namespace Workflows.Runner.Pipeline.Serializers
             // Initialize serializers (stateless, can be reused)
             _signalWaitSerializer = new SignalWaitSerializer(_mapper);
             _timeWaitSerializer = new TimeWaitSerializer(_mapper);
-            _deferredCommandSerializer = new CommandSerializer(_mapper);
+            _commandSerializer = new CommandSerializer(_mapper);
             _groupWaitSerializer = new GroupWaitSerializer(_mapper, _stateMachineAdvancer);
             _groupWaitSerializer.ProcessorFactory = this;
             _externalGroupWaitSerializer = new ExternalGroupWaitSerializer(_mapper, _stateMachineAdvancer);
@@ -56,7 +56,7 @@ namespace Workflows.Runner.Pipeline.Serializers
             {
                 SignalWaitDto _ => _signalWaitSerializer,
                 TimeWaitDto _ => _timeWaitSerializer,
-                CommandWaitDto _ => _deferredCommandSerializer,
+                CommandWaitDto _ => _commandSerializer,
                 GroupWaitDto _ => _groupWaitSerializer,
                 ExternalGroupWaitDto _ => _externalGroupWaitSerializer,
                 SubWorkflowWaitDto _ => _groupWaitSerializer, // Sub-workflow DTOs are handled by group serializer logic

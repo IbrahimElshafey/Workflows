@@ -1,3 +1,4 @@
+using Workflows.Authoring;
 
 namespace Workflows.Benchmarks
 {

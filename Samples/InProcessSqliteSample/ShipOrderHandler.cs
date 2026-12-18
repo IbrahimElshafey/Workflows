@@ -11,6 +11,7 @@ namespace InProcessSqliteSample
             bool success = Console.ReadLine()?.Trim().ToLower() == "y";
             var result = new ShipOrderResult
             {
+                OrderId = command.OrderId,
                 Success = success,
                 TrackingNumber = success ? $"TRK-{new Random().Next(100000, 999999)}" : string.Empty
             };

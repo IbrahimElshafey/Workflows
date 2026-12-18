@@ -125,13 +125,20 @@ namespace Workflows.Runner
             return await StartWorkflow(workflowName, version: 0, input);
         }
 
-        public async Task<AsyncResult> StartWorkflow(string workflowName, int version, object input = null)
+        public Task<AsyncResult> StartRegistrationAsync(string workflowName, int version) =>
+            StartAsync(workflowName, version, null, true);
+
+        public Task<AsyncResult> StartWorkflow(string workflowName, int version, object input = null) =>
+            StartAsync(workflowName, version, input, false);
+
+        private async Task<AsyncResult> StartAsync(string workflowName, int version, object input, bool registration)
         {
             if (string.IsNullOrWhiteSpace(workflowName))
                 throw new ArgumentNullException(nameof(workflowName));
 
             // Create a fresh workflow state and execution context
             _stateService.PopulateNewWorkflowContext(_context, workflowName, version, input);
+            _context.WorkflowState.IsRegistration = registration;
             _context.WorkflowState.Status = Abstraction.Enums.WorkflowInstanceStatus.Running;
 
             return await RunExecutionLoopAndSendResult();

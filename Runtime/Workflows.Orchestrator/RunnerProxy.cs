@@ -18,6 +18,10 @@ namespace Workflows.Orchestrator
             return await _dispatcher.DispatchAndReceiveAsync<WorkflowExecutionRequest, AsyncResult>(request);
         }
 
+        public Task<AsyncResult> StartRegistrationAsync(string workflowName, int version) =>
+            _dispatcher.DispatchAndReceiveAsync<StartWorkflowRequest, AsyncResult>(
+                new StartWorkflowRequest { WorkflowName = workflowName, Version = version, IsRegistration = true });
+
         public async Task<AsyncResult> StartWorkflow(string workflowName, object input = null)
         {
             return await StartWorkflow(workflowName, version: 0, input);

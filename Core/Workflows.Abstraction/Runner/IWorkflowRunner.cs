@@ -9,6 +9,9 @@ namespace Workflows.Abstraction.Runner
     /// </summary>
     public interface IWorkflowRunner
     {
+        Task<AsyncResult> StartRegistrationAsync(string workflowName, int version) =>
+            StartWorkflow(workflowName, version);
+
         Task<AsyncResult> StartWorkflow(string workflowName, object intialState = null);
         /// <summary>
         /// Starts a specific version of a workflow. If the version is not available, falls back to the latest version.

@@ -6,8 +6,7 @@ namespace Workflows.Primitives
     public enum CommandExecutionMode
     {
         /// <summary>
-        /// The runner receives the result directly and immediately continues to the next step
-        /// without persisting state or involving the orchestrator.
+        /// The executor calls a local handler after commit and stores its returned result in the inbox.
         /// </summary>
         Immediate,
 

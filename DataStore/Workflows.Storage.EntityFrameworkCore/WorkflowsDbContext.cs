@@ -276,6 +276,7 @@ namespace Workflows.Storage.EntityFrameworkCore
 
             modelBuilder.Entity<OutboxMessageEntity>(entity =>
             {
+                entity.HasIndex(e => e.CommandWaitId).IsUnique();
                 entity.HasKey(e => e.Id);
                 entity.HasIndex(e => e.GlobalId).IsUnique();
                 entity.HasIndex(e => new { e.Status, e.CreatedAt });

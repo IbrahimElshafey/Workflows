@@ -154,7 +154,7 @@ namespace Workflows.Storage.EntityFrameworkCore
                         await _dbContext.SaveChangesAsync();
 
                         // B. Run once to create the first-wait instance
-                        var result = await runner.StartWorkflow(w.WorkflowName, null);
+                        var result = await runner.StartRegistrationAsync(w.WorkflowName, w.Version);
                         if (result != null)
                         {
                             var instanceId = result.Id;

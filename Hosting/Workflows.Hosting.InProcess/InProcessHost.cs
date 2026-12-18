@@ -91,6 +91,7 @@ namespace Workflows.Hosting.InProcess
             services.AddHostedService<LockExpiryWorker>();
 
             services.AddScoped<CommandResultInboxWriter>();
+            services.TryAddScoped<IWorkflowCommandContext, WorkflowCommandContext>();
 
             services.AddScoped<Workflows.Orchestrator.IWorkflowCloner, Workflows.Orchestrator.WorkflowCloner>();
             services.AddScoped<Workflows.Orchestrator.ISignalPreFilter, Workflows.Orchestrator.SignalPreFilter>();

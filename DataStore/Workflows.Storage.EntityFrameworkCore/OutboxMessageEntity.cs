@@ -2,8 +2,12 @@ using System;
 
 namespace Workflows.Storage.EntityFrameworkCore
 {
-    public class OutboxMessageEntity
+    public class OutboxMessageEntity : ICommandDelivery
     {
+        public Guid? LeaseOwner { get; set; }
+        public DateTime? AvailableAt { get; set; }
+        public int Attempts { get; set; }
+        public string? LastError { get; set; }
         public int Id { get; set; }
         public Guid GlobalId { get; set; }
         public DateTime CreatedAt { get; set; }

@@ -197,7 +197,7 @@ namespace Workflows.Storage.EntityFrameworkCore
                     }
 
                     var notifications = new List<CommandDispatchNotification>();
-                    if (newWaitsList.Count > 0)
+                    if (!state.IsRegistration && newWaitsList.Count > 0)
                     {
                         foreach (var wait in newWaitsList)
                         {
@@ -1073,7 +1073,11 @@ namespace Workflows.Storage.EntityFrameworkCore
                     {
                         CommandWaitId = commandWait.Id,
                         HandlerKey = commandWait.HandlerKey,
-                        CommandData = commandWait.CommandData?.ToString() ?? string.Empty
+                        ExecutionMode = commandWait.ExecutionMode,
+                        HasFailureAction = commandWait.FailureAction != null,
+                        MaxAttempts = commandWait.MaxRetryAttempts,
+                        RetryBackoff = commandWait.RetryBackoff,
+                        CommandData = commandWait.CommandData as string ?? JsonConvert.SerializeObject(commandWait.CommandData)
                     };
 
                     var outboxMessage = new OutboxMessageEntity
