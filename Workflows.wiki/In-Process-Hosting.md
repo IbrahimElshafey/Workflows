@@ -20,13 +20,32 @@ var services = new ServiceCollection();
 services.AddWorkflowsShared();
 services.AddWorkflowsRunner();
 
-// Configures the complete workflow engine with a SQLite database
+// Configures the complete workflow engine with SQLite storage
+// (requires the Workflows.Hosting.InProcess.Sqlite package)
 services.AddWorkflowsInProcessHost("Data Source=workflows.db");
 ```
 
 ### Alternative Database Storage Adapters:
-* **PostgreSQL:** `services.AddWorkflowsPostgres("Host=localhost;Database=workflows;Username=postgres;Password=secret")`
-* **Microsoft SQL Server:** `services.AddWorkflowsSqlServer("Server=localhost;Database=WorkflowsDB;Trusted_Connection=True;")`
+The core `Workflows.Hosting.InProcess` package is provider-neutral. Pass a store registration callback to choose another adapter:
+
+```csharp
+// PostgreSQL
+services.AddWorkflowsInProcessHost(
+    "Host=localhost;Database=workflows;Username=postgres;Password=secret",
+    static (services, cs) => services.AddWorkflowsPostgres(cs));
+
+// Microsoft SQL Server
+services.AddWorkflowsInProcessHost(
+    "Server=localhost;Database=WorkflowsDB;Trusted_Connection=True;",
+    static (services, cs) => services.AddWorkflowsSqlServer(cs));
+```
+
+Or register the store first and pass the configured registration:
+
+```csharp
+services.AddWorkflowsInProcessHost(
+    services => services.AddWorkflowsPostgres(connectionString));
+```
 
 ---
 
@@ -83,7 +102,7 @@ await supervisor.ShutdownWorkerAsync("1.0.0", cancellationToken);
 
 When calling `AddWorkflowsInProcessHost`, the engine registers:
 
-* **Database Storage Provider:** Configures EF Core mappings and the SQLite RDBMS driver (`AddWorkflowsSqlite`).
+* **Database Storage Provider:** Configures EF Core mappings through the store adapter selected by the caller (e.g. `AddWorkflowsSqlite` or `AddWorkflowsPostgres`).
 * **In-Process Message Transport:** Creates a loopback communication queue (`InProcessMessageTransport` / `InProcessMessageSubscriber`) with default routing plus explicit rules for `StartWorkflowRequest` and `WorkflowExecutionRequest`.
 * **In-Memory Channels & Hosted Workers:** Registers `WorkflowExecutionChannel`, `BackgroundWorkerChannel` and the hosted services `RunnerWorker`, `CoordinatorCommitWorker`, `CommandExecutorWorker`, `CompensationWorker`, `CancelerWorker`, `InboxPollerWorker` and `LockExpiryWorker`.
 * **Background Scheduler:** Registers `Scheduler` as both `IExternalScheduler` and `IHostedService`; it runs the in-memory fast path and the clustered DB timer poller.

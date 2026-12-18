@@ -18,21 +18,38 @@ namespace Workflows.Hosting.InProcess
 {
     public static class InProcessHost
     {
-        public static IServiceCollection AddWorkflowsInProcessHost(this IServiceCollection services, string connectionString)
-        {
-            return services.AddWorkflowsInProcessHost(connectionString, static (s, cs) => s.AddWorkflowsSqlite(cs));
-        }
-
+        /// <summary>
+        /// Registers the in-process host against a store adapter selected by the caller,
+        /// e.g. <c>s => s.AddWorkflowsPostgres(connectionString)</c>.
+        /// </summary>
         public static IServiceCollection AddWorkflowsInProcessHost(
-            this IServiceCollection services, string connectionString, bool runScheduler)
+            this IServiceCollection services,
+            Action<IServiceCollection> registerStore)
         {
-            return services.AddWorkflowsInProcessHost(
-                connectionString, static (s, cs) => s.AddWorkflowsSqlite(cs), runScheduler);
+            return services.AddWorkflowsInProcessHost(registerStore, runScheduler: true);
         }
 
         /// <summary>
-        /// Same as <see cref="AddWorkflowsInProcessHost(IServiceCollection, string)"/> but lets the caller pick
-        /// the store adapter, e.g. <c>AddWorkflowsPostgres</c> for a Postgres-backed host.
+        /// Registers the in-process host against a store adapter selected by the caller,
+        /// e.g. <c>s => s.AddWorkflowsPostgres(connectionString)</c>.
+        /// </summary>
+        public static IServiceCollection AddWorkflowsInProcessHost(
+            this IServiceCollection services,
+            Action<IServiceCollection> registerStore,
+            bool runScheduler)
+        {
+            if (services == null) throw new ArgumentNullException(nameof(services));
+            if (registerStore == null) throw new ArgumentNullException(nameof(registerStore));
+
+            // 1. EF Core Database Context & Persistence Store Registrations
+            registerStore(services);
+
+            return services.AddInProcessHostServices(runScheduler);
+        }
+
+        /// <summary>
+        /// Registers the in-process host against a store adapter selected by the caller,
+        /// e.g. <c>AddWorkflowsPostgres</c> for a Postgres-backed host.
         /// </summary>
         public static IServiceCollection AddWorkflowsInProcessHost(
             this IServiceCollection services,
@@ -52,9 +69,11 @@ namespace Workflows.Hosting.InProcess
             if (string.IsNullOrEmpty(connectionString)) throw new ArgumentNullException(nameof(connectionString));
             if (registerStore == null) throw new ArgumentNullException(nameof(registerStore));
 
-            // 1. EF Core Database Context & Persistence Store Registrations
-            registerStore(services, connectionString);
+            return services.AddWorkflowsInProcessHost(s => registerStore(s, connectionString), runScheduler);
+        }
 
+        private static IServiceCollection AddInProcessHostServices(this IServiceCollection services, bool runScheduler)
+        {
             // Dispatch directly or consume requests created by the standalone timer service.
             if (runScheduler)
                 services.TryAddSingleton<TimerScheduleWakeup>();

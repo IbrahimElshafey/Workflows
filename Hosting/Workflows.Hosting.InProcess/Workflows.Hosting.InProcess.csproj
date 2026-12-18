@@ -10,7 +10,7 @@
     <ProjectReference Include="..\..\Client\Workflows.SignalSender\Workflows.SignalSender.csproj" />
     <ProjectReference Include="..\..\Runtime\Workflows.Orchestrator\Workflows.Orchestrator.csproj" />
     <ProjectReference Include="..\..\Runtime\Workflows.Runner\Workflows.Runner.csproj" />
-    <ProjectReference Include="..\..\DataStore\Workflows.Storage.Sqlite\Workflows.Storage.Sqlite.csproj" />
+    <ProjectReference Include="..\..\DataStore\Workflows.Storage.EntityFrameworkCore\Workflows.Storage.EntityFrameworkCore.csproj" />
   </ItemGroup>
 
 </Project>
