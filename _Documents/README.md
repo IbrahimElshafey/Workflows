@@ -1,6 +1,8 @@
 # _Documents (Internal Project: _DOCS)
 
-[Project evaluation and v1 beta launch plan](Project-Evaluation.md)
+[Project evaluation](Project-Evaluation.md)
+
+[Next steps and enhancements for the v1 beta](Next-Steps-Enhancements.md)
 
 [Command execution, multiple replicas and distributed runners](Architecture/Command%20Execution%20Modes.md)
 
